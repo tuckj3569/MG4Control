@@ -6,7 +6,7 @@
   suit donc l'application, il suffit de relancer la commande après un changement visible.
   site.css n'est pas chargé exprès : ses classes (.card, .brand…) s'appliqueraient ici.
 -->
-<html lang="fr" data-lang="fr" data-theme="dark">
+<html lang="en" data-lang="en" data-theme="dark">
 <head>
   <meta charset="utf-8">
   <title>MG4Control : image de partage</title>
@@ -17,7 +17,7 @@
   <script>
     /* Langue posée avant le montage de la maquette, qui la lit. */
     (function () {
-      var l = new URLSearchParams(location.search).get('lang') === 'en' ? 'en' : 'fr';
+      var l = new URLSearchParams(location.search).get('lang') === 'fr' ? 'fr' : 'en';
       document.documentElement.lang = l;
       document.documentElement.setAttribute('data-lang', l);
     })();

@@ -1,7 +1,7 @@
 param([string]$Src = '', [string]$Out = '', [switch]$Cards)
 # Generates the published site from site-src/index.src.html:
-#   docs/index.html       French page   https://slideen.github.io/MG4Control/
-#   docs/en/index.html    English page  https://slideen.github.io/MG4Control/en/
+#   docs/index.html       English page  https://tuckj3569.github.io/MG4Control/
+#   docs/fr/index.html    French page   https://tuckj3569.github.io/MG4Control/fr/
 #   docs/sitemap.xml
 #   -Cards  also renders the 1200x630 social preview images (docs/assets/img/og-fr.png and
 #           og-en.png) from site-src/og-card.html, with a headless Edge or Chrome.
@@ -18,8 +18,8 @@ $here = Split-Path -Parent $MyInvocation.MyCommand.Path
 if ($Src -eq '') { $Src = Join-Path $here 'index.src.html' }
 if ($Out -eq '') { $Out = Join-Path (Split-Path -Parent $here) 'docs' }
 
-$BASE = 'https://slideen.github.io/MG4Control/'
-$REPO = 'https://github.com/SliDeeN/MG4Control'
+$BASE = 'https://tuckj3569.github.io/MG4Control/'
+$REPO = 'https://github.com/tuckj3569/MG4Control'
 $LANG_TAGS = 'span|p|td|ul|ol'    # tags allowed to carry data-l
 $NL = "`n"
 $utf8 = New-Object System.Text.UTF8Encoding($false)
@@ -28,8 +28,8 @@ $source = [IO.File]::ReadAllText($Src, $utf8)
 
 # relFr / relEn: links between the two pages, relative so that a local preview stays local.
 $pages = [ordered]@{
-  fr = @{ dir = '';    locale = 'fr_FR'; relFr = './';  relEn = 'en/' }
-  en = @{ dir = 'en/'; locale = 'en_US'; relFr = '../'; relEn = './' }
+  en = @{ dir = '';    locale = 'en_US'; relEn = './';  relFr = 'fr/' }
+  fr = @{ dir = 'fr/'; locale = 'fr_FR'; relEn = '../'; relFr = './' }
 }
 # Shown to visitors whose language matches neither page.
 $XDEFAULT = 'en'
@@ -120,8 +120,9 @@ function New-JsonLd([string]$lang) {
     isAccessibleForFree = $true
     license             = 'https://www.gnu.org/licenses/gpl-3.0.html'
     downloadUrl         = $REPO + '/releases/latest'
-    sameAs              = @($REPO)
-    author              = [ordered]@{ '@type' = 'Person'; name = 'SliDeeN'; url = 'https://github.com/SliDeeN' }
+    sameAs              = @($REPO, 'https://github.com/SliDeeN/MG4Control')
+    isBasedOn           = 'https://github.com/SliDeeN/MG4Control'
+    author              = [ordered]@{ '@type' = 'Person'; name = 'tuckj3569'; url = 'https://github.com/tuckj3569' }
     offers              = [ordered]@{ '@type' = 'Offer'; price = '0'; priceCurrency = 'EUR' }
   }
   return ($data | ConvertTo-Json -Depth 5 -Compress)

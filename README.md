@@ -1,22 +1,149 @@
-![image info](branding/mg4control-banner-blue.png)
+<div align="center">
 
-[![Security](https://github.com/SliDeeN/MG4Control/actions/workflows/security.yml/badge.svg)](https://github.com/SliDeeN/MG4Control/actions/workflows/security.yml)
-[![Release](https://github.com/SliDeeN/MG4Control/actions/workflows/release.yml/badge.svg)](https://github.com/SliDeeN/MG4Control/actions/workflows/release.yml)
-[![Demo](https://img.shields.io/badge/Demo-Essayer%20%C2%B7%20Try%20it-1f6feb?logo=github)](https://slideen.github.io/MG4Control/)
-[![Downloads](https://img.shields.io/github/downloads/SliDeeN/MG4Control/total?label=Downloads&logo=github)](https://github.com/SliDeeN/MG4Control/releases)
-[![Stars](https://img.shields.io/github/stars/SliDeeN/MG4Control?label=Stars&logo=github)](https://github.com/SliDeeN/MG4Control/stargazers)
+![MG4Control Banner](branding/mg4control-banner-blue.png)
 
-> Application Android Automotive pour le contrôle avancé des paramètres de conduite du MG4 électrique.
-> Android Automotive app for advanced driving settings control on the MG4 electric vehicle.
+# MG4Control — Spatial Cockpit Edition
 
-> Vous appréciez MG4Control et souhaitez soutenir son développement ?  
-You enjoy MG4Control and want to support its development ?  
-[![PayPal](https://img.shields.io/badge/Donate-PayPal-blue?logo=paypal)](https://www.paypal.com/paypalme/pfauquembergue)
-[![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-ffdd00?logo=buy-me-a-coffee&logoColor=black)](https://buymeacoffee.com/slideen)
+**Android Automotive OS (AAOS) control center for the MG4 Electric — Spatial Cockpit UI fork of [`SliDeeN/MG4Control`](https://github.com/SliDeeN/MG4Control)**
+
+[![Tests](https://github.com/tuckj3569/MG4Control/actions/workflows/tests.yml/badge.svg)](https://github.com/tuckj3569/MG4Control/actions/workflows/tests.yml)
+[![Security](https://github.com/tuckj3569/MG4Control/actions/workflows/security.yml/badge.svg)](https://github.com/tuckj3569/MG4Control/actions/workflows/security.yml)
+[![Live Web Simulator](https://img.shields.io/badge/Web_Simulator-Try_It_Live-1f6feb?logo=googlechrome&logoColor=white)](https://tuckj3569.github.io/MG4Control/)
+[![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](COPYING)
+[![Upstream](https://img.shields.io/badge/Upstream-SliDeeN%2FMG4Control-2ea043?logo=github)](https://github.com/SliDeeN/MG4Control)
+
+**English (Default)** · [Français](https://tuckj3569.github.io/MG4Control/fr/) · [Interactive Web Simulator](https://tuckj3569.github.io/MG4Control/) · [Goals & Roadmap](ROADMAP.md) · [Technical Reference](#technical-reference) · [Credits](#credits--attribution)
+
+</div>
+
 ---
 
+## About This Fork
+
+This repository (`tuckj3569/MG4Control`) is an **English-first fork** of [`SliDeeN/MG4Control`](https://github.com/SliDeeN/MG4Control) with the **same core vehicle functionality (so far)** paired with an **optimised Spatial Cockpit UI** designed for `1280×480 dp` / `1920×720` MG4 head units and interactive preview on the web.
+
+- **Same proven vehicle engine:** Driving modes, regeneration, custom profiles, ADAS & safety, climate & heated comfort, charging limits, physical button mapping, automations, External API, 7 SAIC firmware profiles, and 10 UI languages (`en` default).
+- **Optimised Spatial Cockpit UI:** Interactive 4-lens vehicle control cockpit (*Exterior*, *Cabin*, *Wheel*, *Keeper*) with frosted-glass overlays, auto-revealing HUD pill controls, live power telemetry gauge, and 1:1 parity between the Android Automotive APK and the hosted web simulator.
+- **Open Source (GNU GPL v3):** Preserves upstream GNU GPL v3 licensing (`COPYING`) with full attribution to the original author and community contributors.
+
+> ⚠️ **Independent Community Project Disclaimer**
+>
+> MG4Control is **not affiliated with, endorsed by, or supported by MG Motor, SAIC Motor, or any of their subsidiaries**. You use this application entirely at your own risk — incorrect settings may affect vehicle behaviour. Proceed with caution.
+
+---
+
+## Spatial Cockpit Showcase
+
+> 🎮 **[Launch the Live Interactive Web Simulator →](https://tuckj3569.github.io/MG4Control/)** *(1:1 parity with the in-car APK, including theme switcher & 10 app languages)*
+
+<table>
+  <tr>
+    <td width="33%" align="center" valign="top">
+      <img src="docs/assets/img/screenshots/wheel_screen.png" alt="Spatial Cockpit Wheel Lens" />
+      <br />
+      <b>Wheel Lens &amp; Live Power Gauge</b>
+      <br />
+      <sub>Live signed kW gauge &amp; regen/drive bar, 6 physical steering-wheel key boxes, and top-corner <i>Button Mapping</i> pop-up menu.</sub>
+    </td>
+    <td width="33%" align="center" valign="top">
+      <img src="docs/assets/img/screenshots/cabin_screen.png" alt="Spatial Cockpit Cabin Lens" />
+      <br />
+      <b>Cabin Lens &amp; Climate Hotspots</b>
+      <br />
+      <sub>5 interactive frosted-glass hotspots (Defrost, HVAC Screen, Heated Wheel, Left &amp; Right Seats) with automatic RHD/LHD mirroring.</sub>
+    </td>
+    <td width="33%" align="center" valign="top">
+      <img src="docs/assets/img/screenshots/keeper_power_mgmt.png" alt="Power and Charge Management Modal" />
+      <br />
+      <b>Keeper &amp; Power Management</b>
+      <br />
+      <sub>Full in-app Power &amp; Charge Management modal with live curve chart, 40–100% target slider, AC current, port lock, and Battery Heating.</sub>
+    </td>
+  </tr>
+</table>
+
+### What Changed in the Spatial Cockpit UI
+- **4 Focused Lenses:** Switch effortlessly between **Exterior** (3 camera angles + quick vehicle pills), **Cabin** (frosted-glass thermal hotspots), **Wheel** (live kW + 2-level steering mapping), and **Keeper** (charge, security & quick Power Management).
+- **Auto-Reveal HUD Pill Bar:** Controls automatically reveal on initial load and lens changes (`4–8 s` configurable fade, `4 s` default) before settling cleanly out of the way.
+- **Built for Head Units:** Scroll-safe modals and proportional hotspot positioning tuned for MG4 wide-aspect displays (`1280×480 dp` / `1920×720`), verified in-car on real hardware.
+
+---
+
+## Core Capabilities (Upstream v2.7.1 Parity)
+
+| Area | Highlights |
+|---|---|
+| **Driving & Powertrain** | ECO / NORMAL / SPORT / SNOW / CUSTOM (power, steering, pedal force), Regen (Off → One Pedal), Intelligent Battery Heating (`DRVNG_PTC_HEAT`) |
+| **Safety & ADAS** | ESC, Drowsiness warning, AEB / Forward Collision Warning, Lane Keeping Assist (ELK), ACC / ICA / TJA, speed alerts |
+| **Comfort & Climate** | Heated wheel & seats, dual/auto HVAC, Climate ECO mode, AUTO airflow control, "Keep A/C off", screen brightness, window controls |
+| **Physical Shortcuts** | Short / Long / Double press mapping on ★ buttons and steering-wheel / front-panel keys via broadcast or Accessibility capture |
+| **Profiles & Automation** | Per-Bluetooth-device, ignition, and temperature rules; delayed automation steps; welcome & notification cues |
+| **Charge & Energy** | Target SoC slider (40–100%), AC current limit, port lock toggle, pre-climate scheduling, live curve visualization |
+| **Platform & API** | 7 SAIC firmwares (`SWI133`, `SWI132`, `SWI68`, `SWI69`, `SWI131`, `SWI165`, `SWI173`), 10 languages, External Broadcast API (KeyMapper / Tasker) |
+
+---
+
+## Installation & Building
+
+MG4Control targets **Android Automotive OS (Android 9)** on the SAIC MT2712 head unit and runs with system privileges (`sharedUserId="android.uid.system"`), meaning release APKs must be signed with the ROM's platform key (MG4 head units use the public AOSP platform test keys).
+
+### Sideloading on the MG4
+1. Grab an APK from [GitHub Releases](https://github.com/tuckj3569/MG4Control/releases) or signed CI artifacts in [Actions (`Test build`)](https://github.com/tuckj3569/MG4Control/actions/workflows/test-build.yml) (choose either **Online** for standard use or **Offline** for zero network permissions — install only one).
+2. Copy the APK onto a **FAT32-formatted USB drive**.
+3. Plug the drive into the MG4, open the head-unit file manager / Android settings, and install the APK.
+4. Launch **MG4Control** (defaults to **English**, with 9 additional languages selectable in Settings).
+
+### Building Locally
+```bash
+# Requires JDK 17+ and Android SDK API 34
+./gradlew testOnlineDebugUnitTest
+./gradlew assembleOnlineDebug
+```
+
+---
+
+## Goals & Roadmap
+
+Full details live in **[`ROADMAP.md`](ROADMAP.md)**. High-level priorities:
+
+1. **Artwork & Visual Asset Polish *(Priority)*:** Audit current car/cabin/wheel artwork whose original attribution is untracked, refine or replace renders for studio-grade day/night consistency, and establish clear asset credits.
+2. **Real-Vehicle & Firmware Testing:** Continue in-car validation across supported SAIC firmwares (`SWI133` through `SWI173`), RHD/LHD trims, and head-unit resolutions.
+3. **Upstream Feature Sync:** Stay aligned with upstream [`SliDeeN/MG4Control`](https://github.com/SliDeeN/MG4Control) improvements under GNU GPL v3.
+4. **English-First Documentation & Hosted Simulator:** Maintain synchronized documentation and interactive preview on [GitHub Pages](https://tuckj3569.github.io/MG4Control/).
+
+---
+
+## Credits & Attribution
+
+### This Fork (`tuckj3569/MG4Control`)
+
+| Contributor | Role |
+|---|---|
+| **[`tuckj3569`](https://github.com/tuckj3569)** | Creator, Maintainer & Vehicle Testing |
+| **Gemini Carbon** | Architecture & Planning |
+| **Gemini Neon** | Coding & Testing |
+| **Gemini Hydrogen** | Documentation & Testing |
+| **Visual Art / Renders** | *Origin untracked — currently scheduled for artwork polish & attribution review* |
+
+### Upstream Project & Community Foundations
+
+This fork builds directly upon the outstanding open-source work of **[`SliDeeN/MG4Control`](https://github.com/SliDeeN/MG4Control)**:
+- **Original Author:** **SliDeeN** and **Claude AI** ([Upstream Repo](https://github.com/SliDeeN/MG4Control) · [Upstream Telegram](https://t.me/+dfNr-GrzVos5MzVk))
+- **Foundations & Inspiration:** **DriveHub Dort** by **Merth4n** & **hotboy_ist**; window control from **[`winclose`](https://github.com/Skittle6938/winclose)** by **Skittle6938**; Car Keeper lock & SWI69 battery heating research from **[`MG4Dash`](https://github.com/Skittle6938/MG4Dash)** by **Skittle6938**; **sensoyg** (DBI68); **Geekice1** (automation sound prototype); and upstream testers **confor1max**, **FrAsErTaG**, **sixty4h**, **hojnikb**, and **depippi.p**.
+- **Weather Data:** [Open-Meteo.com](https://open-meteo.com) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)).
+
+If you appreciate the core MG4Control engine, please consider supporting the upstream author:
+[![PayPal (SliDeeN)](https://img.shields.io/badge/Support_Upstream-PayPal-blue?logo=paypal)](https://www.paypal.com/paypalme/pfauquembergue)
+[![Buy Me a Coffee (SliDeeN)](https://img.shields.io/badge/Support_Upstream-Buy_Me_a_Coffee-ffdd00?logo=buy-me-a-coffee&logoColor=black)](https://buymeacoffee.com/slideen)
+
+---
+
+## Technical Reference
+
+Deep architectural, firmware, hardware-layer, profile, and External API documentation from upstream MG4Control is preserved below in full.
+
 <details>
-<summary><strong>🇬🇧 English version</strong></summary>
+<summary><strong>📖 Full Technical Reference (Architecture, Hardware Layers, Firmwares, External API &amp; Permissions)</strong></summary>
 
 ## Table of Contents
 1. [Overview](#overview)
@@ -1783,7 +1910,7 @@ Settings toggle was never confirmed.
 
 ## Build & Installation
 
-You can download the latest version of MG4Control directly from the releases page: https://github.com/SliDeeN/MG4Control/releases
+You can download the latest version of MG4Control directly from the releases page: https://github.com/tuckj3569/MG4Control/releases (or signed CI builds under Actions).
 All you need is a USB drive and access to the AAOS settings to install the APK.
 
 
@@ -1854,8 +1981,22 @@ Weather data for automatic brightness: [Open-Meteo.com](https://open-meteo.com),
 
 </details>
 
+---
+
 <details>
-<summary><strong>🇫🇷 Version française</strong></summary>
+<summary><strong>🇫🇷 Résumé en français (présentation du fork Spatial Cockpit)</strong></summary>
+
+Ce dépôt (`tuckj3569/MG4Control`) est un **fork de [`SliDeeN/MG4Control`](https://github.com/SliDeeN/MG4Control)** (licence **GNU GPL v3**) avec l'**anglais comme langue principale par défaut** et toutes les fonctionnalités d'origine conservées à ce jour, enrichies d'une **interface Spatial Cockpit optimisée** :
+
+- **Simulateur Web interactif (en français) :** [https://tuckj3569.github.io/MG4Control/fr/](https://tuckj3569.github.io/MG4Control/fr/)
+- **Nouveautés UI :** 4 vues (*Extérieur*, *Habitacle* avec 5 zones en verre dépoli, *Volant* avec jauge kW en direct et mappage à 2 niveaux, *Garde* avec modale complète *Énergie & Charge*) et affichage automatique temporisé des pilules HUD.
+- **Équipe du fork :** **tuckj3569** (créateur/mainteneur), **Gemini Carbon** (architecture & planification), **Gemini Neon** (code & tests), **Gemini Hydrogen** (documentation & tests). Origine des visuels à vérifier et graphismes à polir (voir [`ROADMAP.md`](ROADMAP.md)).
+- **Projet amont :** Merci à **SliDeeN**, **Claude IA** et toute la communauté MG4Control pour le projet de base.
+
+</details>
+
+<details>
+<summary><strong>🇫🇷 Référence technique complète (Français)</strong></summary>
 
 ## Table des matières
 1. [Présentation](#présentation)
@@ -3691,7 +3832,7 @@ l'interrupteur des Réglages n'a pas été confirmé.
 
 ## Compilation et installation
 
-Vous pouvez directement télécharger la dernière version de MG4Control via les releases : https://github.com/SliDeeN/MG4Control/releases
+Vous pouvez directement télécharger la dernière version de MG4Control via les releases : https://github.com/tuckj3569/MG4Control/releases (ou les builds signés dans Actions).
 Il ne vous faut qu'une clé USB et l'accès aux paramètres AAOS afin d'installer l'APK.
 
 
@@ -3762,30 +3903,3 @@ Données météo de la luminosité automatique : [Open-Meteo.com](https://open-m
 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 </details>
-
----
-
-## Credits
-
-Made with ❤ by **SliDeeN** and **Claude IA**
-
-Based on the **DriveHub Dort** app developed by **Merth4n** & **hotboy_ist**
-
-Thanks to **confor1max**, **FrAsErTaG**, **sixty4h**, **hojnikb** and **depippi.p** for testing before every release 🙏
-
-Window control owes a lot to **[winclose](https://github.com/Skittle6938/winclose)** by
-**Skittle6938**: the window identifiers and command values, and the idea of closing them
-automatically when leaving the car, taken over and then extended to all six firmwares. Thank you 🙏
-
-Thanks also to **sensoyg** for their fork and their tests on the Turkish DBI68 firmware, to **Skittle6938**
-([MG4Dash](https://github.com/Skittle6938/MG4Dash)) for locking from the Car keeper screen and the
-analysis of battery heating on SWI69, and to **Geekice1** for the automation sounds prototype 🙏
-
-[![GitHub](https://img.shields.io/badge/GitHub-SliDeeN%2FMG4Control-181717?logo=github)](https://github.com/SliDeeN/MG4Control)
-
-<a href="https://star-history.com/#SliDeeN/MG4Control&Date">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=slideen/mg4control&type=Date&theme=dark" />
-    <img alt="Star history" src="https://api.star-history.com/svg?repos=slideen/mg4control&type=Date" width="600" />
-  </picture>
-</a>

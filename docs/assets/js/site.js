@@ -9,7 +9,7 @@
     get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
     set(k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { /* ignoré */ } }
   };
-  const lang = () => root.getAttribute('data-lang') || 'fr';
+  const lang = () => root.getAttribute('data-lang') || 'en';
   const L = (fr, en) => (lang() === 'en' ? en : fr);
   const FIRMWARES = ['SWI133', 'SWI132', 'SWI68', 'SWI69', 'SWI131', 'SWI165', 'SWI173'];
 
