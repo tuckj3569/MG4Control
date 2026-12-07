@@ -1,0 +1,110 @@
+# Allowed permissions for MG4Control.
+# Any uses-permission in a manifest NOT listed here FAILS the CI.
+# Why: the app runs on a moving vehicle — any new permission
+# (especially network or vehicle-write) must be reviewed and added here explicitly.
+# One line = one full permission name. '#' = comment.
+
+android.permission.SYSTEM_ALERT_WINDOW
+android.permission.FOREGROUND_SERVICE
+# Exigée par foregroundServiceType="connectedDevice" à partir d'API 34 (T-910).
+# N'accorde aucun accès supplémentaire : elle qualifie le service de premier plan.
+android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE
+android.permission.WAKE_LOCK
+android.permission.RECEIVE_BOOT_COMPLETED
+android.permission.WRITE_SETTINGS
+android.permission.BLUETOOTH
+android.permission.BLUETOOTH_CONNECT
+android.car.permission.CAR_ENERGY
+# Lecture seule des informations STATIQUES du véhicule. Utilisée pour une seule propriété :
+# INFO_EV_BATTERY_CAPACITY, la capacité de la batterie, proposée comme valeur par défaut du
+# réglage de l'onglet Statistiques (hardware/EnergyReader.kt). Aucune écriture, aucune commande
+# du véhicule, rien qui varie en roulant. N'ouvre PAS le VIN, qui relève d'une permission
+# distincte (CAR_IDENTIFICATION).
+android.car.permission.CAR_INFO
+android.car.permission.CAR_POWERTRAIN
+android.car.permission.CAR_VENDOR_EXTENSION
+android.car.permission.CONTROL_CAR_CLIMATE
+# --- permission DÉCLARÉE par l'app (pas demandée) ---
+# Exigée de l'émetteur du broadcast hardkey, en protectionLevel="signature" (T-902) :
+# seule une app signée avec la clé plateforme peut l'obtenir. Elle restreint un accès,
+# elle n'en accorde pas.
+com.mg4.control.permission.RECEIVE_HARDKEY
+# --- network / auto-update (online variant only) ---
+android.permission.INTERNET
+android.permission.ACCESS_NETWORK_STATE
+android.permission.INSTALL_PACKAGES
+# --- lecture des compteurs réseau (les DEUX variantes : déclarée dans le manifest principal) ---
+# Affiche la consommation de données dans Réglages → Infos (util/DataUsage.kt).
+# signature|privileged : obtenue parce que l'app tourne en android.uid.system, jamais accordée
+# à une app tierce.
+# Ce qu'elle permet ici, et rien de plus : relire les TOTAUX d'octets que le noyau compte déjà
+# pour l'interface Ethernet. Lecture seule, aucune connexion ouverte, aucun contenu de trafic,
+# aucune attribution par application — le même chiffre que l'écran de consommation d'AAOS.
+android.permission.READ_NETWORK_USAGE_HISTORY
+# --- pilotage des sessions média (les DEUX variantes) ---
+# Nécessaire aux raccourcis Piste suivante / précédente / Lecture-Pause.
+# signature|privileged : obtenue parce que l'app tourne en android.uid.system.
+# Ce qu'elle permet ici : énumérer les sessions média actives et envoyer une commande de
+# transport à celle qui joue. C'est exactement ce que fait le launcher d'origine sur A9.
+# Ce qu'elle NE fait pas : lire le contenu, le micro, ou agir sur une source à l'arrêt — le
+# code ne commande qu'une session dont l'état déclaré est « en lecture ».
+android.permission.MEDIA_CONTENT_CONTROL
+# --- raccourci « Android Auto / CarPlay » (2.6.10, les DEUX variantes) ---
+# REAL_GET_TASKS (signature|privileged, obtenue en android.uid.system) : lire quelle application
+# est au premier plan, pour savoir si la projection est déjà affichée et quel écran la précédait
+# (service/ProjectionShortcut.kt), et pour la zone clim ci-dessous (service/ProjectionHvacZone.kt).
+# Lecture seule de la liste des tâches : aucun contenu d'application, aucune commande au véhicule.
+android.permission.REAL_GET_TASKS
+# REORDER_TASKS (normal) : ramener devant l'écran d'avant la projection au second appui
+# (ActivityManager.moveTaskToFront). Change seulement l'ordre des écrans.
+android.permission.REORDER_TASKS
+# --- fenêtres au-dessus de la barre système (2.6.10, les DEUX variantes) ---
+# Zone clim pendant Android Auto / CarPlay et boutons flottants posés dans la barre du haut :
+# une fenêtre TYPE_STATUS_BAR_SUB_PANEL (repli TYPE_SYSTEM_ERROR), seul moyen de dessiner et de
+# recevoir un toucher par-dessus la barre (service/ProjectionHvacZone.kt, FloatingButtonsOverlay.kt).
+# signature|privileged, obtenues en android.uid.system. Elles n'ouvrent que l'AFFICHAGE de nos
+# propres fenêtres : aucune lecture d'écran, aucune commande au véhicule. Tout est coupé en
+# Mode Garage.
+android.permission.INTERNAL_SYSTEM_WINDOW
+android.permission.STATUS_BAR_SERVICE
+# --- raccourcis perso, issue #172 (2.6.10, les DEUX variantes) ---
+# ACCESS_SHORTCUTS (signature, obtenue avec la clé plateforme) : lister et lancer les raccourcis
+# que les applications publient pour les launchers (LauncherApps.getShortcuts / startShortcut,
+# service/CustomShortcutRunner.kt). Ne lance que ce que l'utilisateur a choisi lui-même dans la
+# fenêtre « Raccourci perso » ; les cibles système sont refusées par CustomShortcuts.problem.
+android.permission.ACCESS_SHORTCUTS
+# --- position (2.7.0, les DEUX variantes) ---
+# Accordées d'office à l'identité système (android.uid.system). Lecture seule de la position de
+# la voiture, envoyée nulle part ailleurs que là où l'utilisateur l'a demandé :
+# - Mes automatisations : déclencheurs et conditions « lieu », heures du soleil
+#   (automation/RuleServices.kt) ;
+# - Luminosité auto : lever / coucher du soleil (automation/AutoBrightness.kt) ;
+# - Statistiques : altitude et distance du graphique de trajet (hardware/StatsCollector.kt) ;
+# - ABRP (#188, variante online seulement, option désactivée par défaut) : position envoyée au
+#   compte ABRP de l'utilisateur (automation/AbrpStream.kt).
+android.permission.ACCESS_FINE_LOCATION
+android.permission.ACCESS_COARSE_LOCATION
+# --- radios pilotées par Mes automatisations (2.7.0, les DEUX variantes, #201) ---
+# Actions « Wi-Fi », « Bluetooth » et « Partage de connexion » allumer / couper, lancées
+# seulement par une automatisation que l'utilisateur a créée (automation/RuleServices.kt).
+# Rien de plus que l'état allumé / éteint ; aucune commande au véhicule.
+# ACCESS_WIFI_STATE / CHANGE_WIFI_STATE (normal) : WifiManager.isWifiEnabled / setWifiEnabled.
+android.permission.ACCESS_WIFI_STATE
+android.permission.CHANGE_WIFI_STATE
+# BLUETOOTH_ADMIN (normal) : BluetoothAdapter.enable / disable.
+android.permission.BLUETOOTH_ADMIN
+# TETHER_PRIVILEGED (signature|privileged, obtenue en android.uid.system) : startTethering /
+# stopTethering du point d'accès Wi-Fi.
+android.permission.TETHER_PRIVILEGED
+# --- fichiers sur le stockage partagé (2.7.0, les DEUX variantes) ---
+# Limitées aux dossiers de l'appli et à ce que l'utilisateur choisit :
+# - sauvegarde des profils (profile/ProfileBackupManager.kt, dossier MG4Control) ;
+# - sons des automatisations (#161, automation/SoundImport.kt, dossier MG4Control/sounds) ;
+# - export CSV des Statistiques dans Téléchargements ou un autre dossier (#206, stats/StatsExport.kt).
+android.permission.READ_EXTERNAL_STORAGE
+android.permission.WRITE_EXTERNAL_STORAGE
+# MANAGE_DOCUMENTS (signature|privileged, obtenue avec la clé plateforme) : export des
+# Statistiques sur la clé USB (#206). L'écriture directe à sa racine est refusée par Android ;
+# l'appli passe par le fournisseur de documents (DocumentsContract), sans sélecteur, uniquement
+# pour écrire ses fichiers CSV dans le dossier MG4Control de la clé.
+android.permission.MANAGE_DOCUMENTS

@@ -1,0 +1,255 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:sharedUserId="android.uid.system">
+
+    <!-- Permissions — same as original DriveHub Dort -->
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <!-- [T-910] Exigée à partir d'API 34 pour foregroundServiceType="connectedDevice". -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="android.permission.WRITE_SETTINGS" />
+
+    <!-- Consommation de donnees : signature|privileged, accessible car l app est signee
+         avec la cle plateforme. Sans elle, NetworkStatsManager leve une SecurityException. -->
+    <uses-permission android:name="android.permission.READ_NETWORK_USAGE_HISTORY"
+        tools:ignore="ProtectedPermissions" />
+    <!-- Pilotage des sessions média (piste suivante, lecture/pause). Voie du launcher
+         d'origine sur les firmwares A9, et seule voie pour CarPlay/Android Auto sur
+         SWI68/165. signature|privileged : obtenue parce que l'app tourne en
+         android.uid.system. -->
+    <uses-permission android:name="android.permission.MEDIA_CONTENT_CONTROL"
+        tools:ignore="ProtectedPermissions" />
+    <!-- Raccourci « Android Auto / CarPlay » (2026-10-23) : voir les tâches des autres applis et
+         ramener devant l'écran d'avant la projection. REAL_GET_TASKS est signature|privileged,
+         obtenue parce que l'app tourne en android.uid.system. -->
+    <uses-permission android:name="android.permission.REAL_GET_TASKS"
+        tools:ignore="ProtectedPermissions" />
+    <uses-permission android:name="android.permission.REORDER_TASKS" />
+    <!-- Zone clim pendant Android Auto / CarPlay (2026-10-24) : une fenêtre au-dessus de la barre
+         système (TYPE_STATUS_BAR_SUB_PANEL, repli TYPE_SYSTEM_ERROR). signature|privileged, accordées
+         à l'uid système. -->
+    <uses-permission android:name="android.permission.INTERNAL_SYSTEM_WINDOW"
+        tools:ignore="ProtectedPermissions" />
+    <!-- Raccourcis perso (issue #172, 2026-10-25) : lister et lancer les raccourcis que les applis
+         publient pour les launchers (LauncherApps.getShortcuts / startShortcut). signature, accordée
+         à l'appli signée avec la clé de la plateforme. -->
+    <uses-permission android:name="android.permission.ACCESS_SHORTCUTS"
+        tools:ignore="ProtectedPermissions" />
+    <uses-permission android:name="android.permission.STATUS_BAR_SERVICE"
+        tools:ignore="ProtectedPermissions" />
+    <!-- Vehicle control permissions (Android Automotive / SAIC) -->
+    <uses-permission android:name="android.car.permission.CAR_ENERGY" />
+    <!-- Capacité de la batterie (INFO_EV_BATTERY_CAPACITY) : propriété statique du véhicule,
+         déclarée sous CAR_INFO dans les services véhicule SWI133, SWI165 et SWI131. -->
+    <uses-permission android:name="android.car.permission.CAR_INFO" />
+    <uses-permission android:name="android.car.permission.CAR_POWERTRAIN" />
+    <uses-permission android:name="android.car.permission.CAR_VENDOR_EXTENSION" />
+    <uses-permission android:name="android.car.permission.CONTROL_CAR_CLIMATE" />
+    <!-- [BT-PROFILES] Bluetooth — lecture des appareils appairés et suivi connexions -->
+    <uses-permission android:name="android.permission.BLUETOOTH" />
+    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+
+    <!-- Mes automatisations, étape 3 (2026-11-02) : lieux et soleil (position), Wi-Fi, Bluetooth et
+         partage de connexion à allumer / couper, export et import du fichier des automatisations.
+         Accordées d'office à l'identité système (android.uid.system). -->
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
+    <uses-permission android:name="android.permission.CHANGE_WIFI_STATE" />
+    <uses-permission android:name="android.permission.BLUETOOTH_ADMIN" />
+    <uses-permission android:name="android.permission.TETHER_PRIVILEGED"
+        tools:ignore="ProtectedPermissions" />
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" />
+    <!-- Export des Statistiques sur la clé USB (issue #206) : l'écriture directe à la racine de la
+         clé est refusée (essai du 2026-11-03) ; l'appli passe par le fournisseur de documents
+         d'Android, sans sélecteur, ce que cette permission autorise. Signature|privileged :
+         accordée à l'appli signée plateforme. -->
+    <uses-permission android:name="android.permission.MANAGE_DOCUMENTS"
+        tools:ignore="ProtectedPermissions" />
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
+
+    <!-- [T-902] "com.saic.keyevent.hardkey.report" n'est pas un broadcast protégé :
+         n'importe quelle app installée peut le forger et piloter les raccourcis, donc
+         écrire mode de conduite / régen / ADAS / AEB. Le receiver exige désormais cette
+         permission côté ÉMETTEUR. En protectionLevel="signature", seule une app signée
+         avec la clé plateforme de la ROM l'obtient — c'est le cas de l'émetteur système
+         d'origine, jamais d'une app tierce. -->
+    <permission
+        android:name="com.mg4.control.permission.RECEIVE_HARDKEY"
+        android:protectionLevel="signature" />
+
+    <!-- Réseau / auto-update : déclarés UNIQUEMENT dans le flavor online
+         (src/online/AndroidManifest.xml). Le flavor offline n'en a aucun, par construction. -->
+
+    <!-- Issue #180 : le mode Surveillance n'est proposé que si l'appli caméra 360° est installée
+         (util/DashcamApp). Sans effet sur Android 9 ; déclaré pour la visibilité des paquets. -->
+    <queries>
+        <package android:name="com.tommasov.mg4dashcam" />
+        <package android:name="com.drivehub.kamera" />
+        <!-- Appli SAIC du combiné : l'écran conducteur n'est proposé que si elle est là (issue #231). -->
+        <package android:name="com.saicmotor.hmi.clusterprojection" />
+        <package android:name="com.saicmotor.caripk" />
+        <!-- Applis qui déclarent des fonctions pour MG4Control (dont la caméra pilotable). -->
+        <intent>
+            <action android:name="com.mg4.control.action.SHORTCUT" />
+        </intent>
+    </queries>
+
+    <application
+        android:name=".MG4App"
+        android:label="@string/app_name"
+        android:icon="@mipmap/brand_launcher_blue"
+        android:roundIcon="@mipmap/brand_launcher_blue"
+        android:theme="@style/Theme.MG4Control"
+        android:supportsRtl="true">
+
+        <!-- API Car AOSP (CarDoorLockManager pour la détection d'ouverture de porte) -->
+        <uses-library android:name="android.car" android:required="false" />
+
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:screenOrientation="landscape"
+            android:windowSoftInputMode="adjustPan">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!-- Pré-climatisation (issue #130) : l'écran de suivi, en plein écran immersif comme
+             DiAuto-MG4 — une fenêtre superposée reste sous la barre du haut et le rail de gauche.
+             Sa propre tâche, hors des récents : le fermer rend la main à ce qui était au premier plan. -->
+        <activity
+            android:name=".ui.PreClimateActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:launchMode="singleInstance"
+            android:taskAffinity="com.mg4.control.preclimate"
+            android:screenOrientation="landscape"
+            android:theme="@style/Theme.MG4Control.PreClimate" />
+
+        <!-- [T-910] foregroundServiceType est OBLIGATOIRE à partir d'API 34 : sans lui,
+             startForeground() lève MissingForegroundServiceTypeException. Sans effet sur
+             AAOS 9 (API 28), mais le déclarer maintenant évite un crash au premier bump de
+             SDK. "connectedDevice" correspond à ce que fait le service : suivre l'état du
+             véhicule et les connexions Bluetooth. -->
+        <!-- Interception des touches volant (Raccourcis avancés).
+             BIND_ACCESSIBILITY_SERVICE est exigée par la plateforme : elle garantit que SEUL
+             le système peut se lier à ce service. L'utilisateur doit l'activer lui-même dans
+             les réglages d'accessibilité, l'application ne peut pas le faire à sa place. -->
+        <service
+            android:name=".accessibility.KeyCaptureService"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.accessibilityservice"
+                android:resource="@xml/accessibility_keycapture" />
+        </service>
+
+        <service
+            android:name=".service.MG4ControlService"
+            android:exported="false"
+            android:directBootAware="true"
+            android:foregroundServiceType="connectedDevice" />
+
+        <!-- FileProvider + InstallReceiver (auto-update) : déclarés UNIQUEMENT dans
+             le flavor online (src/online/AndroidManifest.xml). Déplacer le FileProvider
+             hors du manifest de base évite aussi un conflit d'authority qui empêcherait
+             d'installer les APK online et offline côte à côte. -->
+
+        <!-- ═══ API externe (issue #79) — KeyMapper, Tasker, etc. ═══════════════
+             ⚠️ Exporté SANS permission, et c'est délibéré : KeyMapper et Tasker viennent du
+             Play Store, elles ne seront jamais signées avec la clé plateforme, donc une
+             permission "signature" les exclurait. Et un broadcast ne porte aucune identité
+             d'émetteur : on ne peut pas filtrer l'appelant ici.
+
+             Le verrou est donc AILLEURS, et il est double :
+               1. l'interrupteur "API externe" des Réglages, DÉSACTIVÉ PAR DÉFAUT — tant qu'il
+                  est off, le receiver sort immédiatement ;
+               2. VehicleWriteGate, posé dans les primitives d'écriture de MG4Hardware, donc
+                  sous tout point d'entrée : aucune écriture véhicule en roulant.
+             Toute commande reçue est journalisée (tag MG4_API), refus compris. -->
+        <receiver
+            android:name=".api.ExternalApiReceiver"
+            android:exported="true">
+            <intent-filter>
+                <!-- Forme riche : un extra nomme la commande (Tasker, adb, scripts). -->
+                <action android:name="com.mg4.control.action.EXECUTE" />
+                <action android:name="com.mg4.control.action.SET" />
+                <!-- Une action par commande : KeyMapper ne sait saisir QUE la chaine
+                     d'action, son editeur d'intent n'a pas de champ extras.
+                     Les commandes de securite active (ADAS, AEB, TSR, alertes) et l'extinction
+                     vehicule sont VOLONTAIREMENT absentes — cf. ExternalApi.BLOCKED_ACTIONS,
+                     qui les refuse aussi via EXECUTE. -->
+                <action android:name="com.mg4.control.action.ONE_PEDAL" />
+                <action android:name="com.mg4.control.action.ENERGY_SAVING_TOGGLE" />
+                <action android:name="com.mg4.control.action.PROFILE_PICKER" />
+                <action android:name="com.mg4.control.action.OPEN_APP" />
+            </intent-filter>
+        </receiver>
+
+        <!-- Lecture seule de l'état véhicule. Contrairement au receiver, un provider CONNAÎT son
+             appelant (getCallingPackage) : d'où la liste blanche optionnelle et la journalisation
+             nominative. Aucune écriture ne passe par ici. -->
+        <!-- Authority dérivée de l'applicationId : les variantes online et offline s'installent
+             côte à côte, et deux paquets ne peuvent pas déclarer la même authority
+             (INSTALL_FAILED_CONFLICTING_PROVIDER — le FileProvider s'y était déjà heurté).
+             Pas de readPermission : Tasker est un APK figé, il ne peut pas déclarer une
+             permission que nous inventerions — en exiger une fermerait la porte qu'on ouvre.
+             Le contrôle est en code et il est RÉEL ici, contrairement au receiver :
+             getCallingPackage() est fiable, donc interrupteur + liste blanche + journal nominatif. -->
+        <provider
+            android:name=".api.StateProvider"
+            android:authorities="${applicationId}.state"
+            android:exported="true" />
+
+        <!-- API Profils (issue #288, 2026-11-27) : lire les profils et en appliquer un, pour les
+             applications de confiance (un launcher). Indépendante de l'interrupteur de l'API
+             externe : le verrou est la liste des applications autorisées (ProfileApiAccess), fiable
+             car le provider connaît son appelant ; une application inconnue déclenche une fenêtre
+             Autoriser / Refuser. -->
+        <provider
+            android:name=".api.ProfilesProvider"
+            android:authorities="${applicationId}.profiles"
+            android:exported="true" />
+
+        <!-- Mise à jour (2026-11-04) : résultat de la session d'installation silencieuse, puis
+             relance du service (et de l'écran) une fois la nouvelle version en place. -->
+        <receiver
+            android:name=".update.InstallResultReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="com.mg4.control.UPDATE_INSTALL_RESULT" />
+            </intent-filter>
+        </receiver>
+
+        <receiver
+            android:name=".receiver.PackageReplacedReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
+
+        <receiver
+            android:name=".receiver.BootReceiver"
+            android:exported="true"
+            android:directBootAware="true"
+            android:priority="1000">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.LOCKED_BOOT_COMPLETED" />
+                <action android:name="android.intent.action.QUICKBOOT_POWERON" />
+                <action android:name="com.htc.intent.action.QUICKBOOT_POWERON" />
+            </intent-filter>
+        </receiver>
+
+    </application>
+</manifest>

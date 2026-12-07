@@ -1,0 +1,1531 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Edge-to-Edge Full-Screen Spatial Cockpit for MG4Control.
+    Dark #0B0E14 studio stage stays crisp in both Dark & Light modes, while hovering
+    top/bottom pills and centered Pop-Up Setting Menus adapt cleanly to the active theme.
+-->
+<FrameLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/spatial_cockpit_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/stage_dark_bg">
+
+    <!-- ═══════════ FULL-SCREEN EDGE-TO-EDGE VEHICLE STAGE ═══════════ -->
+    <FrameLayout
+        android:id="@+id/spatial_stage_hit_target"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:clickable="true"
+        android:focusable="true">
+
+        <ImageView
+            android:id="@+id/spatial_stage_image"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:scaleType="centerCrop"
+            android:src="@drawable/mg4_car_black"
+            android:importantForAccessibility="no" />
+
+        <!-- Subtle paint tint wash for Side / Rear / Keeper studio renders -->
+        <View
+            android:id="@+id/spatial_paint_tint_overlay"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:visibility="gone"
+            android:clickable="false" />
+
+        <!-- Cabin directional HVAC airflow + heated wheel Canvas overlay -->
+        <com.mg4.control.ui.twin.Mg4CabinAirflowOverlayView
+            android:id="@+id/spatial_cabin_overlay"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:visibility="gone" />
+
+        <!-- Steering Wheel leader-line button callouts Canvas overlay -->
+        <com.mg4.control.ui.twin.Mg4WheelOverlayView
+            android:id="@+id/spatial_wheel_overlay"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:visibility="gone" />
+
+    </FrameLayout>
+
+    <!-- Non-interactive top & bottom readability scrims -->
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="112dp"
+        android:layout_gravity="top"
+        android:background="@drawable/bg_spatial_scrim_top"
+        android:clickable="false" />
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="148dp"
+        android:layout_gravity="bottom"
+        android:background="@drawable/bg_spatial_scrim_bottom"
+        android:clickable="false" />
+
+    <!-- ═══════════ SINGLE-ROW 3-ZONE TOP HOVERING BAR (14dp) ═══════════ -->
+    <LinearLayout
+        android:id="@+id/spatial_top_left"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="top|start"
+        android:layout_marginTop="14dp"
+        android:layout_marginHorizontal="16dp"
+        android:orientation="horizontal"
+        android:gravity="center_vertical">
+
+        <LinearLayout
+            android:id="@+id/spatial_angle_group"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:padding="4dp"
+            android:background="@drawable/bg_spatial_pill">
+
+            <TextView
+                android:id="@+id/spatial_angle_front"
+                android:layout_width="wrap_content"
+                android:layout_height="38dp"
+                android:gravity="center"
+                android:paddingHorizontal="12dp"
+                android:text="@string/spatial_angle_front"
+                android:textColor="@color/dash_accent"
+                android:textSize="14sp"
+                android:textStyle="bold"
+                android:background="@drawable/bg_spatial_pill_active"
+                android:clickable="true"
+                android:focusable="true" />
+
+            <TextView
+                android:id="@+id/spatial_angle_side"
+                android:layout_width="wrap_content"
+                android:layout_height="38dp"
+                android:layout_marginStart="4dp"
+                android:gravity="center"
+                android:paddingHorizontal="12dp"
+                android:text="@string/spatial_angle_side"
+                android:textColor="@color/text_secondary"
+                android:textSize="14sp"
+                android:textStyle="bold"
+                android:clickable="true"
+                android:focusable="true" />
+
+            <TextView
+                android:id="@+id/spatial_angle_rear"
+                android:layout_width="wrap_content"
+                android:layout_height="38dp"
+                android:layout_marginStart="4dp"
+                android:gravity="center"
+                android:paddingHorizontal="12dp"
+                android:text="@string/spatial_angle_rear"
+                android:textColor="@color/text_secondary"
+                android:textSize="14sp"
+                android:textStyle="bold"
+                android:clickable="true"
+                android:focusable="true" />
+
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/spatial_cabin_badge"
+            android:layout_width="wrap_content"
+            android:layout_height="46dp"
+            android:gravity="center"
+            android:paddingHorizontal="14dp"
+            android:text="RHD · —°C"
+            android:textColor="@color/text_primary"
+            android:textSize="14sp"
+            android:textStyle="bold"
+            android:background="@drawable/bg_spatial_pill"
+            android:visibility="gone" />
+
+        <TextView
+            android:id="@+id/spatial_wheel_shortcuts_btn"
+            android:layout_width="wrap_content"
+            android:layout_height="46dp"
+            android:gravity="center"
+            android:paddingHorizontal="14dp"
+            android:text="@string/spatial_wheel_btn_mapping"
+            android:textColor="@color/text_primary"
+            android:textSize="14sp"
+            android:textStyle="bold"
+            android:background="@drawable/bg_spatial_pill"
+            android:clickable="true"
+            android:focusable="true"
+            android:visibility="gone" />
+
+        <TextView
+            android:id="@+id/spatial_keeper_defaults_btn"
+            android:layout_width="wrap_content"
+            android:layout_height="46dp"
+            android:gravity="center"
+            android:paddingHorizontal="14dp"
+            android:text="@string/spatial_keeper_defaults"
+            android:textColor="@color/text_primary"
+            android:textSize="14sp"
+            android:textStyle="bold"
+            android:background="@drawable/bg_spatial_pill"
+            android:clickable="true"
+            android:focusable="true"
+            android:visibility="gone" />
+
+    </LinearLayout>
+
+    <!-- ═══════════ TOP-CENTER HOVERING 4-PILL LENS BAR ═══════════ -->
+    <LinearLayout
+        android:id="@+id/spatial_lens_bar"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="top|center_horizontal"
+        android:layout_marginTop="14dp"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:paddingHorizontal="6dp"
+        android:paddingVertical="4dp"
+        android:background="@drawable/bg_spatial_pill">
+
+        <TextView
+            android:id="@+id/spatial_pill_exterior"
+            android:layout_width="wrap_content"
+            android:layout_height="44dp"
+            android:gravity="center"
+            android:paddingHorizontal="16dp"
+            android:drawableStart="@drawable/ic_mode_normal"
+            android:drawablePadding="6dp"
+            android:drawableTint="@color/dash_accent"
+            android:text="@string/spatial_lens_exterior"
+            android:textColor="@color/dash_accent"
+            android:textSize="16sp"
+            android:textStyle="bold"
+            android:background="@drawable/bg_spatial_pill_active"
+            android:clickable="true"
+            android:focusable="true" />
+
+        <TextView
+            android:id="@+id/spatial_pill_cabin"
+            android:layout_width="wrap_content"
+            android:layout_height="44dp"
+            android:layout_marginStart="6dp"
+            android:gravity="center"
+            android:paddingHorizontal="16dp"
+            android:drawableStart="@drawable/ic_rail_armchair"
+            android:drawablePadding="6dp"
+            android:drawableTint="@color/text_secondary"
+            android:text="@string/spatial_lens_cabin"
+            android:textColor="@color/text_secondary"
+            android:textSize="16sp"
+            android:textStyle="bold"
+            android:clickable="true"
+            android:focusable="true" />
+
+        <TextView
+            android:id="@+id/spatial_pill_wheel"
+            android:layout_width="wrap_content"
+            android:layout_height="44dp"
+            android:layout_marginStart="6dp"
+            android:gravity="center"
+            android:paddingHorizontal="16dp"
+            android:drawableStart="@drawable/ic_rail_steering"
+            android:drawablePadding="6dp"
+            android:drawableTint="@color/text_secondary"
+            android:text="@string/spatial_lens_wheel"
+            android:textColor="@color/text_secondary"
+            android:textSize="16sp"
+            android:textStyle="bold"
+            android:clickable="true"
+            android:focusable="true" />
+
+        <LinearLayout
+            android:id="@+id/spatial_pill_keeper"
+            android:layout_width="wrap_content"
+            android:layout_height="44dp"
+            android:layout_marginStart="6dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="14dp"
+            android:paddingEnd="12dp"
+            android:clickable="true"
+            android:focusable="true">
+
+            <TextView
+                android:id="@+id/spatial_pill_keeper_label"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:drawableStart="@drawable/ic_rail_shield"
+                android:drawablePadding="6dp"
+                android:drawableTint="@color/text_secondary"
+                android:text="@string/spatial_lens_keeper"
+                android:textColor="@color/text_secondary"
+                android:textSize="16sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/spatial_keeper_ready_badge"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:paddingHorizontal="8dp"
+                android:paddingVertical="2dp"
+                android:text="@string/spatial_keeper_off"
+                android:textColor="@color/text_secondary"
+                android:textSize="12sp"
+                android:textStyle="bold"
+                android:background="@drawable/bg_spatial_badge_off" />
+
+        </LinearLayout>
+
+    </LinearLayout>
+
+    <!-- ═══════════ DRIVER-SIDE HOVERING POWER / COLOR DOT / PROFILE / SETTINGS PILLS ═══════════ -->
+    <LinearLayout
+        android:id="@+id/spatial_nav_corner"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="top|end"
+        android:layout_marginTop="14dp"
+        android:layout_marginHorizontal="16dp"
+        android:orientation="horizontal"
+        android:gravity="center_vertical">
+
+        <TextView
+            android:id="@+id/spatial_btn_power_on"
+            android:layout_width="wrap_content"
+            android:layout_height="48dp"
+            android:layout_marginEnd="6dp"
+            android:gravity="center"
+            android:paddingHorizontal="12dp"
+            android:text="@string/spatial_power_on_btn"
+            android:textColor="@color/dash_eco"
+            android:textSize="14sp"
+            android:textStyle="bold"
+            android:background="@drawable/bg_spatial_pill"
+            android:clickable="true"
+            android:focusable="true"
+            android:visibility="gone" />
+
+        <FrameLayout
+            android:id="@+id/spatial_btn_color_dot"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:layout_marginEnd="6dp"
+            android:background="@drawable/bg_spatial_pill"
+            android:contentDescription="@string/spatial_paint_modal_title"
+            android:clickable="true"
+            android:focusable="true">
+
+            <View
+                android:id="@+id/spatial_color_dot_view"
+                android:layout_width="22dp"
+                android:layout_height="22dp"
+                android:layout_gravity="center"
+                android:background="@drawable/bg_spatial_badge_off" />
+
+        </FrameLayout>
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/spatial_btn_profiles"
+            style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+            android:layout_width="wrap_content"
+            android:layout_height="48dp"
+            android:minWidth="0dp"
+            android:paddingHorizontal="12dp"
+            android:text="@string/nav_profiles"
+            android:textAllCaps="false"
+            android:textColor="@color/text_primary"
+            android:textSize="14sp"
+            android:textStyle="bold"
+            android:maxWidth="170dp"
+            android:maxLines="1"
+            android:ellipsize="end"
+            app:icon="@drawable/ic_nav_profiles"
+            app:iconSize="18dp"
+            app:iconTint="@color/dash_eco"
+            app:iconPadding="6dp"
+            app:backgroundTint="@color/spatial_pill_bg"
+            app:strokeColor="@color/spatial_pill_border"
+            app:strokeWidth="1dp"
+            app:cornerRadius="15dp" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/spatial_btn_settings"
+            style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+            android:layout_width="wrap_content"
+            android:layout_height="48dp"
+            android:layout_marginStart="6dp"
+            android:minWidth="0dp"
+            android:paddingHorizontal="12dp"
+            android:text="@string/nav_settings"
+            android:textAllCaps="false"
+            android:textColor="@color/text_primary"
+            android:textSize="14sp"
+            android:textStyle="bold"
+            app:icon="@drawable/ic_nav_settings"
+            app:iconSize="18dp"
+            app:iconTint="@color/text_secondary"
+            app:iconPadding="6dp"
+            app:backgroundTint="@color/spatial_pill_bg"
+            app:strokeColor="@color/spatial_pill_border"
+            app:strokeWidth="1dp"
+            app:cornerRadius="15dp" />
+
+    </LinearLayout>
+
+    <!-- ═══════════ SPATIAL 4-CORNER TPMS & BOTTOM CHARGE HUD (AUTO-FADING) ═══════════ -->
+    <FrameLayout
+        android:id="@+id/spatial_tap_hud"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:visibility="gone"
+        android:elevation="8dp">
+
+        <TextView
+            android:id="@+id/spatial_hud_tyre_fl"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="top|start"
+            android:layout_marginTop="118dp"
+            android:layout_marginStart="72dp"
+            android:paddingHorizontal="16dp"
+            android:paddingVertical="10dp"
+            android:background="@drawable/bg_spatial_hud_panel"
+            android:text="FL · –\n–"
+            android:textColor="@color/text_primary"
+            android:textSize="16sp"
+            android:textStyle="bold"
+            android:clickable="true"
+            android:focusable="true" />
+
+        <TextView
+            android:id="@+id/spatial_hud_tyre_fr"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="top|end"
+            android:layout_marginTop="118dp"
+            android:layout_marginEnd="72dp"
+            android:paddingHorizontal="16dp"
+            android:paddingVertical="10dp"
+            android:background="@drawable/bg_spatial_hud_panel"
+            android:text="FR · –\n–"
+            android:textColor="@color/text_primary"
+            android:textSize="16sp"
+            android:textStyle="bold"
+            android:clickable="true"
+            android:focusable="true" />
+
+        <TextView
+            android:id="@+id/spatial_hud_tyre_rl"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="bottom|start"
+            android:layout_marginBottom="132dp"
+            android:layout_marginStart="72dp"
+            android:paddingHorizontal="16dp"
+            android:paddingVertical="10dp"
+            android:background="@drawable/bg_spatial_hud_panel"
+            android:text="RL · –\n–"
+            android:textColor="@color/text_primary"
+            android:textSize="16sp"
+            android:textStyle="bold"
+            android:clickable="true"
+            android:focusable="true" />
+
+        <TextView
+            android:id="@+id/spatial_hud_tyre_rr"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="bottom|end"
+            android:layout_marginBottom="132dp"
+            android:layout_marginEnd="72dp"
+            android:paddingHorizontal="16dp"
+            android:paddingVertical="10dp"
+            android:background="@drawable/bg_spatial_hud_panel"
+            android:text="RR · –\n–"
+            android:textColor="@color/text_primary"
+            android:textSize="16sp"
+            android:textStyle="bold"
+            android:clickable="true"
+            android:focusable="true" />
+
+        <!-- Bottom-Center Battery / Charge / Limit / Outside HUD Pill -->
+        <LinearLayout
+            android:id="@+id/spatial_hud_charge_chip"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="bottom|center_horizontal"
+            android:layout_marginBottom="104dp"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:paddingHorizontal="20dp"
+            android:paddingVertical="10dp"
+            android:background="@drawable/bg_spatial_hud_panel"
+            android:clickable="true"
+            android:focusable="true">
+
+            <TextView
+                android:id="@+id/spatial_hud_soc"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="— %"
+                android:textColor="@color/dash_eco"
+                android:textSize="19sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/spatial_hud_range"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="12dp"
+                android:text="— km"
+                android:textColor="@color/text_primary"
+                android:textSize="17sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/spatial_hud_power"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="12dp"
+                android:textColor="@color/dash_accent"
+                android:textSize="16sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/spatial_hud_outside"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="14dp"
+                android:textColor="@color/text_secondary"
+                android:textSize="15sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/spatial_hud_tyre_unit"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:visibility="gone" />
+
+        </LinearLayout>
+
+    </FrameLayout>
+
+    <!-- ═══════════ CABIN TAP HINT (HIDDEN — REPLACED BY TAP-TO-REVEAL DOCK) ═══════════ -->
+    <TextView
+        android:id="@+id/spatial_cabin_hint"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:visibility="gone" />
+
+    <!-- ═══════════ CABIN SPATIAL HOTSPOTS HUD (AUTO-REVEAL WITH CABIN DOCK) ═══════════ -->
+    <FrameLayout
+        android:id="@+id/spatial_cabin_hud"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:visibility="gone"
+        android:clickable="false">
+
+        <TextView
+            android:id="@+id/spatial_cabin_hs_defrost"
+            android:layout_width="wrap_content"
+            android:layout_height="40dp"
+            android:layout_gravity="top|start"
+            android:gravity="center"
+            android:paddingHorizontal="14dp"
+            android:text="@string/spatial_cabin_defrost"
+            android:textColor="@color/text_primary"
+            android:textSize="13sp"
+            android:textStyle="bold"
+            android:background="@drawable/bg_spatial_pill"
+            android:clickable="true"
+            android:focusable="true" />
+
+        <TextView
+            android:id="@+id/spatial_cabin_hs_screen"
+            android:layout_width="wrap_content"
+            android:layout_height="48dp"
+            android:layout_gravity="top|start"
+            android:gravity="center"
+            android:paddingHorizontal="18dp"
+            android:text="@string/spatial_cabin_hvac_screen"
+            android:textColor="@color/dash_accent"
+            android:textSize="15sp"
+            android:textStyle="bold"
+            android:background="@drawable/bg_spatial_pill_active"
+            android:clickable="true"
+            android:focusable="true" />
+
+        <TextView
+            android:id="@+id/spatial_cabin_hs_wheel"
+            android:layout_width="wrap_content"
+            android:layout_height="42dp"
+            android:layout_gravity="top|start"
+            android:gravity="center"
+            android:paddingHorizontal="14dp"
+            android:text="@string/spatial_cabin_dock_wheel"
+            android:textColor="@color/text_primary"
+            android:textSize="13sp"
+            android:textStyle="bold"
+            android:background="@drawable/bg_spatial_pill"
+            android:clickable="true"
+            android:focusable="true" />
+
+        <TextView
+            android:id="@+id/spatial_cabin_hs_seat_left"
+            android:layout_width="wrap_content"
+            android:layout_height="42dp"
+            android:layout_gravity="top|start"
+            android:gravity="center"
+            android:paddingHorizontal="14dp"
+            android:text="@string/spatial_cabin_dock_seat_pas"
+            android:textColor="@color/text_primary"
+            android:textSize="13sp"
+            android:textStyle="bold"
+            android:background="@drawable/bg_spatial_pill"
+            android:clickable="true"
+            android:focusable="true" />
+
+        <TextView
+            android:id="@+id/spatial_cabin_hs_seat_right"
+            android:layout_width="wrap_content"
+            android:layout_height="42dp"
+            android:layout_gravity="top|start"
+            android:gravity="center"
+            android:paddingHorizontal="14dp"
+            android:text="@string/spatial_cabin_dock_seat_drv"
+            android:textColor="@color/text_primary"
+            android:textSize="13sp"
+            android:textStyle="bold"
+            android:background="@drawable/bg_spatial_pill"
+            android:clickable="true"
+            android:focusable="true" />
+
+    </FrameLayout>
+
+    <!-- ═══════════ CABIN TAP-TO-REVEAL AUTO-FADING CLIMATE DOCK ═══════════ -->
+    <LinearLayout
+        android:id="@+id/spatial_cabin_dock"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom"
+        android:layout_marginBottom="14dp"
+        android:paddingHorizontal="18dp"
+        android:orientation="horizontal"
+        android:baselineAligned="false"
+        android:visibility="gone">
+
+        <!-- Temp Stepper (- / Value / +) -->
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="74dp"
+            android:layout_weight="1.15"
+            android:layout_marginEnd="8dp"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:background="@drawable/bg_spatial_pill">
+
+            <TextView
+                android:id="@+id/spatial_cabin_temp_down"
+                android:layout_width="44dp"
+                android:layout_height="match_parent"
+                android:gravity="center"
+                android:text="−"
+                android:textColor="@color/dash_accent"
+                android:textSize="24sp"
+                android:textStyle="bold"
+                android:clickable="true"
+                android:focusable="true" />
+
+            <TextView
+                android:id="@+id/spatial_cabin_temp_val"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:gravity="center"
+                android:text="21°"
+                android:textColor="@color/text_primary"
+                android:textSize="20sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/spatial_cabin_temp_up"
+                android:layout_width="44dp"
+                android:layout_height="match_parent"
+                android:gravity="center"
+                android:text="+"
+                android:textColor="@color/dash_accent"
+                android:textSize="24sp"
+                android:textStyle="bold"
+                android:clickable="true"
+                android:focusable="true" />
+
+        </LinearLayout>
+
+        <!-- Driver Seat Heat -->
+        <LinearLayout
+            android:id="@+id/spatial_cabin_seat_drv"
+            android:layout_width="0dp"
+            android:layout_height="74dp"
+            android:layout_weight="1"
+            android:layout_marginEnd="8dp"
+            android:orientation="vertical"
+            android:gravity="center_vertical"
+            android:paddingHorizontal="12dp"
+            android:background="@drawable/bg_spatial_pill"
+            android:clickable="true"
+            android:focusable="true">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/spatial_cabin_dock_seat_drv"
+                android:textColor="@color/text_secondary"
+                android:textSize="12sp"
+                android:textStyle="bold"
+                android:maxLines="1"
+                android:ellipsize="end" />
+
+            <TextView
+                android:id="@+id/spatial_cabin_seat_drv_state"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="OFF"
+                android:textColor="@color/text_primary"
+                android:textSize="15sp"
+                android:textStyle="bold" />
+
+        </LinearLayout>
+
+        <!-- Passenger Seat Heat -->
+        <LinearLayout
+            android:id="@+id/spatial_cabin_seat_pas"
+            android:layout_width="0dp"
+            android:layout_height="74dp"
+            android:layout_weight="1"
+            android:layout_marginEnd="8dp"
+            android:orientation="vertical"
+            android:gravity="center_vertical"
+            android:paddingHorizontal="12dp"
+            android:background="@drawable/bg_spatial_pill"
+            android:clickable="true"
+            android:focusable="true">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/spatial_cabin_dock_seat_pas"
+                android:textColor="@color/text_secondary"
+                android:textSize="12sp"
+                android:textStyle="bold"
+                android:maxLines="1"
+                android:ellipsize="end" />
+
+            <TextView
+                android:id="@+id/spatial_cabin_seat_pas_state"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="OFF"
+                android:textColor="@color/text_primary"
+                android:textSize="15sp"
+                android:textStyle="bold" />
+
+        </LinearLayout>
+
+        <!-- Heated Steering Wheel -->
+        <LinearLayout
+            android:id="@+id/spatial_cabin_wheel"
+            android:layout_width="0dp"
+            android:layout_height="74dp"
+            android:layout_weight="0.9"
+            android:layout_marginEnd="8dp"
+            android:orientation="vertical"
+            android:gravity="center_vertical"
+            android:paddingHorizontal="12dp"
+            android:background="@drawable/bg_spatial_pill"
+            android:clickable="true"
+            android:focusable="true">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/spatial_cabin_dock_wheel"
+                android:textColor="@color/text_secondary"
+                android:textSize="12sp"
+                android:textStyle="bold"
+                android:maxLines="1"
+                android:ellipsize="end" />
+
+            <TextView
+                android:id="@+id/spatial_cabin_wheel_state"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="OFF"
+                android:textColor="@color/text_primary"
+                android:textSize="15sp"
+                android:textStyle="bold" />
+
+        </LinearLayout>
+
+        <!-- Quick Vent -->
+        <LinearLayout
+            android:id="@+id/spatial_cabin_vent"
+            android:layout_width="0dp"
+            android:layout_height="74dp"
+            android:layout_weight="0.9"
+            android:layout_marginEnd="8dp"
+            android:orientation="vertical"
+            android:gravity="center_vertical"
+            android:paddingHorizontal="12dp"
+            android:background="@drawable/bg_spatial_pill"
+            android:clickable="true"
+            android:focusable="true">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/spatial_dock_vents"
+                android:textColor="@color/text_secondary"
+                android:textSize="12sp"
+                android:textStyle="bold"
+                android:maxLines="1"
+                android:ellipsize="end" />
+
+            <TextView
+                android:id="@+id/spatial_cabin_vent_state"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="OFF"
+                android:textColor="@color/text_primary"
+                android:textSize="15sp"
+                android:textStyle="bold" />
+
+        </LinearLayout>
+
+        <!-- Climate Power -->
+        <LinearLayout
+            android:id="@+id/spatial_cabin_clim"
+            android:layout_width="0dp"
+            android:layout_height="74dp"
+            android:layout_weight="0.95"
+            android:layout_marginEnd="8dp"
+            android:orientation="vertical"
+            android:gravity="center_vertical"
+            android:paddingHorizontal="12dp"
+            android:background="@drawable/bg_spatial_pill"
+            android:clickable="true"
+            android:focusable="true">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/spatial_cabin_dock_clim"
+                android:textColor="@color/text_secondary"
+                android:textSize="12sp"
+                android:textStyle="bold"
+                android:maxLines="1"
+                android:ellipsize="end" />
+
+            <TextView
+                android:id="@+id/spatial_cabin_clim_state"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="OFF"
+                android:textColor="@color/text_primary"
+                android:textSize="15sp"
+                android:textStyle="bold" />
+
+        </LinearLayout>
+
+        <!-- Full Climate Menu / HVAC Pop-Up -->
+        <LinearLayout
+            android:id="@+id/spatial_cabin_menu"
+            android:layout_width="0dp"
+            android:layout_height="74dp"
+            android:layout_weight="1.05"
+            android:orientation="vertical"
+            android:gravity="center_vertical"
+            android:paddingHorizontal="12dp"
+            android:background="@drawable/bg_spatial_pill_active"
+            android:clickable="true"
+            android:focusable="true">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/nav_settings"
+                android:textColor="@color/dash_accent"
+                android:textSize="12sp"
+                android:textStyle="bold"
+                android:maxLines="1"
+                android:ellipsize="end" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/spatial_cabin_dock_menu"
+                android:textColor="@color/dash_accent"
+                android:textSize="15sp"
+                android:textStyle="bold"
+                android:maxLines="1"
+                android:ellipsize="end" />
+
+        </LinearLayout>
+
+    </LinearLayout>
+
+    <!-- ═══════════ WHEEL TOP LIVE POWER & DRIVER GAUGE BAR (CENTERED ABOVE WHEEL) ═══════════ -->
+    <LinearLayout
+        android:id="@+id/spatial_wheel_gauge_bar"
+        android:layout_width="wrap_content"
+        android:layout_height="52dp"
+        android:layout_gravity="top|center_horizontal"
+        android:layout_marginTop="74dp"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:paddingHorizontal="10dp"
+        android:background="@drawable/bg_spatial_pill"
+        android:visibility="gone">
+
+        <LinearLayout
+            android:id="@+id/spatial_wheel_power_box"
+            android:layout_width="136dp"
+            android:layout_height="38dp"
+            android:orientation="vertical"
+            android:gravity="center_vertical"
+            android:paddingHorizontal="8dp"
+            android:background="@drawable/bg_spatial_pill">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center_vertical">
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="@string/spatial_wheel_power_label"
+                    android:textAllCaps="true"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="10sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/spatial_wheel_power_val"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="0.0 kW"
+                    android:textColor="@color/text_primary"
+                    android:textSize="12sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/spatial_wheel_power_bar"
+                android:layout_width="match_parent"
+                android:layout_height="6dp"
+                android:layout_marginTop="3dp"
+                android:orientation="horizontal"
+                android:background="@color/dash_border">
+
+                <FrameLayout
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1">
+
+                    <View
+                        android:id="@+id/spatial_wheel_power_regen"
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_gravity="end"
+                        android:background="@color/dash_eco" />
+                </FrameLayout>
+
+                <View
+                    android:layout_width="2dp"
+                    android:layout_height="match_parent"
+                    android:background="@color/text_secondary" />
+
+                <FrameLayout
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1">
+
+                    <View
+                        android:id="@+id/spatial_wheel_power_drive"
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_gravity="start"
+                        android:background="@color/dash_accent" />
+                </FrameLayout>
+            </LinearLayout>
+
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/spatial_wheel_cluster_group"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical">
+
+            <View
+                android:layout_width="1dp"
+                android:layout_height="26dp"
+                android:layout_marginHorizontal="8dp"
+                android:background="@color/dash_border" />
+
+            <TextView
+                android:id="@+id/spatial_wheel_gauge_toggle"
+                android:layout_width="wrap_content"
+                android:layout_height="36dp"
+                android:gravity="center"
+                android:paddingHorizontal="12dp"
+                android:text="@string/spatial_wheel_gauge_label"
+                android:textColor="@color/dash_eco"
+                android:textSize="13sp"
+                android:textStyle="bold"
+                android:background="@drawable/bg_spatial_pill_active"
+                android:clickable="true"
+                android:focusable="true" />
+
+            <TextView
+                android:id="@+id/spatial_wheel_gauge_mod"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:paddingHorizontal="10dp"
+                android:text="—"
+                android:textColor="@color/text_primary"
+                android:textSize="13sp"
+                android:textStyle="bold"
+                android:maxWidth="160dp"
+                android:maxLines="1"
+                android:ellipsize="end" />
+
+            <TextView
+                android:id="@+id/spatial_wheel_gauge_next"
+                android:layout_width="wrap_content"
+                android:layout_height="36dp"
+                android:gravity="center"
+                android:paddingHorizontal="12dp"
+                android:text="@string/spatial_wheel_gauge_next"
+                android:textColor="@color/text_primary"
+                android:textSize="13sp"
+                android:textStyle="bold"
+                android:clickable="true"
+                android:focusable="true" />
+
+            <TextView
+                android:id="@+id/spatial_wheel_gauge_config"
+                android:layout_width="wrap_content"
+                android:layout_height="36dp"
+                android:layout_marginStart="6dp"
+                android:gravity="center"
+                android:paddingHorizontal="12dp"
+                android:text="@string/spatial_wheel_gauge_config"
+                android:textColor="@color/dash_accent"
+                android:textSize="13sp"
+                android:textStyle="bold"
+                android:clickable="true"
+                android:focusable="true" />
+
+        </LinearLayout>
+
+    </LinearLayout>
+
+    <!-- ═══════════ KEEPER TAP-TO-REVEAL BOTTOM DOCK (4 TINTED ICON PILLS + SCHEDULE + TURN OFF) ═══════════ -->
+    <LinearLayout
+        android:id="@+id/spatial_keeper_overlay"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom|center_horizontal"
+        android:layout_marginBottom="14dp"
+        android:layout_marginHorizontal="16dp"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:padding="8dp"
+        android:background="@drawable/bg_spatial_hud_panel"
+        android:visibility="gone">
+
+        <LinearLayout
+            android:id="@+id/spatial_keeper_precond"
+            android:layout_width="164dp"
+            android:layout_height="68dp"
+            android:layout_marginEnd="6dp"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:paddingHorizontal="10dp"
+            android:background="@drawable/bg_spatial_pill"
+            android:clickable="true"
+            android:focusable="true">
+
+            <ImageView
+                android:layout_width="34dp"
+                android:layout_height="34dp"
+                android:layout_marginEnd="8dp"
+                android:padding="6dp"
+                android:src="@drawable/ic_sym_ac_unit"
+                app:tint="@color/dash_accent"
+                android:background="@drawable/bg_spatial_pill_active"
+                android:importantForAccessibility="no" />
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/spatial_keeper_precond"
+                    android:textColor="@color/text_primary"
+                    android:textSize="14sp"
+                    android:textStyle="bold"
+                    android:maxLines="1"
+                    android:ellipsize="end" />
+
+                <TextView
+                    android:id="@+id/spatial_keeper_precond_sub"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:text="@string/spatial_keeper_hint"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="11sp"
+                    android:maxLines="1"
+                    android:ellipsize="end" />
+
+            </LinearLayout>
+
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/spatial_keeper_dog"
+            android:layout_width="164dp"
+            android:layout_height="68dp"
+            android:layout_marginEnd="6dp"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:paddingHorizontal="10dp"
+            android:background="@drawable/bg_spatial_pill"
+            android:clickable="true"
+            android:focusable="true">
+
+            <ImageView
+                android:layout_width="34dp"
+                android:layout_height="34dp"
+                android:layout_marginEnd="8dp"
+                android:padding="6dp"
+                android:src="@drawable/ic_preclim_paw"
+                app:tint="@color/dash_warn"
+                android:background="@drawable/bg_spatial_pill_active"
+                android:importantForAccessibility="no" />
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/spatial_keeper_dog"
+                    android:textColor="@color/text_primary"
+                    android:textSize="14sp"
+                    android:textStyle="bold"
+                    android:maxLines="1"
+                    android:ellipsize="end" />
+
+                <TextView
+                    android:id="@+id/spatial_keeper_dog_sub"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:text="@string/spatial_keeper_hint"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="11sp"
+                    android:maxLines="1"
+                    android:ellipsize="end" />
+
+            </LinearLayout>
+
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/spatial_keeper_camping"
+            android:layout_width="164dp"
+            android:layout_height="68dp"
+            android:layout_marginEnd="6dp"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:paddingHorizontal="10dp"
+            android:background="@drawable/bg_spatial_pill"
+            android:clickable="true"
+            android:focusable="true">
+
+            <ImageView
+                android:layout_width="34dp"
+                android:layout_height="34dp"
+                android:layout_marginEnd="8dp"
+                android:padding="6dp"
+                android:src="@drawable/ic_preclim_tent"
+                app:tint="@color/dash_eco"
+                android:background="@drawable/bg_spatial_pill_active"
+                android:importantForAccessibility="no" />
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/spatial_keeper_camping"
+                    android:textColor="@color/text_primary"
+                    android:textSize="14sp"
+                    android:textStyle="bold"
+                    android:maxLines="1"
+                    android:ellipsize="end" />
+
+                <TextView
+                    android:id="@+id/spatial_keeper_camping_sub"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:text="@string/spatial_keeper_hint"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="11sp"
+                    android:maxLines="1"
+                    android:ellipsize="end" />
+
+            </LinearLayout>
+
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/spatial_keeper_surv"
+            android:layout_width="164dp"
+            android:layout_height="68dp"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:paddingHorizontal="10dp"
+            android:background="@drawable/bg_spatial_pill"
+            android:clickable="true"
+            android:focusable="true">
+
+            <ImageView
+                android:layout_width="34dp"
+                android:layout_height="34dp"
+                android:layout_marginEnd="8dp"
+                android:padding="6dp"
+                android:src="@drawable/ic_preclim_cctv"
+                app:tint="@color/text_secondary"
+                android:background="@drawable/bg_spatial_pill_active"
+                android:importantForAccessibility="no" />
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/spatial_keeper_surv"
+                    android:textColor="@color/text_primary"
+                    android:textSize="14sp"
+                    android:textStyle="bold"
+                    android:maxLines="1"
+                    android:ellipsize="end" />
+
+                <TextView
+                    android:id="@+id/spatial_keeper_surv_sub"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:text="@string/spatial_keeper_hint"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="11sp"
+                    android:maxLines="1"
+                    android:ellipsize="end" />
+
+            </LinearLayout>
+
+        </LinearLayout>
+
+        <View
+            android:layout_width="1dp"
+            android:layout_height="48dp"
+            android:layout_marginHorizontal="10dp"
+            android:background="@color/dash_border" />
+
+        <TextView
+            android:id="@+id/spatial_keeper_schedule"
+            android:layout_width="wrap_content"
+            android:layout_height="68dp"
+            android:gravity="center"
+            android:paddingHorizontal="14dp"
+            android:layout_marginEnd="6dp"
+            android:drawableStart="@drawable/ic_cluster_bolt"
+            android:drawablePadding="6dp"
+            android:drawableTint="@color/dash_accent"
+            android:text="@string/spatial_keeper_power_mgmt"
+            android:textColor="@color/text_primary"
+            android:textSize="14sp"
+            android:textStyle="bold"
+            android:background="@drawable/bg_spatial_pill"
+            android:clickable="true"
+            android:focusable="true" />
+
+        <TextView
+            android:id="@+id/spatial_keeper_turn_off"
+            android:layout_width="wrap_content"
+            android:layout_height="68dp"
+            android:gravity="center"
+            android:paddingHorizontal="14dp"
+            android:drawableStart="@drawable/ic_overlay_power"
+            android:drawablePadding="6dp"
+            android:drawableTint="@color/dash_warn"
+            android:text="@string/spatial_keeper_turn_off"
+            android:textColor="@color/dash_warn"
+            android:textSize="14sp"
+            android:textStyle="bold"
+            android:background="@drawable/bg_spatial_pill"
+            android:clickable="true"
+            android:focusable="true" />
+
+    </LinearLayout>
+
+    <!-- ═══════════ BOTTOM HOVERING 4-PILL TAP / HOLD QUICK DOCK (DRIVING · SAFETY · VENTS · BATTERY) ═══════════ -->
+    <LinearLayout
+        android:id="@+id/spatial_bottom_dock"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom"
+        android:layout_marginBottom="14dp"
+        android:paddingHorizontal="18dp"
+        android:orientation="horizontal"
+        android:baselineAligned="false"
+        android:visibility="gone">
+
+        <!-- 1. Driving (Tap = Cycle Drive Mode, Hold = Driving & Regen Pop-Up) -->
+        <LinearLayout
+            android:id="@+id/spatial_dock_driving"
+            android:layout_width="0dp"
+            android:layout_height="76dp"
+            android:layout_weight="1"
+            android:layout_marginEnd="10dp"
+            android:orientation="vertical"
+            android:gravity="center_vertical"
+            android:paddingHorizontal="16dp"
+            android:background="@drawable/bg_spatial_pill"
+            android:clickable="true"
+            android:focusable="true">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center_vertical">
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="@string/spatial_dock_driving"
+                    android:textColor="@color/text_primary"
+                    android:textSize="17sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/spatial_dock_driving_state"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/drive_normal"
+                    android:textColor="@color/dash_accent"
+                    android:textSize="14sp"
+                    android:textStyle="bold" />
+
+            </LinearLayout>
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:text="@string/spatial_dock_driving_hint"
+                android:textColor="@color/text_secondary"
+                android:textSize="12sp"
+                android:maxLines="1"
+                android:ellipsize="end" />
+
+        </LinearLayout>
+
+        <!-- 2. Safety (Tap = Toggle LKA/ELK, Hold = Safety & ADAS Pop-Up) -->
+        <LinearLayout
+            android:id="@+id/spatial_dock_safety"
+            android:layout_width="0dp"
+            android:layout_height="76dp"
+            android:layout_weight="1"
+            android:layout_marginEnd="10dp"
+            android:orientation="vertical"
+            android:gravity="center_vertical"
+            android:paddingHorizontal="16dp"
+            android:background="@drawable/bg_spatial_pill"
+            android:clickable="true"
+            android:focusable="true">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center_vertical">
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="@string/spatial_dock_safety"
+                    android:textColor="@color/text_primary"
+                    android:textSize="17sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/spatial_dock_safety_state"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/spatial_elk_on"
+                    android:textColor="@color/dash_warn"
+                    android:textSize="14sp"
+                    android:textStyle="bold" />
+
+            </LinearLayout>
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:text="@string/spatial_dock_safety_hint"
+                android:textColor="@color/text_secondary"
+                android:textSize="12sp"
+                android:maxLines="1"
+                android:ellipsize="end" />
+
+        </LinearLayout>
+
+        <!-- 3. Vents (Tap = Toggle Vent 20% + Fresh Air, Hold = Windows Pop-Up) -->
+        <LinearLayout
+            android:id="@+id/spatial_dock_vents"
+            android:layout_width="0dp"
+            android:layout_height="76dp"
+            android:layout_weight="1"
+            android:layout_marginEnd="10dp"
+            android:orientation="vertical"
+            android:gravity="center_vertical"
+            android:paddingHorizontal="16dp"
+            android:background="@drawable/bg_spatial_pill"
+            android:clickable="true"
+            android:focusable="true">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center_vertical">
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="@string/spatial_dock_vents"
+                    android:textColor="@color/text_primary"
+                    android:textSize="17sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/spatial_dock_vents_state"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/spatial_vents_closed"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="14sp"
+                    android:textStyle="bold" />
+
+            </LinearLayout>
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:text="@string/spatial_dock_vents_hint"
+                android:textColor="@color/text_secondary"
+                android:textSize="12sp"
+                android:maxLines="1"
+                android:ellipsize="end" />
+
+        </LinearLayout>
+
+        <!-- 4. Battery & Stats (Tap = Battery, Stats & Power Off Pop-Up) -->
+        <LinearLayout
+            android:id="@+id/spatial_dock_battery"
+            android:layout_width="0dp"
+            android:layout_height="76dp"
+            android:layout_weight="1"
+            android:orientation="vertical"
+            android:gravity="center_vertical"
+            android:paddingHorizontal="16dp"
+            android:background="@drawable/bg_spatial_pill"
+            android:clickable="true"
+            android:focusable="true">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center_vertical">
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="@string/spatial_dock_battery"
+                    android:textColor="@color/text_primary"
+                    android:textSize="17sp"
+                    android:textStyle="bold"
+                    android:maxLines="1"
+                    android:ellipsize="end" />
+
+                <TextView
+                    android:id="@+id/spatial_dock_battery_state"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="— %"
+                    android:textColor="@color/dash_eco"
+                    android:textSize="14sp"
+                    android:textStyle="bold" />
+
+            </LinearLayout>
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:text="@string/spatial_dock_battery_hint"
+                android:textColor="@color/text_secondary"
+                android:textSize="12sp"
+                android:maxLines="1"
+                android:ellipsize="end" />
+
+        </LinearLayout>
+
+    </LinearLayout>
+
+</FrameLayout>

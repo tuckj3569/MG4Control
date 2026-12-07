@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Thème SOMBRE — chargé automatiquement par DayNight en MODE_NIGHT_YES -->
+<resources>
+    <!-- Refonte 2.7.0 (style DiAuto, maquette retenue) : fond, cartes, bordures, accent et textes. -->
+    <!-- Couleurs historiques -->
+    <color name="bg_dark">#FF0B0E14</color>
+    <color name="bg_card">#FF131822</color>
+    <color name="bg_button">#FF192130</color>
+
+    <color name="accent_eco">#FF00E676</color>
+    <color name="accent_normal">#FF00E5FF</color>
+
+
+    <color name="text_primary">#FFF1F5FC</color>
+    <color name="text_secondary">#FFA8B6CA</color>
+    <color name="text_active">#FFFFFFFF</color>
+
+
+    <!-- ── Palette dashboard sombre (Obsidian Spatial Cockpit) ── -->
+    <color name="dash_bg">#FF0B0E14</color>
+    <color name="dash_card">#FF131822</color>
+    <color name="dash_section">#FF192130</color>
+    <color name="dash_border">#FF263245</color>
+    <color name="dash_btn">#FF192130</color>
+    <color name="dash_text_lo">#FF7F8DA3</color>
+    <color name="stage_dark_bg">#FF0B0E14</color>
+    <color name="stage_scrim_strong">#D90B0E14</color>
+    <color name="stage_scrim_mid">#660B0E14</color>
+    <color name="stage_scrim_clear">#000B0E14</color>
+    <color name="spatial_pill_bg">#D9131822</color>
+    <color name="spatial_pill_border">#FF263245</color>
+
+    <!-- Accent cyan -->
+    <color name="dash_accent">#FF00E5FF</color>
+    <color name="dash_accent_dim">#FF0E3342</color>
+
+    <!-- ECO vert -->
+    <color name="dash_eco">#FF00E676</color>
+    <color name="dash_eco_dim">#FF0F3A26</color>
+
+    <!-- WARN ambre -->
+    <color name="dash_warn">#FFFFB300</color>
+    <color name="dash_warn_dim">#FF3D2B07</color>
+
+    <!-- Danger -->
+    <color name="dash_danger">#FFFF4D6D</color>
+    <color name="dash_danger_dim">#FF4C0519</color>
+
+    <!-- Pop-up HVAC : cadre de la zone pilotée au joystick. Le fond reste bien plus discret que
+         dash_accent_dim, réservé aux boutons ALLUMÉS — sinon la case AUTO ne ressortirait plus. -->
+    <color name="hvac_zone_stroke">#FF00E5FF</color>
+    <color name="hvac_zone_fill">#FF0F1926</color>
+
+    <!-- Pop-up HVAC « moderne » : texte et pictos posés SUR un fond plein (accent, chauffage), et
+         segment choisi d'un sélecteur de niveau. -->
+    <!-- Refonte B : texte et picto posés sur un fond d'accent plein (sous-onglet choisi). -->
+    <color name="dash_on_accent">#FF07131A</color>
+    <color name="hvac_on_accent">#FF07131A</color>
+    <color name="hvac_on_heat">#FF2A1700</color>
+    <color name="hvac_on_eco">#FF052E16</color>
+    <color name="hvac_segment_on">#FF2E3D55</color>
+
+    <!-- Sélecteur de profils : pastille du mode de conduite. Eco, Normal, Sport et Custom prennent
+         les teintes de la palette ; Snow a la sienne. -->
+    <color name="mode_snow">#FFA5B4FC</color>
+    <color name="mode_on_snow">#FF1E1B4B</color>
+    <!-- Écran conducteur (combiné) : couleurs à part, celles d'avant la refonte 2.7.0. Il est
+         toujours sombre et ne suit pas la palette de l'application. -->
+    <color name="cluster_track">#FF2A2A2E</color>
+    <color name="cluster_text">#FFFFFFFF</color>
+    <color name="cluster_text_secondary">#FFB0B0B0</color>
+    <color name="cluster_accent">#FF38BDF8</color>
+    <!-- Réglages rapides : tuile à bascule (deux valeurs choisies), sarcelle (2026-11-06). -->
+    <color name="quick_toggle_bg">#FF0E3B33</color>
+    <color name="quick_toggle_border">#FF5DCAA5</color>
+    <color name="quick_toggle_text">#FF9FE1CB</color>
+    <!-- Voiture de la fenêtre Pression des pneus (issue #279, 2026-11-26, variante B) : carrosserie,
+         toit et vitres en tons moyens, contour net — lisible au soleil. -->
+    <color name="tyre_car_body">#FF33435A</color>
+    <color name="tyre_car_roof">#FF4B5E7A</color>
+    <color name="tyre_car_window">#FF8FA2BE</color>
+    <color name="tyre_car_outline">#FFC5D0DE</color>
+</resources>

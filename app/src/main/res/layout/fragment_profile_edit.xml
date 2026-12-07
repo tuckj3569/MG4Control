@@ -1,0 +1,2415 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="@color/bg_dark">
+
+    <!-- ═══════════════════════════════════════════════════════════════════ -->
+    <!--  Bandeau persistant : titre + nom + profil par defaut               -->
+    <!--  Visible sur les trois categories : le nom et le reglage par        -->
+    <!--  defaut n'appartiennent a aucune d'elles.                           -->
+    <!-- ═══════════════════════════════════════════════════════════════════ -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:paddingStart="14dp"
+        android:paddingEnd="14dp"
+        android:paddingTop="12dp"
+        android:paddingBottom="10dp">
+
+        <TextView
+            android:id="@+id/tv_dialog_title"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="14dp"
+            android:text="@string/profile_add"
+            android:textColor="@color/text_primary"
+            android:textSize="22sp"
+            android:textStyle="bold" />
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical"
+            android:layout_marginEnd="14dp">
+
+                <!-- ── Nom du profil ──────────────────────────────── -->
+                <com.google.android.material.textfield.TextInputLayout
+                    style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:hint="@string/profile_name_hint"
+                    android:layout_marginBottom="10dp">
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/et_profile_name"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:textColor="@color/text_primary"
+                        android:maxLength="30"
+                        android:inputType="textCapSentences" />
+                </com.google.android.material.textfield.TextInputLayout>
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+                <!-- ── Toggle : Profil par défaut ─────────────────── -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:background="@drawable/bg_section_rounded"
+                    android:padding="10dp">
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="@string/profile_set_as_default"
+                        android:textColor="@color/text_secondary"
+                        android:textSize="19sp" />
+
+                    <com.mg4.control.ui.widget.SegmentSwitch
+                        android:layout_marginHorizontal="8dp"
+                            android:id="@+id/sw_set_default"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content" />
+
+                </LinearLayout>
+        </LinearLayout>
+
+    </LinearLayout>
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="@color/dash_border" />
+
+    <!-- ═══════════════════════════════════════════════════════════════════ -->
+    <!--  Corps : sous-onglets en haut, options dessous                      -->
+    <!-- ═══════════════════════════════════════════════════════════════════ -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <!-- Refonte B : sous-onglets en pastilles au-dessus du contenu ; la rangée défile si elle dépasse. -->
+        <HorizontalScrollView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingStart="14dp"
+            android:paddingTop="14dp"
+            android:paddingEnd="14dp"
+            android:clipToPadding="false"
+            android:scrollbars="none"
+            android:overScrollMode="never"
+            android:requiresFadingEdge="horizontal"
+            android:fadingEdgeLength="48dp">
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+
+                <com.mg4.control.ui.widget.RailButton
+                    style="@style/Widget.MG4.CategoryTab"
+                    android:id="@+id/btn_cat_drive"
+                    android:text="@string/profile_cat_drive"
+                    app:icon="@drawable/ic_rail_steering" />
+
+                <com.mg4.control.ui.widget.RailButton
+                    style="@style/Widget.MG4.CategoryTab"
+                    android:id="@+id/btn_cat_safety"
+                    android:text="@string/profile_cat_safety"
+                    app:icon="@drawable/ic_rail_shield" />
+
+                <com.mg4.control.ui.widget.RailButton
+                    style="@style/Widget.MG4.CategoryTab"
+                    android:id="@+id/btn_cat_comfort"
+                    android:text="@string/profile_cat_comfort"
+                    app:icon="@drawable/ic_rail_armchair" />
+
+            </LinearLayout>
+        </HorizontalScrollView>
+
+        <ScrollView
+            android:id="@+id/scroll_profile_edit"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="14dp">
+
+                <!-- ═══════════ CONDUITE ═══════════ -->
+                <LinearLayout
+                    android:id="@+id/page_cat_drive"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+
+                    <!-- Interrupteur général de la catégorie. Coupé, le profil n'applique rien
+                         de cette page (la voiture garde ses réglages) et la page se replie ;
+                         ses réglages restent enregistrés. -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:minHeight="64dp"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical"
+                        android:baselineAligned="false"
+                        android:background="@drawable/bg_section_rounded"
+                        android:padding="14dp"
+                        android:layout_marginBottom="12dp">
+
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="@string/profile_cat_apply_drive"
+                            android:textColor="@color/text_primary"
+                            android:textSize="19sp" />
+
+                        <com.mg4.control.ui.widget.SegmentSwitch
+                            android:id="@+id/sw_cat_drive_enabled"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginHorizontal="8dp" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/tv_cat_drive_off"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginBottom="12dp"
+                        android:paddingHorizontal="4dp"
+                        android:text="@string/profile_cat_off_drive"
+                        android:textColor="@color/text_secondary"
+                        android:textSize="19sp"
+                        android:visibility="gone" />
+
+                    <!-- Contenu de la page, non réindenté pour ne pas noyer l'historique. -->
+                    <LinearLayout
+                        android:id="@+id/content_cat_drive"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical">
+
+                <!-- ── Section Mode de conduite ───────────────────── -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:background="@drawable/bg_section_rounded"
+                    android:padding="14dp"
+                    android:layout_marginBottom="12dp">
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/drive_section_mode"
+                        android:textColor="@color/dash_text_lo"
+                        android:textSize="18sp"
+                        android:textStyle="bold"
+                        android:letterSpacing="0.12"
+                        android:textAllCaps="true"
+                        android:paddingBottom="10dp" />
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:background="@color/dash_border"
+                        android:layout_marginBottom="5dp" />
+
+                    <!-- Rangée 1 : ECO  NORMAL  SPORT -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="64dp"
+                        android:orientation="horizontal"
+                        android:layout_marginBottom="4dp">
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btn_drive_eco_d"
+                            style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                            android:layout_width="0dp"
+                            android:layout_height="match_parent"
+                            android:layout_weight="1"
+                            android:layout_marginEnd="5dp"
+                            android:text="@string/drive_eco"
+                            android:textColor="@color/text_secondary"
+                            android:textSize="19sp"
+                            android:textAllCaps="true"
+                            android:backgroundTint="@color/dash_btn"
+                            app:strokeColor="@color/dash_border"
+                            app:strokeWidth="1dp"
+                            app:cornerRadius="14dp" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btn_drive_normal_d"
+                            style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                            android:layout_width="0dp"
+                            android:layout_height="match_parent"
+                            android:layout_weight="1"
+                            android:layout_marginStart="5dp"
+                            android:layout_marginEnd="5dp"
+                            android:text="@string/drive_normal"
+                            android:textColor="@color/text_secondary"
+                            android:textSize="19sp"
+                            android:textAllCaps="true"
+                            android:backgroundTint="@color/dash_btn"
+                            app:strokeColor="@color/dash_border"
+                            app:strokeWidth="1dp"
+                            app:cornerRadius="14dp" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btn_drive_sport_d"
+                            style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                            android:layout_width="0dp"
+                            android:layout_height="match_parent"
+                            android:layout_weight="1"
+                            android:layout_marginStart="5dp"
+                            android:text="@string/drive_sport"
+                            android:textColor="@color/text_secondary"
+                            android:textSize="19sp"
+                            android:textAllCaps="true"
+                            android:backgroundTint="@color/dash_btn"
+                            app:strokeColor="@color/dash_border"
+                            app:strokeWidth="1dp"
+                            app:cornerRadius="14dp" />
+
+                    </LinearLayout>
+
+                    <!-- Rangée 2 : SNOW  CUSTOM -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="64dp"
+                        android:orientation="horizontal"
+                        android:layout_marginBottom="6dp">
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btn_drive_snow_d"
+                            style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                            android:layout_width="0dp"
+                            android:layout_height="match_parent"
+                            android:layout_weight="1"
+                            android:layout_marginEnd="5dp"
+                            android:text="@string/drive_snow"
+                            android:textColor="@color/text_secondary"
+                            android:textSize="19sp"
+                            android:textAllCaps="true"
+                            android:backgroundTint="@color/dash_btn"
+                            app:strokeColor="@color/dash_border"
+                            app:strokeWidth="1dp"
+                            app:cornerRadius="14dp" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btn_drive_custom_d"
+                            style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                            android:layout_width="0dp"
+                            android:layout_height="match_parent"
+                            android:layout_weight="1"
+                            android:layout_marginStart="5dp"
+                            android:text="@string/drive_custom"
+                            android:textColor="@color/text_secondary"
+                            android:textSize="19sp"
+                            android:textAllCaps="true"
+                            android:backgroundTint="@color/dash_btn"
+                            app:strokeColor="@color/dash_border"
+                            app:strokeWidth="1dp"
+                            app:cornerRadius="14dp" />
+
+                    </LinearLayout>
+
+                    <!-- Économie d'énergie — bouton toggle sous Custom -->
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btn_energy_saving_d"
+                        style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                        android:layout_width="match_parent"
+                        android:layout_height="64dp"
+                        android:layout_marginTop="6dp"
+                        android:text="@string/drive_energy_saving"
+                        android:textColor="@color/text_secondary"
+                        android:textSize="19sp"
+                        android:textAllCaps="true"
+                        android:backgroundTint="@color/dash_btn"
+                        app:strokeColor="@color/dash_border"
+                        app:strokeWidth="1dp"
+                        app:cornerRadius="14dp"
+                        android:visibility="gone" />
+
+                </LinearLayout>
+
+                <!-- ── Section Régénération ────────────────────────── -->
+                <!-- ── Mode Personnalisé : puissance, direction, pédale ──────────────
+                     Ces trois réglages n'existent QUE dans le mode Personnalisé du véhicule :
+                     la carte n'apparaît donc que lorsqu'il est actif, et une ligne dont le
+                     véhicule ne rend pas l'état est masquée (finition sans l'équipement). -->
+                <LinearLayout
+                    android:id="@+id/section_custom_drive_d"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:background="@drawable/bg_section_rounded"
+                    android:padding="14dp"
+                    android:layout_marginBottom="12dp"
+                    android:visibility="gone">
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/drive_section_custom"
+                        android:textColor="@color/dash_text_lo"
+                        android:textSize="18sp"
+                        android:textStyle="bold"
+                        android:letterSpacing="0.12"
+                        android:textAllCaps="true"
+                        android:paddingBottom="5dp" />
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:background="@color/dash_border"
+                        android:layout_marginBottom="5dp" />
+
+                    <LinearLayout
+                        android:id="@+id/row_cd_power_d"
+                        android:layout_width="match_parent"
+                        android:layout_height="64dp"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical"
+                        android:layout_marginTop="4dp">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:minWidth="86dp"
+                            android:text="@string/drive_custom_power"
+                            android:textColor="@color/dash_text_lo"
+                            android:textSize="18sp"
+                            android:letterSpacing="0.06"
+                            android:textAllCaps="true" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btn_cd_power_eco_d"
+                            style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                            android:layout_width="0dp"
+                            android:layout_height="match_parent"
+                            android:layout_weight="1"
+                            android:layout_marginEnd="5dp"
+                            android:text="@string/drive_eco"
+                            android:textColor="@color/text_secondary"
+                            android:textSize="19sp"
+                            android:textAllCaps="true"
+                            android:backgroundTint="@color/dash_btn"
+                            app:strokeColor="@color/dash_border"
+                            app:strokeWidth="1dp"
+                            app:cornerRadius="14dp" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btn_cd_power_normal_d"
+                            style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                            android:layout_width="0dp"
+                            android:layout_height="match_parent"
+                            android:layout_weight="1"
+                            android:layout_marginEnd="5dp"
+                            android:text="@string/drive_normal"
+                            android:textColor="@color/text_secondary"
+                            android:textSize="19sp"
+                            android:textAllCaps="true"
+                            android:backgroundTint="@color/dash_btn"
+                            app:strokeColor="@color/dash_border"
+                            app:strokeWidth="1dp"
+                            app:cornerRadius="14dp" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btn_cd_power_sport_d"
+                            style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                            android:layout_width="0dp"
+                            android:layout_height="match_parent"
+                            android:layout_weight="1"
+                            android:text="@string/drive_sport"
+                            android:textColor="@color/text_secondary"
+                            android:textSize="19sp"
+                            android:textAllCaps="true"
+                            android:backgroundTint="@color/dash_btn"
+                            app:strokeColor="@color/dash_border"
+                            app:strokeWidth="1dp"
+                            app:cornerRadius="14dp" />
+
+                    </LinearLayout>
+                    <LinearLayout
+                        android:id="@+id/row_cd_steer_d"
+                        android:layout_width="match_parent"
+                        android:layout_height="64dp"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical"
+                        android:layout_marginTop="4dp">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:minWidth="86dp"
+                            android:text="@string/drive_custom_steering"
+                            android:textColor="@color/dash_text_lo"
+                            android:textSize="18sp"
+                            android:letterSpacing="0.06"
+                            android:textAllCaps="true" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btn_cd_steer_comfort_d"
+                            style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                            android:layout_width="0dp"
+                            android:layout_height="match_parent"
+                            android:layout_weight="1"
+                            android:layout_marginEnd="5dp"
+                            android:text="@string/drive_custom_comfort"
+                            android:textColor="@color/text_secondary"
+                            android:textSize="19sp"
+                            android:textAllCaps="true"
+                            android:backgroundTint="@color/dash_btn"
+                            app:strokeColor="@color/dash_border"
+                            app:strokeWidth="1dp"
+                            app:cornerRadius="14dp" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btn_cd_steer_normal_d"
+                            style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                            android:layout_width="0dp"
+                            android:layout_height="match_parent"
+                            android:layout_weight="1"
+                            android:layout_marginEnd="5dp"
+                            android:text="@string/drive_normal"
+                            android:textColor="@color/text_secondary"
+                            android:textSize="19sp"
+                            android:textAllCaps="true"
+                            android:backgroundTint="@color/dash_btn"
+                            app:strokeColor="@color/dash_border"
+                            app:strokeWidth="1dp"
+                            app:cornerRadius="14dp" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btn_cd_steer_sport_d"
+                            style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                            android:layout_width="0dp"
+                            android:layout_height="match_parent"
+                            android:layout_weight="1"
+                            android:text="@string/drive_sport"
+                            android:textColor="@color/text_secondary"
+                            android:textSize="19sp"
+                            android:textAllCaps="true"
+                            android:backgroundTint="@color/dash_btn"
+                            app:strokeColor="@color/dash_border"
+                            app:strokeWidth="1dp"
+                            app:cornerRadius="14dp" />
+
+                    </LinearLayout>
+                    <LinearLayout
+                        android:id="@+id/row_cd_pedal_d"
+                        android:layout_width="match_parent"
+                        android:layout_height="64dp"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical"
+                        android:layout_marginTop="4dp">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:minWidth="86dp"
+                            android:text="@string/drive_custom_pedal"
+                            android:textColor="@color/dash_text_lo"
+                            android:textSize="18sp"
+                            android:letterSpacing="0.06"
+                            android:textAllCaps="true" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btn_cd_pedal_comfort_d"
+                            style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                            android:layout_width="0dp"
+                            android:layout_height="match_parent"
+                            android:layout_weight="1"
+                            android:layout_marginEnd="5dp"
+                            android:text="@string/drive_custom_comfort"
+                            android:textColor="@color/text_secondary"
+                            android:textSize="19sp"
+                            android:textAllCaps="true"
+                            android:backgroundTint="@color/dash_btn"
+                            app:strokeColor="@color/dash_border"
+                            app:strokeWidth="1dp"
+                            app:cornerRadius="14dp" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btn_cd_pedal_normal_d"
+                            style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                            android:layout_width="0dp"
+                            android:layout_height="match_parent"
+                            android:layout_weight="1"
+                            android:layout_marginEnd="5dp"
+                            android:text="@string/drive_normal"
+                            android:textColor="@color/text_secondary"
+                            android:textSize="19sp"
+                            android:textAllCaps="true"
+                            android:backgroundTint="@color/dash_btn"
+                            app:strokeColor="@color/dash_border"
+                            app:strokeWidth="1dp"
+                            app:cornerRadius="14dp" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btn_cd_pedal_sport_d"
+                            style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                            android:layout_width="0dp"
+                            android:layout_height="match_parent"
+                            android:layout_weight="1"
+                            android:text="@string/drive_sport"
+                            android:textColor="@color/text_secondary"
+                            android:textSize="19sp"
+                            android:textAllCaps="true"
+                            android:backgroundTint="@color/dash_btn"
+                            app:strokeColor="@color/dash_border"
+                            app:strokeWidth="1dp"
+                            app:cornerRadius="14dp" />
+
+                    </LinearLayout>
+
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/section_regen_dialog"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:background="@drawable/bg_section_rounded"
+                    android:padding="14dp">
+
+                    <!-- Interrupteur dans l'en-tête, comme le volant et les sièges chauffants :
+                         coupé, le profil laisse la régénération inchangée (issue #140). -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical"
+                        android:paddingBottom="10dp">
+
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="@string/drive_section_regen"
+                            android:textColor="@color/dash_text_lo"
+                            android:textSize="18sp"
+                            android:textStyle="bold"
+                            android:letterSpacing="0.12"
+                            android:textAllCaps="true" />
+
+                        <com.mg4.control.ui.widget.SegmentSwitch
+                            android:layout_marginHorizontal="8dp"
+                            android:id="@+id/sw_regen_enabled"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content" />
+
+                    </LinearLayout>
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:background="@color/dash_border"
+                        android:layout_marginBottom="5dp" />
+
+                    <!-- Rangée 1 : OFF  FAIBLE  MOYEN -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="64dp"
+                        android:orientation="horizontal"
+                        android:layout_marginBottom="4dp">
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btn_regen_off_d"
+                            style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                            android:layout_width="0dp"
+                            android:layout_height="match_parent"
+                            android:layout_weight="1"
+                            android:layout_marginEnd="5dp"
+                            android:text="@string/regen_off"
+                            android:textColor="@color/text_secondary"
+                            android:textSize="19sp"
+                            android:textAllCaps="true"
+                            android:backgroundTint="@color/dash_btn"
+                            app:strokeColor="@color/dash_border"
+                            app:strokeWidth="1dp"
+                            app:cornerRadius="14dp" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btn_regen_low_d"
+                            style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                            android:layout_width="0dp"
+                            android:layout_height="match_parent"
+                            android:layout_weight="1"
+                            android:layout_marginStart="5dp"
+                            android:layout_marginEnd="5dp"
+                            android:text="@string/regen_low"
+                            android:textColor="@color/text_secondary"
+                            android:textSize="19sp"
+                            android:textAllCaps="true"
+                            android:backgroundTint="@color/dash_btn"
+                            app:strokeColor="@color/dash_border"
+                            app:strokeWidth="1dp"
+                            app:cornerRadius="14dp" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btn_regen_medium_d"
+                            style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                            android:layout_width="0dp"
+                            android:layout_height="match_parent"
+                            android:layout_weight="1"
+                            android:layout_marginStart="5dp"
+                            android:text="@string/regen_medium"
+                            android:textColor="@color/text_secondary"
+                            android:textSize="19sp"
+                            android:textAllCaps="true"
+                            android:backgroundTint="@color/dash_btn"
+                            app:strokeColor="@color/dash_border"
+                            app:strokeWidth="1dp"
+                            app:cornerRadius="14dp" />
+
+                    </LinearLayout>
+
+                    <!-- Rangée 2 : FORT  ADAPT.  1 PÉD. -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="64dp"
+                        android:orientation="horizontal">
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btn_regen_high_d"
+                            style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                            android:layout_width="0dp"
+                            android:layout_height="match_parent"
+                            android:layout_weight="1"
+                            android:layout_marginEnd="5dp"
+                            android:text="@string/regen_high"
+                            android:textColor="@color/text_secondary"
+                            android:textSize="19sp"
+                            android:textAllCaps="true"
+                            android:backgroundTint="@color/dash_btn"
+                            app:strokeColor="@color/dash_border"
+                            app:strokeWidth="1dp"
+                            app:cornerRadius="14dp" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btn_regen_adaptive_d"
+                            style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                            android:layout_width="0dp"
+                            android:layout_height="match_parent"
+                            android:layout_weight="1"
+                            android:layout_marginStart="5dp"
+                            android:layout_marginEnd="5dp"
+                            android:text="@string/regen_adaptive"
+                            android:textColor="@color/text_secondary"
+                            android:textSize="19sp"
+                            android:textAllCaps="true"
+                            android:backgroundTint="@color/dash_btn"
+                            app:strokeColor="@color/dash_border"
+                            app:strokeWidth="1dp"
+                            app:cornerRadius="14dp" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btn_regen_one_pedal_d"
+                            style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                            android:layout_width="0dp"
+                            android:layout_height="match_parent"
+                            android:layout_weight="1"
+                            android:layout_marginStart="5dp"
+                            android:text="@string/regen_one_pedal"
+                            android:textColor="@color/text_secondary"
+                            android:textSize="19sp"
+                            android:textAllCaps="true"
+                            android:backgroundTint="@color/dash_btn"
+                            app:strokeColor="@color/dash_border"
+                            app:strokeWidth="1dp"
+                            app:cornerRadius="14dp" />
+
+                    </LinearLayout>
+
+                    <!-- Interrupteur coupé : ce que le profil fera de la régénération. -->
+                    <TextView
+                        android:id="@+id/tv_regen_unchanged_note"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp"
+                        android:text="@string/regen_unchanged_note"
+                        android:textColor="@color/text_secondary"
+                        android:textSize="18sp"
+                        android:visibility="gone" />
+
+                </LinearLayout>
+                    </LinearLayout>
+                </LinearLayout>
+
+                <!-- ═══════════ SECURITE ═══════════ -->
+                <LinearLayout
+                    android:id="@+id/page_cat_safety"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:visibility="gone">
+
+                    <!-- Interrupteur général de la catégorie. Coupé, le profil n'applique rien
+                         de cette page (la voiture garde ses réglages) et la page se replie ;
+                         ses réglages restent enregistrés. -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:minHeight="64dp"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical"
+                        android:baselineAligned="false"
+                        android:background="@drawable/bg_section_rounded"
+                        android:padding="14dp"
+                        android:layout_marginBottom="12dp">
+
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="@string/profile_cat_apply_safety"
+                            android:textColor="@color/text_primary"
+                            android:textSize="19sp" />
+
+                        <com.mg4.control.ui.widget.SegmentSwitch
+                            android:id="@+id/sw_cat_safety_enabled"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginHorizontal="8dp" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/tv_cat_safety_off"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginBottom="12dp"
+                        android:paddingHorizontal="4dp"
+                        android:text="@string/profile_cat_off_safety"
+                        android:textColor="@color/text_secondary"
+                        android:textSize="19sp"
+                        android:visibility="gone" />
+
+                    <!-- Contenu de la page, non réindenté pour ne pas noyer l'historique. -->
+                    <LinearLayout
+                        android:id="@+id/content_cat_safety"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical">
+
+                <!-- ═══ TSR — Reconnaissance panneaux (commun tous firmwares) ═══ -->
+                <LinearLayout
+                    android:id="@+id/section_tsr_dialog"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:background="@drawable/bg_section_rounded"
+                    android:padding="14dp"
+                    android:layout_marginBottom="12dp"
+                    android:visibility="gone">
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/adas_tsr"
+                        android:textColor="@color/dash_text_lo"
+                        android:textSize="18sp"
+                        android:textStyle="bold"
+                        android:letterSpacing="0.12"
+                        android:textAllCaps="true"
+                        android:paddingBottom="10dp" />
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:background="@color/dash_border"
+                        android:layout_marginBottom="6dp" />
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical">
+                        <TextView android:layout_width="0dp" android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="@string/adas_tsr"
+                            android:textColor="@color/text_secondary"
+                            android:textSize="19sp" />
+                        <com.mg4.control.ui.widget.SegmentSwitch
+                            android:layout_marginHorizontal="8dp"
+                            android:id="@+id/sw_tsr_d"
+                            android:layout_width="wrap_content" android:layout_height="wrap_content" />
+                    </LinearLayout>
+
+                </LinearLayout>
+
+                <!-- ═══ ADAS SWI133 (Alertes + OFF / LIM. / AUTO / ACC / ICA) ═══ -->
+                <LinearLayout
+                    android:id="@+id/adas_section_swi133"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:background="@drawable/bg_section_rounded"
+                    android:padding="14dp"
+                    android:layout_marginBottom="12dp"
+                    android:visibility="gone">
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="ADAS"
+                        android:textColor="@color/dash_text_lo"
+                        android:textSize="18sp"
+                        android:textStyle="bold"
+                        android:letterSpacing="0.12"
+                        android:paddingBottom="10dp" />
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:background="@color/dash_border"
+                        android:layout_marginBottom="6dp" />
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical"
+                        android:layout_marginBottom="4dp">
+                        <TextView android:layout_width="0dp" android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="@string/adas_overspeed_alarm"
+                            android:textColor="@color/text_secondary"
+                            android:textSize="19sp" />
+                        <com.mg4.control.ui.widget.SegmentSwitch
+                            android:layout_marginHorizontal="8dp"
+                            android:id="@+id/sw_overspeed_alarm"
+                            android:layout_width="wrap_content" android:layout_height="wrap_content" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical"
+                        android:layout_marginBottom="7dp">
+                        <TextView android:layout_width="0dp" android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="@string/adas_speed_limit_tone"
+                            android:textColor="@color/text_secondary"
+                            android:textSize="19sp" />
+                        <com.mg4.control.ui.widget.SegmentSwitch
+                            android:layout_marginHorizontal="8dp"
+                            android:id="@+id/sw_speed_limit_tone"
+                            android:layout_width="wrap_content" android:layout_height="wrap_content" />
+                    </LinearLayout>
+
+                    <!-- Mode ADAS rangée 1 : OFF / LIM. / AUTO -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="64dp"
+                        android:orientation="horizontal"
+                        android:layout_marginBottom="3dp">
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btn_adas_off_d"
+                            style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                            android:layout_width="0dp" android:layout_height="match_parent"
+                            android:layout_weight="1" android:layout_marginEnd="5dp"
+                            android:text="@string/adas_off"
+                            android:textColor="@color/text_secondary" android:textSize="19sp"
+                            android:textAllCaps="true" android:backgroundTint="@color/dash_btn"
+                            app:strokeColor="@color/dash_border" app:strokeWidth="1dp" app:cornerRadius="12dp" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btn_adas_lim_d"
+                            style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                            android:layout_width="0dp" android:layout_height="match_parent"
+                            android:layout_weight="1" android:layout_marginStart="5dp" android:layout_marginEnd="5dp"
+                            android:text="@string/adas_limiteur_short"
+                            android:textColor="@color/text_secondary" android:textSize="19sp"
+                            android:textAllCaps="true" android:backgroundTint="@color/dash_btn"
+                            app:strokeColor="@color/dash_border" app:strokeWidth="1dp" app:cornerRadius="12dp" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btn_adas_auto_d"
+                            style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                            android:layout_width="0dp" android:layout_height="match_parent"
+                            android:layout_weight="1" android:layout_marginStart="5dp"
+                            android:text="@string/adas_auto"
+                            android:textColor="@color/text_secondary" android:textSize="19sp"
+                            android:textAllCaps="true" android:backgroundTint="@color/dash_btn"
+                            app:strokeColor="@color/dash_border" app:strokeWidth="1dp" app:cornerRadius="12dp" />
+
+                    </LinearLayout>
+
+                    <!-- Mode ADAS rangée 2 : ACC / ICA -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="64dp"
+                        android:orientation="horizontal">
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btn_adas_acc_d"
+                            style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                            android:layout_width="0dp" android:layout_height="match_parent"
+                            android:layout_weight="1" android:layout_marginEnd="5dp"
+                            android:text="@string/adas_acc"
+                            android:textColor="@color/text_secondary" android:textSize="19sp"
+                            android:textAllCaps="true" android:backgroundTint="@color/dash_btn"
+                            app:strokeColor="@color/dash_border" app:strokeWidth="1dp" app:cornerRadius="12dp" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btn_adas_ica_d"
+                            style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                            android:layout_width="0dp" android:layout_height="match_parent"
+                            android:layout_weight="1" android:layout_marginStart="5dp"
+                            android:text="@string/adas_ica"
+                            android:textColor="@color/text_secondary" android:textSize="19sp"
+                            android:textAllCaps="true" android:backgroundTint="@color/dash_btn"
+                            app:strokeColor="@color/dash_border" app:strokeWidth="1dp" app:cornerRadius="12dp" />
+
+                        <!-- Spacer alignement sur 3 colonnes -->
+                        <View android:layout_width="0dp" android:layout_height="0dp"
+                            android:layout_weight="1" android:layout_marginStart="5dp" />
+
+                    </LinearLayout>
+
+                </LinearLayout>
+
+                <!-- ═══ ADAS SWI68 (Alerte + Désactiver / ACC / TJA) ═══ -->
+                <LinearLayout
+                    android:id="@+id/adas_section_swi68"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:background="@drawable/bg_section_rounded"
+                    android:padding="14dp"
+                    android:layout_marginBottom="12dp"
+                    android:visibility="gone">
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="ADAS"
+                        android:textColor="@color/dash_text_lo"
+                        android:textSize="18sp"
+                        android:textStyle="bold"
+                        android:letterSpacing="0.12"
+                        android:paddingBottom="10dp" />
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:background="@color/dash_border"
+                        android:layout_marginBottom="6dp" />
+
+                    <!-- Alerte SWI68/69/131/165 : un seul toggle sonore -->
+                    <LinearLayout
+                        android:id="@+id/row_sound_warning_d"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical"
+                        android:layout_marginBottom="7dp">
+                        <TextView android:layout_width="0dp" android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="@string/adas_sound_warning"
+                            android:textColor="@color/text_secondary"
+                            android:textSize="19sp" />
+                        <com.mg4.control.ui.widget.SegmentSwitch
+                            android:layout_marginHorizontal="8dp"
+                            android:id="@+id/sw_sound_warning"
+                            android:layout_width="wrap_content" android:layout_height="wrap_content" />
+                    </LinearLayout>
+
+                    <!-- Alertes SWI132 : deux toggles séparés (mêmes que SWI133) -->
+                    <LinearLayout
+                        android:id="@+id/row_overspeed_d"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical"
+                        android:layout_marginBottom="4dp"
+                        android:visibility="gone">
+                        <TextView android:layout_width="0dp" android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="@string/adas_overspeed_alarm"
+                            android:textColor="@color/text_secondary"
+                            android:textSize="19sp" />
+                        <com.mg4.control.ui.widget.SegmentSwitch
+                            android:layout_marginHorizontal="8dp"
+                            android:id="@+id/sw_overspeed_alarm_d"
+                            android:layout_width="wrap_content" android:layout_height="wrap_content" />
+                    </LinearLayout>
+                    <LinearLayout
+                        android:id="@+id/row_speed_tone_d"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical"
+                        android:layout_marginBottom="7dp"
+                        android:visibility="gone">
+                        <TextView android:layout_width="0dp" android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="@string/adas_speed_limit_tone"
+                            android:textColor="@color/text_secondary"
+                            android:textSize="19sp" />
+                        <com.mg4.control.ui.widget.SegmentSwitch
+                            android:layout_marginHorizontal="8dp"
+                            android:id="@+id/sw_speed_limit_tone_d"
+                            android:layout_width="wrap_content" android:layout_height="wrap_content" />
+                    </LinearLayout>
+
+                    <!-- Rangée 1 : Off / Lim. Manuel / Lim. Auto -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="64dp"
+                        android:orientation="horizontal"
+                        android:layout_marginBottom="3dp">
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btn_adas_swi68_off_d"
+                            style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                            android:layout_width="0dp" android:layout_height="match_parent"
+                            android:layout_weight="1" android:layout_marginEnd="5dp"
+                            android:text="@string/adas_off"
+                            android:textColor="@color/text_secondary" android:textSize="19sp"
+                            android:textAllCaps="true" android:backgroundTint="@color/dash_btn"
+                            app:strokeColor="@color/dash_border" app:strokeWidth="1dp" app:cornerRadius="12dp" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btn_adas_swi68_lim_d"
+                            style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                            android:layout_width="0dp" android:layout_height="match_parent"
+                            android:layout_weight="1" android:layout_marginStart="5dp" android:layout_marginEnd="5dp"
+                            android:text="@string/adas_limiteur_short"
+                            android:textColor="@color/text_secondary" android:textSize="19sp"
+                            android:textAllCaps="true" android:backgroundTint="@color/dash_btn"
+                            app:strokeColor="@color/dash_border" app:strokeWidth="1dp" app:cornerRadius="12dp" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btn_adas_swi68_auto_d"
+                            style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                            android:layout_width="0dp" android:layout_height="match_parent"
+                            android:layout_weight="1" android:layout_marginStart="5dp"
+                            android:text="@string/adas_auto"
+                            android:textColor="@color/text_secondary" android:textSize="19sp"
+                            android:textAllCaps="true" android:backgroundTint="@color/dash_btn"
+                            app:strokeColor="@color/dash_border" app:strokeWidth="1dp" app:cornerRadius="12dp" />
+
+                    </LinearLayout>
+
+                    <!-- Rangée 2 : ACC / TJA -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="64dp"
+                        android:orientation="horizontal">
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btn_adas_swi68_acc_d"
+                            style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                            android:layout_width="0dp" android:layout_height="match_parent"
+                            android:layout_weight="1" android:layout_marginEnd="5dp"
+                            android:text="@string/adas_acc"
+                            android:textColor="@color/text_secondary" android:textSize="19sp"
+                            android:textAllCaps="true" android:backgroundTint="@color/dash_btn"
+                            app:strokeColor="@color/dash_border" app:strokeWidth="1dp" app:cornerRadius="12dp" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btn_adas_swi68_tja_d"
+                            style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                            android:layout_width="0dp" android:layout_height="match_parent"
+                            android:layout_weight="1" android:layout_marginStart="5dp" android:layout_marginEnd="5dp"
+                            android:text="@string/adas_tja"
+                            android:textColor="@color/text_secondary" android:textSize="19sp"
+                            android:textAllCaps="true" android:backgroundTint="@color/dash_btn"
+                            app:strokeColor="@color/dash_border" app:strokeWidth="1dp" app:cornerRadius="12dp" />
+
+                        <View android:layout_width="0dp" android:layout_height="match_parent"
+                            android:layout_weight="1" android:layout_marginStart="5dp" />
+
+                    </LinearLayout>
+
+                </LinearLayout>
+
+                <!-- ═══ AEB — Anti-collision avant (commun SWI133 + SWI68) ═══ -->
+                <LinearLayout
+                    android:id="@+id/adas_section_aeb"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:background="@drawable/bg_section_rounded"
+                    android:padding="14dp"
+                    android:layout_marginBottom="12dp"
+                    android:visibility="gone">
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/adas_section_aeb"
+                        android:textColor="@color/dash_text_lo"
+                        android:textSize="18sp"
+                        android:textStyle="bold"
+                        android:letterSpacing="0.12"
+                        android:paddingBottom="10dp" />
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:background="@color/dash_border"
+                        android:layout_marginBottom="6dp" />
+
+                    <!-- Toggle AEB ON/OFF -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical"
+                        android:layout_marginBottom="7dp">
+                        <TextView android:layout_width="0dp" android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="@string/adas_aeb_switch"
+                            android:textColor="@color/text_secondary"
+                            android:textSize="19sp" />
+                        <com.mg4.control.ui.widget.SegmentSwitch
+                            android:layout_marginHorizontal="8dp"
+                            android:id="@+id/sw_aeb_enabled"
+                            android:layout_width="wrap_content" android:layout_height="wrap_content" />
+                    </LinearLayout>
+
+                    <!-- Mode : Alerte / Alerte + Freinage -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="64dp"
+                        android:orientation="horizontal"
+                        android:layout_marginBottom="6dp">
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btn_aeb_alarm_d"
+                            style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                            android:layout_width="0dp" android:layout_height="match_parent"
+                            android:layout_weight="1" android:layout_marginEnd="5dp"
+                            android:text="@string/adas_aeb_alarm"
+                            android:textColor="@color/text_secondary" android:textSize="19sp"
+                            android:textAllCaps="true" android:backgroundTint="@color/dash_btn"
+                            app:strokeColor="@color/dash_border" app:strokeWidth="1dp" app:cornerRadius="12dp" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btn_aeb_alarm_brake_d"
+                            style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                            android:layout_width="0dp" android:layout_height="match_parent"
+                            android:layout_weight="1" android:layout_marginStart="5dp"
+                            android:text="@string/adas_aeb_alarm_brake"
+                            android:textColor="@color/text_secondary" android:textSize="19sp"
+                            android:textAllCaps="true" android:backgroundTint="@color/dash_btn"
+                            app:strokeColor="@color/dash_border" app:strokeWidth="1dp" app:cornerRadius="12dp" />
+
+                    </LinearLayout>
+
+                    <!-- Sensibilité AEB — SWI133 uniquement -->
+                    <LinearLayout
+                        android:id="@+id/aeb_sen_section_d"
+                        android:layout_width="match_parent"
+                        android:layout_height="64dp"
+                        android:orientation="horizontal"
+                        android:visibility="gone">
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btn_aeb_sen_low_d"
+                            style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                            android:layout_width="0dp" android:layout_height="match_parent"
+                            android:layout_weight="1" android:layout_marginEnd="5dp"
+                            android:text="@string/aeb_sensitivity_low"
+                            android:textColor="@color/text_secondary" android:textSize="19sp"
+                            android:textAllCaps="true" android:backgroundTint="@color/dash_btn"
+                            app:strokeColor="@color/dash_border" app:strokeWidth="1dp" app:cornerRadius="12dp" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btn_aeb_sen_standard_d"
+                            style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                            android:layout_width="0dp" android:layout_height="match_parent"
+                            android:layout_weight="1" android:layout_marginStart="5dp" android:layout_marginEnd="5dp"
+                            android:text="@string/aeb_sensitivity_standard"
+                            android:textColor="@color/text_secondary" android:textSize="19sp"
+                            android:textAllCaps="true" android:backgroundTint="@color/dash_btn"
+                            app:strokeColor="@color/dash_border" app:strokeWidth="1dp" app:cornerRadius="12dp" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btn_aeb_sen_high_d"
+                            style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                            android:layout_width="0dp" android:layout_height="match_parent"
+                            android:layout_weight="1" android:layout_marginStart="5dp"
+                            android:text="@string/aeb_sensitivity_high"
+                            android:textColor="@color/text_secondary" android:textSize="19sp"
+                            android:textAllCaps="true" android:backgroundTint="@color/dash_btn"
+                            app:strokeColor="@color/dash_border" app:strokeWidth="1dp" app:cornerRadius="12dp" />
+
+                    </LinearLayout>
+
+                </LinearLayout>
+
+                <!-- ═══ ELK — Assistant de sortie de voie (SWI133 uniquement) ═══ -->
+                <LinearLayout
+                    android:id="@+id/elk_section_dialog"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:background="@drawable/bg_section_rounded"
+                    android:padding="14dp"
+                    android:layout_marginBottom="12dp"
+                    android:visibility="gone">
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/elk_card_title"
+                        android:textColor="@color/dash_text_lo"
+                        android:textSize="18sp"
+                        android:textStyle="bold"
+                        android:letterSpacing="0.12"
+                        android:textAllCaps="true"
+                        android:paddingBottom="10dp" />
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:background="@color/dash_border"
+                        android:layout_marginBottom="6dp" />
+
+                    <!-- Toggle ELK ON/OFF -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical"
+                        android:layout_marginBottom="7dp">
+                        <TextView android:layout_width="0dp" android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="@string/elk_profile_label"
+                            android:textColor="@color/text_secondary"
+                            android:textSize="19sp" />
+                        <com.mg4.control.ui.widget.SegmentSwitch
+                            android:layout_marginHorizontal="8dp"
+                            android:id="@+id/sw_elk_enabled"
+                            android:layout_width="wrap_content" android:layout_height="wrap_content" />
+                    </LinearLayout>
+
+                        <!-- SWI132 : Alerte sonore (visibility=gone par défaut) -->
+                        <LinearLayout
+                            android:id="@+id/elk_sound_row_d"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="horizontal"
+                            android:gravity="center_vertical"
+                            android:paddingTop="6dp"
+                            android:visibility="gone">
+                            <TextView
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:text="@string/elk_sound_warning"
+                                android:textColor="@color/text_secondary"
+                                android:textSize="19sp"
+                                android:textAllCaps="false" />
+                            <com.mg4.control.ui.widget.SegmentSwitch
+                                android:layout_marginHorizontal="8dp"
+                            android:id="@+id/sw_elk_sound_d"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content" />
+                        </LinearLayout>
+
+                        <!-- SWI132 : Vibration (visibility=gone par défaut) -->
+                        <LinearLayout
+                            android:id="@+id/elk_vibration_row_d"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="horizontal"
+                            android:gravity="center_vertical"
+                            android:paddingTop="6dp"
+                            android:visibility="gone">
+                            <TextView
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:text="@string/elk_vibration_reminder"
+                                android:textColor="@color/text_secondary"
+                                android:textSize="19sp"
+                                android:textAllCaps="false" />
+                            <com.mg4.control.ui.widget.SegmentSwitch
+                                android:layout_marginHorizontal="8dp"
+                            android:id="@+id/sw_elk_vibration_d"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content" />
+                        </LinearLayout>
+
+                    <!-- Mode : Alerte / Aider / Maintien d'urgence -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="64dp"
+                        android:orientation="horizontal"
+                        android:layout_marginBottom="3dp">
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btn_elk_alert_d"
+                            style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                            android:layout_width="0dp" android:layout_height="match_parent"
+                            android:layout_weight="1" android:layout_marginEnd="5dp"
+                            android:text="@string/elk_mode_alert"
+                            android:textColor="@color/text_secondary" android:textSize="19sp"
+                            android:textAllCaps="true" android:backgroundTint="@color/dash_btn"
+                            app:strokeColor="@color/dash_border" app:strokeWidth="1dp" app:cornerRadius="12dp" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btn_elk_assist_d"
+                            style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                            android:layout_width="0dp" android:layout_height="match_parent"
+                            android:layout_weight="1" android:layout_marginStart="5dp" android:layout_marginEnd="5dp"
+                            android:text="@string/elk_mode_assist"
+                            android:textColor="@color/text_secondary" android:textSize="19sp"
+                            android:textAllCaps="true" android:backgroundTint="@color/dash_btn"
+                            app:strokeColor="@color/dash_border" app:strokeWidth="1dp" app:cornerRadius="12dp" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btn_elk_emergency_d"
+                            style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                            android:layout_width="0dp" android:layout_height="match_parent"
+                            android:layout_weight="1" android:layout_marginStart="5dp"
+                            android:text="@string/elk_mode_emergency"
+                            android:textColor="@color/text_secondary" android:textSize="15sp"
+                            android:textAllCaps="true" android:backgroundTint="@color/dash_btn"
+                            app:strokeColor="@color/dash_border" app:strokeWidth="1dp" app:cornerRadius="12dp" />
+
+                    </LinearLayout>
+
+                    <!-- Sensibilité : Faible / Standard / Élevé -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="64dp"
+                        android:orientation="horizontal">
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btn_elk_sen_low_d"
+                            style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                            android:layout_width="0dp" android:layout_height="match_parent"
+                            android:layout_weight="1" android:layout_marginEnd="5dp"
+                            android:text="@string/elk_sensitivity_low"
+                            android:textColor="@color/text_secondary" android:textSize="19sp"
+                            android:textAllCaps="true" android:backgroundTint="@color/dash_btn"
+                            app:strokeColor="@color/dash_border" app:strokeWidth="1dp" app:cornerRadius="12dp" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btn_elk_sen_standard_d"
+                            style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                            android:layout_width="0dp" android:layout_height="match_parent"
+                            android:layout_weight="1" android:layout_marginStart="5dp" android:layout_marginEnd="5dp"
+                            android:text="@string/elk_sensitivity_standard"
+                            android:textColor="@color/text_secondary" android:textSize="19sp"
+                            android:textAllCaps="true" android:backgroundTint="@color/dash_btn"
+                            app:strokeColor="@color/dash_border" app:strokeWidth="1dp" app:cornerRadius="12dp" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btn_elk_sen_high_d"
+                            style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                            android:layout_width="0dp" android:layout_height="match_parent"
+                            android:layout_weight="1" android:layout_marginStart="5dp"
+                            android:text="@string/elk_sensitivity_high"
+                            android:textColor="@color/text_secondary" android:textSize="19sp"
+                            android:textAllCaps="true" android:backgroundTint="@color/dash_btn"
+                            app:strokeColor="@color/dash_border" app:strokeWidth="1dp" app:cornerRadius="12dp" />
+
+                    </LinearLayout>
+
+                </LinearLayout>
+
+                <!-- ═══ ESC + somnolence + sensibilité — même présentation que l'écran principal ═══ -->
+                <LinearLayout
+                    android:id="@+id/safety_dms_esc_section_d"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:background="@drawable/bg_section_rounded"
+                    android:padding="14dp"
+                    android:layout_marginBottom="12dp"
+                    android:visibility="gone">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/safety_esc"
+                    android:textColor="@color/dash_text_lo"
+                    android:textSize="18sp"
+                    android:textStyle="bold"
+                    android:letterSpacing="0.12"
+                    android:textAllCaps="true"
+                    android:paddingBottom="10dp" />
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="64dp"
+                    android:orientation="horizontal"
+                    android:layout_marginBottom="14dp">
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btn_esc_on_d"
+                        style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                        android:layout_width="0dp" android:layout_height="match_parent"
+                        android:layout_weight="1" android:layout_marginEnd="5dp"
+                        android:text="@string/common_on"
+                        android:textColor="@color/text_secondary" android:textSize="19sp"
+                        android:textAllCaps="true" android:backgroundTint="@color/dash_btn"
+                        app:strokeColor="@color/dash_border" app:strokeWidth="1dp" app:cornerRadius="12dp" />
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btn_esc_off_d"
+                        style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                        android:layout_width="0dp" android:layout_height="match_parent"
+                        android:layout_weight="1" android:layout_marginStart="5dp"
+                        android:text="@string/common_off"
+                        android:textColor="@color/text_secondary" android:textSize="19sp"
+                        android:textAllCaps="true" android:backgroundTint="@color/dash_btn"
+                        app:strokeColor="@color/dash_border" app:strokeWidth="1dp" app:cornerRadius="12dp" />
+
+                </LinearLayout>
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/safety_drowsiness"
+                    android:textColor="@color/dash_text_lo"
+                    android:textSize="18sp"
+                    android:textStyle="bold"
+                    android:letterSpacing="0.12"
+                    android:textAllCaps="true"
+                    android:paddingBottom="10dp" />
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="64dp"
+                    android:orientation="horizontal"
+                    android:layout_marginBottom="14dp">
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btn_dms_on_d"
+                        style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                        android:layout_width="0dp" android:layout_height="match_parent"
+                        android:layout_weight="1" android:layout_marginEnd="5dp"
+                        android:text="@string/common_on"
+                        android:textColor="@color/text_secondary" android:textSize="19sp"
+                        android:textAllCaps="true" android:backgroundTint="@color/dash_btn"
+                        app:strokeColor="@color/dash_border" app:strokeWidth="1dp" app:cornerRadius="12dp" />
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btn_dms_off_d"
+                        style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                        android:layout_width="0dp" android:layout_height="match_parent"
+                        android:layout_weight="1" android:layout_marginStart="5dp"
+                        android:text="@string/common_off"
+                        android:textColor="@color/text_secondary" android:textSize="19sp"
+                        android:textAllCaps="true" android:backgroundTint="@color/dash_btn"
+                        app:strokeColor="@color/dash_border" app:strokeWidth="1dp" app:cornerRadius="12dp" />
+
+                </LinearLayout>
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/safety_drowsiness_sensitivity"
+                    android:textColor="@color/dash_text_lo"
+                    android:textSize="18sp"
+                    android:textStyle="bold"
+                    android:letterSpacing="0.12"
+                    android:textAllCaps="true"
+                    android:paddingBottom="10dp" />
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="64dp"
+                    android:orientation="horizontal"
+                    android:layout_marginBottom="0dp">
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btn_dms_sen_low_d"
+                        style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                        android:layout_width="0dp" android:layout_height="match_parent"
+                        android:layout_weight="1" android:layout_marginEnd="5dp"
+                        android:text="@string/sens_low"
+                        android:textColor="@color/text_secondary" android:textSize="19sp"
+                        android:textAllCaps="true" android:backgroundTint="@color/dash_btn"
+                        app:strokeColor="@color/dash_border" app:strokeWidth="1dp" app:cornerRadius="12dp" />
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btn_dms_sen_medium_d"
+                        style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                        android:layout_width="0dp" android:layout_height="match_parent"
+                        android:layout_weight="1" android:layout_marginStart="5dp" android:layout_marginEnd="5dp"
+                        android:text="@string/sens_medium"
+                        android:textColor="@color/text_secondary" android:textSize="19sp"
+                        android:textAllCaps="true" android:backgroundTint="@color/dash_btn"
+                        app:strokeColor="@color/dash_border" app:strokeWidth="1dp" app:cornerRadius="12dp" />
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btn_dms_sen_high_d"
+                        style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                        android:layout_width="0dp" android:layout_height="match_parent"
+                        android:layout_weight="1" android:layout_marginStart="5dp"
+                        android:text="@string/sens_high"
+                        android:textColor="@color/text_secondary" android:textSize="19sp"
+                        android:textAllCaps="true" android:backgroundTint="@color/dash_btn"
+                        app:strokeColor="@color/dash_border" app:strokeWidth="1dp" app:cornerRadius="12dp" />
+
+                </LinearLayout>
+
+                </LinearLayout>
+
+                    </LinearLayout>
+                </LinearLayout>
+
+                <!-- ═══════════ CONFORT ═══════════ -->
+                <LinearLayout
+                    android:id="@+id/page_cat_comfort"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:visibility="gone">
+
+                    <!-- Interrupteur général de la catégorie. Coupé, le profil n'applique rien
+                         de cette page (la voiture garde ses réglages) et la page se replie ;
+                         ses réglages restent enregistrés. -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:minHeight="64dp"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical"
+                        android:baselineAligned="false"
+                        android:background="@drawable/bg_section_rounded"
+                        android:padding="14dp"
+                        android:layout_marginBottom="12dp">
+
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="@string/profile_cat_apply_comfort"
+                            android:textColor="@color/text_primary"
+                            android:textSize="19sp" />
+
+                        <com.mg4.control.ui.widget.SegmentSwitch
+                            android:id="@+id/sw_cat_comfort_enabled"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginHorizontal="8dp" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/tv_cat_comfort_off"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginBottom="12dp"
+                        android:paddingHorizontal="4dp"
+                        android:text="@string/profile_cat_off_comfort"
+                        android:textColor="@color/text_secondary"
+                        android:textSize="19sp"
+                        android:visibility="gone" />
+
+                    <!-- Contenu de la page, non réindenté pour ne pas noyer l'historique. -->
+                    <LinearLayout
+                        android:id="@+id/content_cat_comfort"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical">
+
+                <LinearLayout
+                    android:id="@+id/section_steering_dialog"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:background="@drawable/bg_section_rounded"
+                    android:padding="14dp"
+                    android:layout_marginBottom="12dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical"
+                        android:paddingBottom="10dp">
+
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="@string/climate_steering_heat"
+                            android:textColor="@color/dash_text_lo"
+                            android:textSize="18sp"
+                            android:textStyle="bold"
+                            android:letterSpacing="0.12"
+                            android:textAllCaps="true" />
+
+                        <com.mg4.control.ui.widget.SegmentSwitch
+                            android:layout_marginHorizontal="8dp"
+                            android:id="@+id/sw_steering_enabled"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content" />
+
+                    </LinearLayout>
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:background="@color/dash_border"
+                        android:layout_marginBottom="5dp" />
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="64dp"
+                        android:orientation="horizontal">
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btn_steer_off_d"
+                            style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                            android:layout_width="0dp"
+                            android:layout_height="match_parent"
+                            android:layout_weight="1"
+                            android:layout_marginEnd="5dp"
+                            android:text="@string/climate_off"
+                            android:textColor="@color/text_secondary"
+                            android:textSize="19sp"
+                            android:textAllCaps="true"
+                            android:backgroundTint="@color/dash_btn"
+                            app:strokeColor="@color/dash_border"
+                            app:strokeWidth="1dp"
+                            app:cornerRadius="14dp" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btn_steer_on_d"
+                            style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                            android:layout_width="0dp"
+                            android:layout_height="match_parent"
+                            android:layout_weight="1"
+                            android:layout_marginStart="5dp"
+                            android:text="@string/climate_on"
+                            android:textColor="@color/text_secondary"
+                            android:textSize="19sp"
+                            android:textAllCaps="true"
+                            android:backgroundTint="@color/dash_btn"
+                            app:strokeColor="@color/dash_border"
+                            app:strokeWidth="1dp"
+                            app:cornerRadius="14dp" />
+
+                    </LinearLayout>
+
+                </LinearLayout>
+
+                <!-- Carte SIÈGES CHAUFFANTS, structurée comme celle du volant : ligne de
+                     titre + interrupteur, séparateur, puis le contenu. Les deux colonnes
+                     gauche/droite n'ont plus de fond propre — elles vivent DANS cette carte,
+                     des cartes imbriquées donnaient un bloc éclaté. -->
+                <LinearLayout
+                    android:id="@+id/section_seats_header"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:background="@drawable/bg_section_rounded"
+                    android:padding="14dp"
+                    android:layout_marginBottom="12dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical"
+                        android:paddingBottom="10dp">
+
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="@string/climate_seat_heat"
+                            android:textColor="@color/dash_text_lo"
+                            android:textSize="18sp"
+                            android:textStyle="bold"
+                            android:letterSpacing="0.12"
+                            android:textAllCaps="true" />
+
+                        <com.mg4.control.ui.widget.SegmentSwitch
+                            android:layout_marginHorizontal="8dp"
+                            android:id="@+id/sw_seat_heat_enabled"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content" />
+
+                    </LinearLayout>
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:background="@color/dash_border"
+                        android:layout_marginTop="4dp"
+                        android:layout_marginBottom="10dp" />
+
+                    <!-- ── Sièges gauche et droit (masqués en SWI69) ─── -->
+                    <LinearLayout
+                        android:id="@+id/section_seats_dialog"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal">
+
+                        <!-- Siège gauche -->
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:orientation="vertical"
+                                                        android:layout_marginEnd="4dp">
+
+                            <TextView
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:text="@string/climate_seat_left"
+                                android:textColor="@color/dash_text_lo"
+                                android:textSize="18sp"
+                                android:textStyle="bold"
+                                android:letterSpacing="0.12"
+                                android:textAllCaps="true"
+                                android:paddingBottom="10dp" />
+
+                            <View
+                                android:layout_width="match_parent"
+                                android:layout_height="1dp"
+                                android:background="@color/dash_border"
+                                android:layout_marginBottom="5dp" />
+
+                            <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="64dp"
+                                android:orientation="horizontal"
+                                android:layout_marginBottom="3dp">
+
+                                <com.google.android.material.button.MaterialButton
+                                    android:id="@+id/btn_sl_0_d"
+                                    style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                                    android:layout_width="0dp"
+                                    android:layout_height="match_parent"
+                                    android:layout_weight="1"
+                                    android:layout_marginEnd="5dp"
+                                    android:text="@string/climate_off"
+                                    android:textColor="@color/text_secondary"
+                                    android:textSize="19sp"
+                                    android:textAllCaps="true"
+                                    android:backgroundTint="@color/dash_btn"
+                                    app:strokeColor="@color/dash_border"
+                                    app:strokeWidth="1dp"
+                                    app:cornerRadius="12dp" />
+
+                                <com.google.android.material.button.MaterialButton
+                                    android:id="@+id/btn_sl_1_d"
+                                    style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                                    android:layout_width="0dp"
+                                    android:layout_height="match_parent"
+                                    android:layout_weight="1"
+                                    android:layout_marginStart="5dp"
+                                    android:text="@string/climate_level_1"
+                                    android:textColor="@color/text_secondary"
+                                    android:textSize="19sp"
+                                    android:textAllCaps="true"
+                                    android:backgroundTint="@color/dash_btn"
+                                    app:strokeColor="@color/dash_border"
+                                    app:strokeWidth="1dp"
+                                    app:cornerRadius="12dp" />
+
+                            </LinearLayout>
+
+                            <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="64dp"
+                                android:orientation="horizontal">
+
+                                <com.google.android.material.button.MaterialButton
+                                    android:id="@+id/btn_sl_2_d"
+                                    style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                                    android:layout_width="0dp"
+                                    android:layout_height="match_parent"
+                                    android:layout_weight="1"
+                                    android:layout_marginEnd="5dp"
+                                    android:text="@string/climate_level_2"
+                                    android:textColor="@color/text_secondary"
+                                    android:textSize="19sp"
+                                    android:textAllCaps="true"
+                                    android:backgroundTint="@color/dash_btn"
+                                    app:strokeColor="@color/dash_border"
+                                    app:strokeWidth="1dp"
+                                    app:cornerRadius="12dp" />
+
+                                <com.google.android.material.button.MaterialButton
+                                    android:id="@+id/btn_sl_3_d"
+                                    style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                                    android:layout_width="0dp"
+                                    android:layout_height="match_parent"
+                                    android:layout_weight="1"
+                                    android:layout_marginStart="5dp"
+                                    android:text="@string/climate_level_3"
+                                    android:textColor="@color/text_secondary"
+                                    android:textSize="19sp"
+                                    android:textAllCaps="true"
+                                    android:backgroundTint="@color/dash_btn"
+                                    app:strokeColor="@color/dash_border"
+                                    app:strokeWidth="1dp"
+                                    app:cornerRadius="12dp" />
+
+                            </LinearLayout>
+
+                        </LinearLayout>
+
+                        <!-- Siège droit -->
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:orientation="vertical"
+                                                        android:layout_marginStart="4dp">
+
+                            <TextView
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:text="@string/climate_seat_right"
+                                android:textColor="@color/dash_text_lo"
+                                android:textSize="18sp"
+                                android:textStyle="bold"
+                                android:letterSpacing="0.12"
+                                android:textAllCaps="true"
+                                android:paddingBottom="10dp" />
+
+                            <View
+                                android:layout_width="match_parent"
+                                android:layout_height="1dp"
+                                android:background="@color/dash_border"
+                                android:layout_marginBottom="5dp" />
+
+                            <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="64dp"
+                                android:orientation="horizontal"
+                                android:layout_marginBottom="3dp">
+
+                                <com.google.android.material.button.MaterialButton
+                                    android:id="@+id/btn_sr_0_d"
+                                    style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                                    android:layout_width="0dp"
+                                    android:layout_height="match_parent"
+                                    android:layout_weight="1"
+                                    android:layout_marginEnd="5dp"
+                                    android:text="@string/climate_off"
+                                    android:textColor="@color/text_secondary"
+                                    android:textSize="19sp"
+                                    android:textAllCaps="true"
+                                    android:backgroundTint="@color/dash_btn"
+                                    app:strokeColor="@color/dash_border"
+                                    app:strokeWidth="1dp"
+                                    app:cornerRadius="12dp" />
+
+                                <com.google.android.material.button.MaterialButton
+                                    android:id="@+id/btn_sr_1_d"
+                                    style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                                    android:layout_width="0dp"
+                                    android:layout_height="match_parent"
+                                    android:layout_weight="1"
+                                    android:layout_marginStart="5dp"
+                                    android:text="@string/climate_level_1"
+                                    android:textColor="@color/text_secondary"
+                                    android:textSize="19sp"
+                                    android:textAllCaps="true"
+                                    android:backgroundTint="@color/dash_btn"
+                                    app:strokeColor="@color/dash_border"
+                                    app:strokeWidth="1dp"
+                                    app:cornerRadius="12dp" />
+
+                            </LinearLayout>
+
+                            <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="64dp"
+                                android:orientation="horizontal">
+
+                                <com.google.android.material.button.MaterialButton
+                                    android:id="@+id/btn_sr_2_d"
+                                    style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                                    android:layout_width="0dp"
+                                    android:layout_height="match_parent"
+                                    android:layout_weight="1"
+                                    android:layout_marginEnd="5dp"
+                                    android:text="@string/climate_level_2"
+                                    android:textColor="@color/text_secondary"
+                                    android:textSize="19sp"
+                                    android:textAllCaps="true"
+                                    android:backgroundTint="@color/dash_btn"
+                                    app:strokeColor="@color/dash_border"
+                                    app:strokeWidth="1dp"
+                                    app:cornerRadius="12dp" />
+
+                                <com.google.android.material.button.MaterialButton
+                                    android:id="@+id/btn_sr_3_d"
+                                    style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                                    android:layout_width="0dp"
+                                    android:layout_height="match_parent"
+                                    android:layout_weight="1"
+                                    android:layout_marginStart="5dp"
+                                    android:text="@string/climate_level_3"
+                                    android:textColor="@color/text_secondary"
+                                    android:textSize="19sp"
+                                    android:textAllCaps="true"
+                                    android:backgroundTint="@color/dash_btn"
+                                    app:strokeColor="@color/dash_border"
+                                    app:strokeWidth="1dp"
+                                    app:cornerRadius="12dp" />
+
+                            </LinearLayout>
+
+                        </LinearLayout>
+
+                    </LinearLayout>
+
+                </LinearLayout>
+
+                <!-- Carte FEUX DE ROUTE AUTOMATIQUES, même structure que le volant chauffant :
+                     interrupteur OFF = le profil n'y touche pas (décoché par défaut). -->
+                <LinearLayout
+                    android:id="@+id/section_high_beam_d"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:background="@drawable/bg_section_rounded"
+                    android:padding="14dp"
+                    android:layout_marginBottom="12dp"
+                    android:visibility="gone">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical"
+                        android:paddingBottom="10dp">
+
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="@string/lighting_auto_high_beam"
+                            android:textColor="@color/dash_text_lo"
+                            android:textSize="18sp"
+                            android:textStyle="bold"
+                            android:letterSpacing="0.12"
+                            android:textAllCaps="true" />
+
+                        <com.mg4.control.ui.widget.SegmentSwitch
+                            android:layout_marginHorizontal="8dp"
+                            android:id="@+id/sw_high_beam_enabled"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content" />
+
+                    </LinearLayout>
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:background="@color/dash_border"
+                        android:layout_marginBottom="5dp" />
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="64dp"
+                        android:orientation="horizontal">
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btn_high_beam_off_d"
+                            style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                            android:layout_width="0dp"
+                            android:layout_height="match_parent"
+                            android:layout_weight="1"
+                            android:layout_marginEnd="5dp"
+                            android:text="@string/climate_off"
+                            android:textColor="@color/text_secondary"
+                            android:textSize="19sp"
+                            android:textAllCaps="true"
+                            android:backgroundTint="@color/dash_btn"
+                            app:strokeColor="@color/dash_border"
+                            app:strokeWidth="1dp"
+                            app:cornerRadius="14dp" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btn_high_beam_on_d"
+                            style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                            android:layout_width="0dp"
+                            android:layout_height="match_parent"
+                            android:layout_weight="1"
+                            android:layout_marginStart="5dp"
+                            android:text="@string/climate_on"
+                            android:textColor="@color/text_secondary"
+                            android:textSize="19sp"
+                            android:textAllCaps="true"
+                            android:backgroundTint="@color/dash_btn"
+                            app:strokeColor="@color/dash_border"
+                            app:strokeWidth="1dp"
+                            app:cornerRadius="14dp" />
+
+                    </LinearLayout>
+
+                </LinearLayout>
+
+                <!-- ── Climatisation — facultative, décochée par défaut ──────────────
+                     Reprend les commandes de l'onglet Confort du Dashboard. Masquée quand le
+                     firmware n'expose pas la clim.
+
+                     « Inchangé » sur le recyclage et les dégivrages veut dire « ne pas y
+                     toucher » : sans lui, un profil qui ne se prononce pas les ÉTEINDRAIT. -->
+                <LinearLayout
+                    android:id="@+id/section_hvac"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:background="@drawable/bg_section_rounded"
+                    android:padding="14dp"
+                    android:layout_marginBottom="12dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical"
+                        android:paddingBottom="10dp">
+
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="@string/profile_hvac_title"
+                            android:textColor="@color/dash_text_lo"
+                            android:textSize="18sp"
+                            android:textStyle="bold"
+                            android:letterSpacing="0.12"
+                            android:textAllCaps="true" />
+
+                        <com.mg4.control.ui.widget.SegmentSwitch
+                            android:layout_marginHorizontal="8dp"
+                            android:id="@+id/sw_hvac_enabled"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content" />
+
+                    </LinearLayout>
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:background="@color/dash_border"
+                        android:layout_marginBottom="5dp" />
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="64dp"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical"
+                        android:layout_marginTop="6dp">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:minWidth="72dp"
+                            android:text="@string/profile_hvac_row_clim"
+                            android:textColor="@color/dash_text_lo"
+                            android:textSize="18sp"
+                            android:letterSpacing="0.06"
+                            android:textAllCaps="true" />
+
+                        <com.google.android.material.button.MaterialButton android:id="@+id/btn_hvac_power" style="@style/Widget.MaterialComponents.Button.OutlinedButton" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_marginStart="6dp" android:text="@string/profile_hvac_on" android:textSize="17sp" android:insetTop="0dp" android:insetBottom="0dp" />
+                        <com.google.android.material.button.MaterialButton android:id="@+id/btn_hvac_ac" style="@style/Widget.MaterialComponents.Button.OutlinedButton" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_marginStart="5dp" android:text="@string/clim_ac" android:textSize="17sp" android:insetTop="0dp" android:insetBottom="0dp" />
+                        <com.google.android.material.button.MaterialButton android:id="@+id/btn_hvac_auto" style="@style/Widget.MaterialComponents.Button.OutlinedButton" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_marginStart="5dp" android:text="@string/clim_auto" android:textSize="17sp" android:insetTop="0dp" android:insetBottom="0dp" />
+
+                    </LinearLayout>
+                    <!-- Ligne « ECO » (2026-10-23) : Activé / Désactivé / Inchangé. Le 4e emplacement
+                         reste vide pour garder la largeur des boutons de la ligne Recirculation. -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="64dp"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical"
+                        android:layout_marginTop="6dp">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:minWidth="72dp"
+                            android:text="@string/profile_hvac_row_eco"
+                            android:textColor="@color/dash_text_lo"
+                            android:textSize="18sp"
+                            android:letterSpacing="0.06"
+                            android:textAllCaps="true" />
+
+                        <com.google.android.material.button.MaterialButton android:id="@+id/btn_hvac_eco_on" style="@style/Widget.MaterialComponents.Button.OutlinedButton" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_marginStart="6dp" android:text="@string/profile_hvac_eco_on" android:textSize="17sp" android:insetTop="0dp" android:insetBottom="0dp" />
+                        <com.google.android.material.button.MaterialButton android:id="@+id/btn_hvac_eco_off" style="@style/Widget.MaterialComponents.Button.OutlinedButton" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_marginStart="5dp" android:text="@string/profile_hvac_eco_off" android:textSize="17sp" android:insetTop="0dp" android:insetBottom="0dp" />
+                        <com.google.android.material.button.MaterialButton android:id="@+id/btn_hvac_eco_none" style="@style/Widget.MaterialComponents.Button.OutlinedButton" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_marginStart="5dp" android:text="@string/profile_hvac_unchanged" android:textSize="17sp" android:insetTop="0dp" android:insetBottom="0dp" />
+                        <View android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_marginStart="5dp" />
+
+                    </LinearLayout>
+                    <!-- Ligne « Débit » (issue #178) : débit d'air en mode AUTO, grisée hors AUTO. -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="64dp"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical"
+                        android:layout_marginTop="6dp">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:minWidth="72dp"
+                            android:text="@string/profile_hvac_row_autovol"
+                            android:textColor="@color/dash_text_lo"
+                            android:textSize="18sp"
+                            android:letterSpacing="0.06"
+                            android:textAllCaps="true" />
+
+                        <com.google.android.material.button.MaterialButton android:id="@+id/btn_hvac_autovol_low" style="@style/Widget.MaterialComponents.Button.OutlinedButton" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_marginStart="6dp" android:text="@string/clim_autovol_low" android:textSize="17sp" android:insetTop="0dp" android:insetBottom="0dp" />
+                        <com.google.android.material.button.MaterialButton android:id="@+id/btn_hvac_autovol_medium" style="@style/Widget.MaterialComponents.Button.OutlinedButton" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_marginStart="5dp" android:text="@string/clim_autovol_medium" android:textSize="17sp" android:insetTop="0dp" android:insetBottom="0dp" />
+                        <com.google.android.material.button.MaterialButton android:id="@+id/btn_hvac_autovol_high" style="@style/Widget.MaterialComponents.Button.OutlinedButton" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_marginStart="5dp" android:text="@string/clim_autovol_high" android:textSize="17sp" android:insetTop="0dp" android:insetBottom="0dp" />
+                        <com.google.android.material.button.MaterialButton android:id="@+id/btn_hvac_autovol_none" style="@style/Widget.MaterialComponents.Button.OutlinedButton" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_marginStart="5dp" android:text="@string/profile_hvac_unchanged" android:textSize="17sp" android:insetTop="0dp" android:insetBottom="0dp" />
+
+                    </LinearLayout>
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical"
+                        android:layout_marginTop="10dp">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:minWidth="72dp"
+                            android:text="@string/clim_temperature"
+                            android:textColor="@color/dash_text_lo"
+                            android:textSize="18sp"
+                            android:letterSpacing="0.06"
+                            android:textAllCaps="true" />
+
+                        <com.google.android.material.slider.Slider
+                            android:id="@+id/sld_hvac_temp"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:valueFrom="15"
+                            android:valueTo="33"
+                            android:value="21"
+                            android:stepSize="1"
+                            app:labelBehavior="gone"
+                            app:thumbRadius="12dp"
+                            app:trackHeight="8dp"
+                            app:thumbColor="@color/accent_eco"
+                            app:trackColorActive="@color/accent_eco"
+                            app:trackColorInactive="@color/dash_border" />
+
+                        <TextView
+                            android:id="@+id/tv_hvac_temp"
+                            android:layout_width="56dp"
+                            android:layout_height="wrap_content"
+                            android:gravity="end"
+                            android:textColor="@color/text_primary"
+                            android:textSize="19sp" />
+
+                    </LinearLayout>
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical"
+                        android:layout_marginTop="10dp">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:minWidth="72dp"
+                            android:text="@string/clim_fan"
+                            android:textColor="@color/dash_text_lo"
+                            android:textSize="18sp"
+                            android:letterSpacing="0.06"
+                            android:textAllCaps="true" />
+
+                        <com.google.android.material.slider.Slider
+                            android:id="@+id/sld_hvac_fan"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:valueFrom="1"
+                            android:valueTo="11"
+                            android:value="4"
+                            android:stepSize="1"
+                            app:labelBehavior="gone"
+                            app:thumbRadius="12dp"
+                            app:trackHeight="8dp"
+                            app:thumbColor="@color/accent_eco"
+                            app:trackColorActive="@color/accent_eco"
+                            app:trackColorInactive="@color/dash_border" />
+
+                        <TextView
+                            android:id="@+id/tv_hvac_fan"
+                            android:layout_width="56dp"
+                            android:layout_height="wrap_content"
+                            android:gravity="end"
+                            android:textColor="@color/text_primary"
+                            android:textSize="19sp" />
+
+                    </LinearLayout>
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="64dp"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical"
+                        android:layout_marginTop="6dp">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:minWidth="72dp"
+                            android:text="@string/profile_hvac_row_loop"
+                            android:textColor="@color/dash_text_lo"
+                            android:textSize="18sp"
+                            android:letterSpacing="0.06"
+                            android:textAllCaps="true" />
+
+                        <com.google.android.material.button.MaterialButton android:id="@+id/btn_hvac_loop_in" style="@style/Widget.MaterialComponents.Button.OutlinedButton" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_marginStart="6dp" android:text="@string/clim_loop_inner" android:textSize="17sp" android:insetTop="0dp" android:insetBottom="0dp" />
+                        <com.google.android.material.button.MaterialButton android:id="@+id/btn_hvac_loop_out" style="@style/Widget.MaterialComponents.Button.OutlinedButton" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_marginStart="5dp" android:text="@string/clim_loop_outside" android:textSize="17sp" android:insetTop="0dp" android:insetBottom="0dp" />
+                        <com.google.android.material.button.MaterialButton android:id="@+id/btn_hvac_loop_auto" style="@style/Widget.MaterialComponents.Button.OutlinedButton" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_marginStart="5dp" android:text="@string/clim_loop_auto" android:textSize="17sp" android:insetTop="0dp" android:insetBottom="0dp" />
+                        <com.google.android.material.button.MaterialButton android:id="@+id/btn_hvac_loop_none" style="@style/Widget.MaterialComponents.Button.OutlinedButton" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_marginStart="5dp" android:text="@string/profile_hvac_unchanged" android:textSize="17sp" android:insetTop="0dp" android:insetBottom="0dp" />
+
+                    </LinearLayout>
+                    <!-- Ligne « Air » : boutons CUMULABLES (model.AirFlow) + « Inchangé ».
+                         Remplace les anciennes lignes Dég. AV / Dég. AR (validé SWI133). -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:minHeight="76dp"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical"
+                        android:layout_marginTop="6dp">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:minWidth="72dp"
+                            android:text="@string/profile_hvac_row_air"
+                            android:textColor="@color/dash_text_lo"
+                            android:textSize="18sp"
+                            android:letterSpacing="0.06"
+                            android:textAllCaps="true" />
+
+                        <com.google.android.material.button.MaterialButton android:id="@+id/btn_hvac_air_face" style="@style/Widget.MaterialComponents.Button.OutlinedButton" android:layout_width="0dp" android:layout_height="wrap_content" android:minHeight="76dp" android:layout_weight="1" android:layout_marginStart="6dp" android:text="@string/clim_air_face" android:textSize="14sp" android:insetTop="0dp" android:insetBottom="0dp" android:paddingStart="2dp" android:paddingEnd="2dp" app:icon="@drawable/ic_air_face" app:iconGravity="top" app:iconSize="28dp" app:iconPadding="2dp" />
+                        <com.google.android.material.button.MaterialButton android:id="@+id/btn_hvac_air_feet" style="@style/Widget.MaterialComponents.Button.OutlinedButton" android:layout_width="0dp" android:layout_height="wrap_content" android:minHeight="76dp" android:layout_weight="1" android:layout_marginStart="5dp" android:text="@string/clim_air_feet" android:textSize="14sp" android:insetTop="0dp" android:insetBottom="0dp" android:paddingStart="2dp" android:paddingEnd="2dp" app:icon="@drawable/ic_air_feet" app:iconGravity="top" app:iconSize="28dp" app:iconPadding="2dp" />
+                        <com.google.android.material.button.MaterialButton android:id="@+id/btn_hvac_air_windshield_front" style="@style/Widget.MaterialComponents.Button.OutlinedButton" android:layout_width="0dp" android:layout_height="wrap_content" android:minHeight="76dp" android:layout_weight="1" android:layout_marginStart="5dp" android:text="@string/clim_air_windshield_front" android:textSize="14sp" android:insetTop="0dp" android:insetBottom="0dp" android:paddingStart="2dp" android:paddingEnd="2dp" app:icon="@drawable/ic_air_windshield_front" app:iconGravity="top" app:iconSize="28dp" app:iconPadding="2dp" />
+                        <com.google.android.material.button.MaterialButton android:id="@+id/btn_hvac_air_windshield_rear" style="@style/Widget.MaterialComponents.Button.OutlinedButton" android:layout_width="0dp" android:layout_height="wrap_content" android:minHeight="76dp" android:layout_weight="1" android:layout_marginStart="5dp" android:text="@string/clim_air_windshield_rear" android:textSize="14sp" android:insetTop="0dp" android:insetBottom="0dp" android:paddingStart="2dp" android:paddingEnd="2dp" app:icon="@drawable/ic_air_windshield_rear" app:iconGravity="top" app:iconSize="28dp" app:iconPadding="2dp" />
+                        <com.google.android.material.button.MaterialButton android:id="@+id/btn_hvac_air_none" style="@style/Widget.MaterialComponents.Button.OutlinedButton" android:layout_width="0dp" android:layout_height="wrap_content" android:minHeight="76dp" android:layout_weight="1" android:layout_marginStart="5dp" android:text="@string/profile_hvac_unchanged" android:textSize="14sp" android:insetTop="0dp" android:insetBottom="0dp" android:paddingStart="2dp" android:paddingEnd="2dp" />
+
+                    </LinearLayout>
+
+                </LinearLayout>
+                    </LinearLayout>
+
+                <!-- ── [BT-PROFILES] Section Bluetooth ─────────────────
+                     HORS du conteneur repliable : associer un téléphone déclenche le profil, ce
+                     n'est pas un réglage de confort, et cela doit rester possible catégorie coupée. -->
+                <LinearLayout
+                    android:id="@+id/section_bt_profile"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:background="@drawable/bg_section_rounded"
+                    android:padding="14dp"
+                    android:layout_marginBottom="12dp">
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/profile_bt_device_label"
+                        android:textColor="@color/dash_text_lo"
+                        android:textSize="18sp"
+                        android:textStyle="bold"
+                        android:letterSpacing="0.12"
+                        android:textAllCaps="true"
+                        android:paddingBottom="10dp" />
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:background="@color/dash_border"
+                        android:layout_marginBottom="5dp" />
+
+                    <Spinner
+                        android:id="@+id/spinner_bt_device"
+                        android:layout_width="match_parent"
+                        android:layout_height="64dp"
+                        android:background="@drawable/bg_section_rounded"
+                        android:paddingStart="10dp"
+                        android:paddingEnd="10dp"
+                        android:textColor="@color/text_primary" />
+
+                </LinearLayout>
+                </LinearLayout>
+
+            </LinearLayout>
+
+        </ScrollView>
+
+    </LinearLayout>
+
+    <!-- ═══════════════════════════════════════════════════════════════════ -->
+    <!-- ── Pied de page : Annuler / Enregistrer ───────────────────── -->
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="@color/dash_border" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="end"
+        android:padding="12dp">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_dialog_cancel"
+            style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+            android:layout_width="wrap_content"
+            android:layout_height="64dp"
+            android:layout_marginEnd="8dp"
+            android:text="@string/profile_cancel"
+            android:textColor="@color/text_secondary"
+            android:textSize="19sp"
+            android:textAllCaps="true"
+            android:backgroundTint="@color/dash_btn"
+            app:strokeColor="@color/dash_border"
+            app:strokeWidth="1dp"
+            app:cornerRadius="14dp" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_dialog_save"
+            style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+            android:layout_width="wrap_content"
+            android:layout_height="64dp"
+            android:text="@string/profile_save"
+            android:textColor="@color/dash_accent"
+            android:textSize="19sp"
+            android:textAllCaps="true"
+            android:backgroundTint="@color/dash_accent_dim"
+            app:strokeColor="@color/dash_accent"
+            app:strokeWidth="1dp"
+            app:cornerRadius="14dp" />
+
+    </LinearLayout>
+
+</LinearLayout>
+

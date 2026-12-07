@@ -1,0 +1,39 @@
+# Gradle
+.gradle/
+build/
+**/build/
+
+# Local config (ne jamais committer — contient les chemins locaux SDK)
+local.properties
+
+# mokup
+mockup/
+
+# Claude Code (config locale IDE)
+.claude/
+
+# Kotlin build cache
+.kotlin/
+
+# Android Studio
+.idea/
+*.iml
+*.iws
+*.ipr
+.DS_Store
+
+# Keystore & secrets de signature (ne jamais committer)
+*.jks
+*.keystore
+keystore.properties
+signing.properties
+*KEYSTORE_BASE64*
+
+# Fichiers de log
+*.log
+
+
+# mise : mise.toml est COMMITÉ (il décrit le build). Seules les surcharges
+# locales, machine-spécifiques, sont ignorées.
+mise.local.toml
+.mise.local.toml
