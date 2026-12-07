@@ -10,6 +10,7 @@ on:
 
 permissions:
   contents: read
+  actions: read
   security-events: write   # upload SARIF -> Security tab
 
 jobs:
@@ -55,6 +56,7 @@ jobs:
 
       - name: Upload mobsfscan SARIF
         if: always()
+        continue-on-error: true
         uses: github/codeql-action/upload-sarif@v3
         with:
           sarif_file: mobsfscan.sarif
@@ -62,6 +64,7 @@ jobs:
 
       - name: Upload Semgrep SARIF
         if: always()
+        continue-on-error: true
         uses: github/codeql-action/upload-sarif@v3
         with:
           sarif_file: semgrep.sarif

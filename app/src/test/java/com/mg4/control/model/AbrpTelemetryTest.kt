@@ -8,7 +8,7 @@ import org.junit.Test
 
 class AbrpTelemetryTest {
 
-    private val tous = AbrpAccount(name = "Paul", token = "abcdef123456", off = emptyList())
+    private val tous = AbrpAccount(name = "Paul", token = "abcdef123456", off = emptyList()) // gitleaks:allow
 
     @Test
     fun `utc et soc seuls quand rien d'autre n'est lu`() {

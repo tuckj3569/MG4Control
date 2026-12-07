@@ -1,0 +1,13 @@
+title = "MG4Control gitleaks config"
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Dummy ABRP test token fixture in unit tests"
+paths = [
+  '''app/src/test/java/com/mg4/control/model/AbrpTelemetryTest\.kt'''
+]
+regexes = [
+  '''abcdef123456'''
+]
