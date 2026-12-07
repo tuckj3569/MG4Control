@@ -49,6 +49,9 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
 
       - name: Decode platform keystore
+        env:
+          MG4_KEYSTORE_PASSWORD: ${{ secrets.MG4_KEYSTORE_PASSWORD }}
+          MG4_KEY_ALIAS: ${{ secrets.MG4_KEY_ALIAS }}
         run: |
           # Sans "if:" : un secret absent sautait l'étape en silence et produisait un APK NON
           # signé, impossible à installer par-dessus une version signée — et sans le dire.
@@ -60,6 +63,14 @@ jobs:
           if [ "$(head -c1 "$RUNNER_TEMP/platform.keystore" | od -An -tx1 | tr -d ' ')" != "30" ]; then
             echo "::error::MG4_KEYSTORE_BASE64 est invalide. Recréer le secret avec : base64 -w0 platform.keystore"
             exit 1
+          fi
+          TARGET_ALIAS="${MG4_KEY_ALIAS:-platform}"
+          if [ -n "$MG4_KEYSTORE_PASSWORD" ] && ! keytool -list -keystore "$RUNNER_TEMP/platform.keystore" -storepass "$MG4_KEYSTORE_PASSWORD" -alias "$TARGET_ALIAS" >/dev/null 2>&1; then
+            FOUND_ALIAS=$(keytool -list -keystore "$RUNNER_TEMP/platform.keystore" -storepass "$MG4_KEYSTORE_PASSWORD" 2>/dev/null | awk -F',' '/PrivateKeyEntry/{print $1; exit}')
+            if [ -n "$FOUND_ALIAS" ]; then
+              echo "Normalizing PKCS12 key alias '$FOUND_ALIAS' -> '$TARGET_ALIAS'"
+              keytool -changealias -keystore "$RUNNER_TEMP/platform.keystore" -storepass "$MG4_KEYSTORE_PASSWORD" -alias "$FOUND_ALIAS" -destalias "$TARGET_ALIAS"
+            fi
           fi
           echo "MG4_KEYSTORE=$RUNNER_TEMP/platform.keystore" >> "$GITHUB_ENV"
 
