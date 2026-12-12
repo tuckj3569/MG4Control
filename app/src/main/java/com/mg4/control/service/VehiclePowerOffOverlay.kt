@@ -148,6 +148,12 @@ object VehiclePowerOffOverlay {
         return view
     }
 
+    /** Hard-yield pour marche arrière / caméra 360° OEM. */
+    fun dismissForReverse(context: Context) {
+        val app = context.applicationContext
+        handler.post { dismiss(app) }
+    }
+
     private fun dismiss(context: Context) {
         dismissRunnable?.let { handler.removeCallbacks(it) }
         countdownRunnable?.let { handler.removeCallbacks(it) }

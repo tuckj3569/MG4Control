@@ -177,6 +177,10 @@ object ProfilePickerOverlay {
         profiles: List<DrivingProfile>?,
         onAutoDismiss: (() -> Unit)?
     ) {
+        if (VehicleContextBus.inReverseYield) {
+            AppLogger.i(TAG, "Sélecteur de profils ignoré : marche arrière / caméra 360° active")
+            return
+        }
         try {
             construire(context, profiles, onAutoDismiss)
         } catch (e: Exception) {

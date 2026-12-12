@@ -213,7 +213,7 @@
     <string name="info_title">O aplikacji</string>
     <string name="info_version_label">Wersja</string>
     <string name="info_firmware_label">Oprogramowanie</string>
-    <string name="info_github_link">github.com/SliDeeN/MG4Control</string>
+    <string name="info_github_link">github.com/tuckj3569/MG4Control</string>
     <string name="info_gitlab_link">gitlab.com/SliDeeN/mg4control</string>
     <string name="info_made_with_love">Stworzone z ❤ przez SliDeeN i Claude IA</string>
     <string name="info_special_thanks">Podziękowania dla confor1max, FrAsErTaG, sixty4h, hojnikb i depippi.p za testy przed każdym wydaniem 🙏</string>
@@ -255,7 +255,7 @@
     <string name="update_manual_title">Instalacja ręczna</string>
     <string name="update_manual_instructions">1. Zeskanuj kod QR lub otwórz link\n2. Pobierz plik MG4Control.apk\n3. Skopiuj go na pendrive FAT32\n4. Podłącz pendrive do MG4\n5. Otwórz Menedżer plików\n6. Wybierz plik APK i zainstaluj go</string>
     <string name="update_downloaded_instructions">Folder Pobrane powinien otworzyć się automatycznie.\n\nDotknij MG4Control-*.apk, aby zainstalować.\n\nJeśli folder się nie otworzył, przejdź do Menedżera plików i otwórz Pobrane.</string>
-    <string name="update_gh_releases_link">github.com/SliDeeN/MG4Control/releases</string>
+    <string name="update_gh_releases_link">github.com/tuckj3569/MG4Control/releases</string>
     <string name="update_skip_btn">Nie przypominaj więcej</string>
 
     <!-- Console (debug) -->
@@ -2359,6 +2359,9 @@
     <string name="car_color_blue">Niebieski Brixton</string>
     <string name="car_color_orange">Pomarańczowy Volcano</string>
     <string name="car_color_red">Czerwony Diamond</string>
+    <string name="car_color_hunter_green">Zieleń Hunter</string>
+    <string name="car_color_piccadilly_blue">Niebieski Piccadilly</string>
+    <string name="car_color_iris_cyan">Cyjan Iris</string>
     <string name="hero_status_ready">READY</string>
     <string name="hero_status_standby">CZUWANIE</string>
     <string name="hero_status_charging">ŁADOWANIE</string>
@@ -2503,4 +2506,42 @@
     <string name="spatial_set_wheel_banner_title">Wizualne mapowanie kierownicy i Zegary</string>
     <string name="spatial_set_wheel_banner_desc">Przypisz ★ i prawy joystick lub skonfiguruj wskaźnik 7″ w zakładce Kierownica.</string>
     <string name="spatial_set_wheel_banner_btn">Otwórz Kierownicę ›</string>
+
+    <!-- v3.0 Phase 1A & Extended Workstreams -->
+    <string name="preclim_low_battery_refused">Zbyt niski poziom baterii dla Trybu Strażnika</string>
+    <string name="spatial_hud_eta_min_fmt">%1$d min</string>
+    <string name="spatial_hud_media_idle">Media</string>
+    <string name="spatial_hud_preheat_short">Grzanie</string>
+    <string name="settings_control_side_title">Strona sterowania (LHD / RHD)</string>
+    <string name="settings_control_side_desc">Przenosi skróty i suwaki klimatyzacji na stronę kierowcy bez odwracania tekstu ani fizycznych foteli.</string>
+    <string name="settings_control_side_auto">Auto</string>
+    <string name="settings_control_side_lhd">LHD (Lewa)</string>
+    <string name="settings_control_side_rhd">RHD (Prawa)</string>
+    <string name="settings_gear_context_title">Kontekst wg biegu</string>
+    <string name="settings_gear_context_desc">Dostosowuje kokpit w P (ładowanie/Strażnik), w D (HUD jazdy) i natychmiast ustępuje w R.</string>
+    <string name="settings_abrp_standalone_title">Telemetria ABRP na żywo</string>
+    <string name="settings_abrp_auto_start">Autostart ABRP</string>
+    <string name="settings_abrp_manage_accounts">Konta ABRP</string>
+    <string name="settings_abrp_status_running_fmt">Aktywny · %1$d wysł. · %2$d błęd. · %3$d kol.</string>
+    <string name="settings_abrp_status_idle">Zatrzymany</string>
+    <string name="settings_debug_mode_title">Tryb Debugowania i Diagnostyka</string>
+    <string name="settings_debug_mode_switch">Włącz tryb debugowania</string>
+    <string name="settings_debug_mode_desc">Domyślnie wyłączony (brak obciążenia w tle). Odblokowuje diagnostykę CPU/RAM/HV, skan VHAL i raport kondycji baterii.</string>
+    <string name="settings_debug_live_diag">Diagnostyka live</string>
+    <string name="settings_debug_scan_vhal">Skanuj VHAL</string>
+    <string name="settings_debug_battery_health">Kondycja baterii</string>
+    <string name="settings_debug_export_usb">Eksport na USB</string>
+    <string name="settings_debug_exported_fmt">Wyeksportowano: %1$s</string>
+    <string name="settings_debug_export_failed">Nie udało się wyeksportować pliku</string>
+    <string name="settings_debug_scanning">Skanowanie…</string>
+    <!-- v3.0 2.5D Spatial Cockpit -->
+    <string name="spatial_wheel_zoom">Zbliżenie koła</string>
+    <string name="spatial_xray">RTG</string>
+    <string name="spatial_pack_bundled">Wbudowany</string>
+    <string name="spatial_pack_installed">Zainstalowany</string>
+    <string name="spatial_pack_partial">Częściowy</string>
+    <string name="spatial_pack_not_installed">Niezainstalowany</string>
+    <string name="spatial_pack_path_hint">Pakiety zewnętrzne: /sdcard/MG4Control/assets/&lt;id&gt;/ (domyślnie Volcano Orange)</string>
+    <string name="settings_auto_cruise_zoom_title">Automatyczne zbliżenie koła w trasie</string>
+    <string name="settings_auto_cruise_zoom_desc">Automatycznie przełącza na widok zbliżenia koła po 2 s powyżej 50 km/h (wyjście po dotknięciu lub hamowaniu).</string>
 </resources>

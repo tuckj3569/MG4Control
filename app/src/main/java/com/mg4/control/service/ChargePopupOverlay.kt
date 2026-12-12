@@ -100,6 +100,10 @@ object ChargePopupOverlay {
     /** Ouvre le pop-up s'il ne l'est pas. Fil principal. */
     fun ouvrir(context: Context, raison: String) {
         if (vue != null) return
+        if (VehicleContextBus.inReverseYield) {
+            AppLogger.i(TAG, "Pop-up de charge ignoré : marche arrière / caméra 360° active")
+            return
+        }
         val c = OverlayKit.contextes(context, LARGEUR_DP, HAUTEUR_DP)
         val (racine, v) = try {
             val (gonflee, liees) = preparer(c.themed, c.localized, ChargeMonitor.etat ?: ChargeMonitor.vide())

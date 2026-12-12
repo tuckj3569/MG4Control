@@ -40,9 +40,16 @@ import com.mg4.control.BuildConfig
 import com.mg4.control.api.ExternalApi
 import com.mg4.control.R
 import com.mg4.control.util.QrCode
+import com.mg4.control.automation.AbrpStore
+import com.mg4.control.automation.AbrpStream
 import com.mg4.control.debug.AppLogger
-import com.mg4.control.util.DataUsage
 import com.mg4.control.debug.CrashLogger
+import com.mg4.control.debug.DebugModeManager
+import com.mg4.control.debug.VhalScanner
+import com.mg4.control.model.BatteryHealthAnalyzer
+import com.mg4.control.util.DataUsage
+import com.mg4.control.util.GearContextSetting
+import com.mg4.control.util.V3StageSettings
 import com.mg4.control.hardware.EnergyProbe
 import com.mg4.control.hardware.MG4Hardware
 import com.mg4.control.hardware.VehicleDistanceUnit
@@ -101,7 +108,7 @@ class SettingsFragment : Fragment() {
         exportDialog?.surDossier(arbre)
     }
 
-    private val githubUrl = "https://github.com/SliDeeN/MG4Control"
+    private val githubUrl = "https://github.com/tuckj3569/MG4Control"
     private val gitlabUrl = "https://gitlab.com/SliDeeN/mg4control"
 
     /** Index, dans le rail, de l'onglet ouvert — sauvegardé pour survivre à un recreate(). */
@@ -1571,6 +1578,7 @@ class SettingsFragment : Fragment() {
             versLeFirmware -> "system"
             else -> cats.getOrNull(savedInstanceState?.getInt(STATE_CATEGORY, -1) ?: ongletRetenu)?.key ?: "ui"
         }
+        setupV3SettingsCards(view)
         selectKey(startKey)
         if (versLeFirmware) scroll?.post {
             val pastille = view.findViewById<View>(R.id.chip_swi133) ?: return@post
@@ -1581,6 +1589,379 @@ class SettingsFragment : Fragment() {
         }
     }
 
+
+    // ── v3.0 Cards: WS 6 (Control-Side Flip), WS 8 (Gear Context), WS 11 (ABRP), WS 12 (Debug Mode) ──
+
+    private fun setupV3SettingsCards(view: View) {
+        val ctx = requireContext()
+        val pageUi = view.findViewById<ViewGroup>(R.id.page_set_ui)
+        val pageAdvanced = view.findViewById<ViewGroup>(R.id.page_set_advanced)
+
+        val accentColor = ctx.getColor(R.color.dash_accent)
+        val accentDim = ctx.getColor(R.color.dash_accent_dim)
+        val inactiveBg = ctx.getColor(R.color.dash_btn)
+        val borderColor = ctx.getColor(R.color.dash_border)
+        val textPrimary = ctx.getColor(R.color.text_primary)
+        val textSecondary = ctx.getColor(R.color.text_secondary)
+        val textLo = ctx.getColor(R.color.dash_text_lo)
+
+        fun makeCard(titleRes: Int): Pair<LinearLayout, LinearLayout> {
+            val card = LinearLayout(ctx).apply {
+                orientation = LinearLayout.VERTICAL
+                setBackgroundResource(R.drawable.bg_card_rounded)
+                layoutParams = LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT,
+                ).apply { bottomMargin = dp(12) }
+            }
+            card.addView(TextView(ctx).apply {
+                setText(titleRes)
+                setTextColor(textLo)
+                textSize = 18f
+                setTypeface(null, Typeface.BOLD)
+                isAllCaps = true
+                setPadding(dp(16), dp(8), dp(16), dp(7))
+            })
+            card.addView(View(ctx).apply {
+                layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(1))
+                setBackgroundColor(borderColor)
+            })
+            val body = LinearLayout(ctx).apply {
+                orientation = LinearLayout.VERTICAL
+                setPadding(dp(14), dp(12), dp(14), dp(12))
+            }
+            card.addView(body)
+            return card to body
+        }
+
+        fun makePillButton(label: String, active: Boolean = false, onClick: () -> Unit): MaterialButton =
+            MaterialButton(ctx).apply {
+                text = label
+                isAllCaps = false
+                textSize = 16f
+                backgroundTintList = ColorStateList.valueOf(if (active) accentDim else inactiveBg)
+                setTextColor(if (active) accentColor else textSecondary)
+                strokeColor = ColorStateList.valueOf(if (active) accentColor else borderColor)
+                strokeWidth = dp(1)
+                cornerRadius = dp(14)
+                minimumHeight = dp(52)
+                setOnClickListener { onClick() }
+            }
+
+        // 1. Settings › Interface: Control-Side Flip (Auto / LHD / RHD) & Gear-Aware Auto-Context
+        if (pageUi != null) {
+            val (cardCtrl, bodyCtrl) = makeCard(R.string.settings_control_side_title)
+            val btnRow = LinearLayout(ctx).apply {
+                orientation = LinearLayout.HORIZONTAL
+                layoutParams = LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT,
+                )
+            }
+            val modes = listOf(
+                NavSide.Mode.AUTO to R.string.settings_control_side_auto,
+                NavSide.Mode.LEFT to R.string.settings_control_side_lhd,
+                NavSide.Mode.RIGHT to R.string.settings_control_side_rhd,
+            )
+            val modeButtons = mutableListOf<Pair<NavSide.Mode, MaterialButton>>()
+            fun paintControlSide() {
+                val cur = NavSide.controlSideMode(ctx)
+                modeButtons.forEach { (m, b) ->
+                    val on = m == cur
+                    b.backgroundTintList = ColorStateList.valueOf(if (on) accentDim else inactiveBg)
+                    b.setTextColor(if (on) accentColor else textSecondary)
+                    b.strokeColor = ColorStateList.valueOf(if (on) accentColor else borderColor)
+                }
+            }
+            modes.forEachIndexed { idx, (modeVal, lblRes) ->
+                val b = makePillButton(getString(lblRes)) {
+                    NavSide.setControlSide(ctx, modeVal)
+                    AppLogger.i("MG4_SETTINGS", "Control-Side Flip -> ${modeVal.key}")
+                    paintControlSide()
+                }.apply {
+                    layoutParams = LinearLayout.LayoutParams(0, dp(56), 1f).apply {
+                        if (idx < modes.lastIndex) marginEnd = dp(8)
+                    }
+                }
+                modeButtons += modeVal to b
+                btnRow.addView(b)
+            }
+            paintControlSide()
+            bodyCtrl.addView(btnRow)
+            bodyCtrl.addView(TextView(ctx).apply {
+                setText(R.string.settings_control_side_desc)
+                setTextColor(textLo)
+                textSize = 15f
+                setPadding(0, dp(8), 0, dp(12))
+            })
+
+            // Gear-Aware Auto-Context row
+            val gearRow = LinearLayout(ctx).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                layoutParams = LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT,
+                )
+            }
+            gearRow.addView(TextView(ctx).apply {
+                setText(R.string.settings_gear_context_title)
+                setTextColor(textPrimary)
+                textSize = 18f
+                layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+            })
+            gearRow.addView(Switch(ctx).apply {
+                isChecked = GearContextSetting.isEnabled(ctx)
+                setOnCheckedChangeListener { _, checked ->
+                    GearContextSetting.setEnabled(ctx, checked)
+                    AppLogger.i("MG4_SETTINGS", "Gear-Aware Auto-Context -> $checked")
+                }
+            })
+            bodyCtrl.addView(gearRow)
+            bodyCtrl.addView(TextView(ctx).apply {
+                setText(R.string.settings_gear_context_desc)
+                setTextColor(textLo)
+                textSize = 15f
+                setPadding(0, dp(4), 0, dp(12))
+            })
+
+            // Steady-Cruise Auto Wheel-Zoom row (v3.0, off by default)
+            val cruiseZoomRow = LinearLayout(ctx).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                layoutParams = LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT,
+                )
+            }
+            cruiseZoomRow.addView(TextView(ctx).apply {
+                setText(R.string.settings_auto_cruise_zoom_title)
+                setTextColor(textPrimary)
+                textSize = 18f
+                layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+            })
+            cruiseZoomRow.addView(Switch(ctx).apply {
+                isChecked = V3StageSettings.isAutoCruiseZoomEnabled(ctx)
+                setOnCheckedChangeListener { _, checked ->
+                    V3StageSettings.setAutoCruiseZoomEnabled(ctx, checked)
+                    AppLogger.i("MG4_SETTINGS", "Steady-Cruise Auto Wheel-Zoom -> $checked")
+                }
+            })
+            bodyCtrl.addView(cruiseZoomRow)
+            bodyCtrl.addView(TextView(ctx).apply {
+                setText(R.string.settings_auto_cruise_zoom_desc)
+                setTextColor(textLo)
+                textSize = 15f
+                setPadding(0, dp(4), 0, 0)
+            })
+            pageUi.addView(cardCtrl)
+        }
+
+        // 2. Settings › Advanced: ABRP Standalone (online only) + Opt-In Debug Mode & Diagnostics
+        if (pageAdvanced != null) {
+            if (AbrpStore.available) {
+                val (cardAbrp, bodyAbrp) = makeCard(R.string.settings_abrp_standalone_title)
+                val statusTv = TextView(ctx).apply {
+                    setTextColor(textSecondary)
+                    textSize = 15f
+                    setPadding(0, dp(6), 0, dp(10))
+                }
+                fun refreshAbrpStatus() {
+                    val st = AbrpStream.status
+                    statusTv.text = if (st.running) {
+                        getString(R.string.settings_abrp_status_running_fmt, st.sent, st.failed, st.queued)
+                    } else {
+                        getString(R.string.settings_abrp_status_idle)
+                    }
+                }
+                val autoRow = LinearLayout(ctx).apply {
+                    orientation = LinearLayout.HORIZONTAL
+                    gravity = Gravity.CENTER_VERTICAL
+                }
+                autoRow.addView(TextView(ctx).apply {
+                    setText(R.string.settings_abrp_auto_start)
+                    setTextColor(textPrimary)
+                    textSize = 18f
+                    layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+                })
+                autoRow.addView(Switch(ctx).apply {
+                    isChecked = AbrpStore.autoStartEnabled(ctx)
+                    setOnCheckedChangeListener { _, checked ->
+                        AbrpStore.setAutoStartEnabled(ctx, checked)
+                        if (checked) {
+                            AbrpStream.autoStartIfEnabled(ctx)
+                        } else {
+                            AbrpStream.stop(ctx, "settings")
+                        }
+                        refreshAbrpStatus()
+                    }
+                })
+                bodyAbrp.addView(autoRow)
+                refreshAbrpStatus()
+                bodyAbrp.addView(statusTv)
+                bodyAbrp.addView(makePillButton(getString(R.string.settings_abrp_manage_accounts), active = true) {
+                    AbrpDialogs.comptes(
+                        ctx = ctx,
+                        importer = { Toast.makeText(ctx, R.string.abrp_title, Toast.LENGTH_SHORT).show() },
+                        modele = { Toast.makeText(ctx, R.string.abrp_title, Toast.LENGTH_SHORT).show() },
+                    )
+                    refreshAbrpStatus()
+                }.apply {
+                    layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(52))
+                })
+                pageAdvanced.addView(cardAbrp)
+            }
+
+            // WS 12: Opt-In Debug Mode + Live Diagnostics + Hybrid Scan VHAL + Battery Health Report
+            val (cardDbg, bodyDbg) = makeCard(R.string.settings_debug_mode_title)
+            val dbgRow = LinearLayout(ctx).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+            }
+            dbgRow.addView(TextView(ctx).apply {
+                setText(R.string.settings_debug_mode_switch)
+                setTextColor(textPrimary)
+                textSize = 18f
+                layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+            })
+            val toolsRow = LinearLayout(ctx).apply {
+                orientation = LinearLayout.HORIZONTAL
+                layoutParams = LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT,
+                ).apply { topMargin = dp(10) }
+                visibility = if (DebugModeManager.isEnabled(ctx)) View.VISIBLE else View.GONE
+            }
+            dbgRow.addView(Switch(ctx).apply {
+                isChecked = DebugModeManager.isEnabled(ctx)
+                setOnCheckedChangeListener { _, checked ->
+                    DebugModeManager.setEnabled(ctx, checked)
+                    toolsRow.visibility = if (checked) View.VISIBLE else View.GONE
+                    AppLogger.i("MG4_SETTINGS", "Debug Mode -> $checked")
+                }
+            })
+            bodyDbg.addView(dbgRow)
+            bodyDbg.addView(TextView(ctx).apply {
+                setText(R.string.settings_debug_mode_desc)
+                setTextColor(textLo)
+                textSize = 15f
+                setPadding(0, dp(4), 0, 0)
+            })
+
+            toolsRow.addView(makePillButton(getString(R.string.settings_debug_live_diag), active = true) {
+                openLiveDiagnosticsDialog()
+            }.apply {
+                layoutParams = LinearLayout.LayoutParams(0, dp(52), 1f).apply { marginEnd = dp(8) }
+            })
+            toolsRow.addView(makePillButton(getString(R.string.settings_debug_scan_vhal), active = false) {
+                runVhalScanDialog()
+            }.apply {
+                layoutParams = LinearLayout.LayoutParams(0, dp(52), 1f).apply { marginEnd = dp(8) }
+            })
+            toolsRow.addView(makePillButton(getString(R.string.settings_debug_battery_health), active = false) {
+                openBatteryHealthDialog()
+            }.apply {
+                layoutParams = LinearLayout.LayoutParams(0, dp(52), 1f)
+            })
+            bodyDbg.addView(toolsRow)
+            pageAdvanced.addView(cardDbg)
+        }
+    }
+
+    private fun openLiveDiagnosticsDialog() {
+        val ctx = requireContext()
+        val body = TextView(ctx).apply {
+            setTextColor(ctx.getColor(R.color.text_primary))
+            textSize = 17f
+            typeface = Typeface.MONOSPACE
+            setPadding(dp(18), dp(16), dp(18), dp(16))
+            text = getString(R.string.settings_debug_scanning)
+        }
+        val card = LinearLayout(ctx).apply {
+            orientation = LinearLayout.VERTICAL
+            setBackgroundResource(R.drawable.bg_card_rounded)
+            addView(body)
+        }
+        val dlg = AppDialog.afficher(ctx, card, 760f, annulable = true)
+        val pollHandler = android.os.Handler(android.os.Looper.getMainLooper())
+        var alive = true
+        val pollTask = object : Runnable {
+            override fun run() {
+                if (!alive || !isAdded) return
+                Thread {
+                    val snap = DebugModeManager.readLiveDiagnostics(ctx)
+                    val txt = DebugModeManager.formatDiagnosticsText(snap)
+                    pollHandler.post {
+                        if (alive && isAdded) body.text = txt
+                    }
+                }.start()
+                pollHandler.postDelayed(this, 1_500L)
+            }
+        }
+        dlg.setOnDismissListener {
+            alive = false
+            pollHandler.removeCallbacks(pollTask)
+        }
+        pollHandler.post(pollTask)
+    }
+
+    private fun runVhalScanDialog() {
+        val ctx = requireContext()
+        Toast.makeText(ctx, R.string.settings_debug_scanning, Toast.LENGTH_SHORT).show()
+        Thread {
+            val res = VhalScanner.scanAndExport(ctx)
+            val main = android.os.Handler(android.os.Looper.getMainLooper())
+            main.post {
+                if (!isAdded) return@post
+                val msg = buildString {
+                    appendLine("VHAL properties listed: ${res.propertyCount}")
+                    appendLine("SAIC Katman SDK hits: ${res.katmanHits}")
+                    appendLine(
+                        res.savedPath?.let { getString(R.string.settings_debug_exported_fmt, it) }
+                            ?: getString(R.string.settings_debug_export_failed),
+                    )
+                }
+                AppDialog.confirmer(
+                    ctx,
+                    titre = getString(R.string.settings_debug_scan_vhal),
+                    message = msg,
+                    oui = getString(R.string.spatial_popup_close),
+                    non = null,
+                    onOui = {},
+                )
+            }
+        }.start()
+    }
+
+    private fun openBatteryHealthDialog() {
+        val ctx = requireContext()
+        Thread {
+            val report = DebugModeManager.buildBatteryHealthReport(ctx)
+            val exportText = BatteryHealthAnalyzer.formatExport(report)
+            android.os.Handler(android.os.Looper.getMainLooper()).post {
+                if (!isAdded) return@post
+                AppDialog.confirmer(
+                    ctx,
+                    titre = getString(R.string.settings_debug_battery_health),
+                    message = exportText,
+                    oui = getString(R.string.settings_debug_export_usb),
+                    non = getString(R.string.spatial_popup_close),
+                    onOui = {
+                        Thread {
+                            val stamp = java.text.SimpleDateFormat("yyyyMMdd_HHmmss", java.util.Locale.US).format(java.util.Date())
+                            val path = VhalScanner.exportTextFile(ctx, "mg4_battery_health_$stamp.txt", exportText)
+                            android.os.Handler(android.os.Looper.getMainLooper()).post {
+                                if (!isAdded) return@post
+                                val toastText = path?.let { getString(R.string.settings_debug_exported_fmt, it) }
+                                    ?: getString(R.string.settings_debug_export_failed)
+                                Toast.makeText(ctx, toastText, Toast.LENGTH_LONG).show()
+                            }
+                        }.start()
+                    },
+                )
+            }
+        }.start()
+    }
 
     // ── Feedback "application à jour" sur le bouton ──────────────────────────
 

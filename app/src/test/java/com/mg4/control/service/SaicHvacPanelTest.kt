@@ -47,4 +47,33 @@ class SaicHvacPanelTest {
         assertFalse(ouvertures.nouvelle(false))
         assertTrue(ouvertures.nouvelle(true))
     }
+
+    @Test fun `latency tracker measures 16ms frame budget cleanly`() {
+        SaicHvacPanel.resetLatencyForTest()
+        val fast = SaicHvacPanel.recordLatency(1_000_000L, 11_500_000L, prebound = true)
+        assertTrue(fast.withinOneFrame)
+        assertTrue(fast.usedPreboundBinder)
+        org.junit.Assert.assertEquals(10.5, fast.triggerToCloseMs, 0.01)
+
+        val slow = SaicHvacPanel.recordLatency(1_000_000L, 25_000_000L, prebound = false)
+        assertFalse(slow.withinOneFrame)
+        org.junit.Assert.assertEquals(2, SaicHvacPanel.totalIntercepts)
+        org.junit.Assert.assertEquals(1, SaicHvacPanel.withinFrameHits)
+        SaicHvacPanel.resetLatencyForTest()
+    }
+
+    @Test fun `projection slim hvac bar respects 72dp bottom anchor, 48dp targets, 4s auto-hide, and RHD mirror`() {
+        org.junit.Assert.assertEquals(72, ProjectionHvacZone.SlimBarSpec.HEIGHT_DP)
+        org.junit.Assert.assertEquals(48, ProjectionHvacZone.SlimBarSpec.MIN_TARGET_DP)
+        org.junit.Assert.assertEquals(4_000L, ProjectionHvacZone.SlimBarSpec.AUTO_HIDE_MS)
+        assertTrue((ProjectionHvacZone.SlimBarSpec.GRAVITY and android.view.Gravity.BOTTOM) == android.view.Gravity.BOTTOM)
+        org.junit.Assert.assertEquals(
+            ProjectionHvacZone.SlimBarSpec.Group.TEMP,
+            ProjectionHvacZone.SlimBarSpec.groupOrder(rhd = false).first(),
+        )
+        org.junit.Assert.assertEquals(
+            ProjectionHvacZone.SlimBarSpec.Group.TEMP,
+            ProjectionHvacZone.SlimBarSpec.groupOrder(rhd = true).last(),
+        )
+    }
 }

@@ -215,7 +215,7 @@
     <string name="info_title">Om</string>
     <string name="info_version_label">Versjon</string>
     <string name="info_firmware_label">Firmware</string>
-    <string name="info_github_link">github.com/SliDeeN/MG4Control</string>
+    <string name="info_github_link">github.com/tuckj3569/MG4Control</string>
     <string name="info_gitlab_link">gitlab.com/SliDeeN/mg4control</string>
     <string name="info_made_with_love">Laget med ❤ av SliDeeN og Claude IA</string>
     <string name="info_special_thanks">Takk til confor1max, FrAsErTaG, sixty4h, hojnikb og depippi.p for testing før hver utgivelse 🙏</string>
@@ -257,7 +257,7 @@
     <string name="update_manual_title">Manuell installasjon</string>
     <string name="update_manual_instructions">1. Skann QR-koden eller åpne lenken\n2. Last ned MG4Control.apk-filen\n3. Kopier den til en FAT32 USB-stasjon\n4. Koble USB-stasjonen til MG4\n5. Åpne File Manager\n6. Velg APK-filen og installer den</string>
     <string name="update_downloaded_instructions">Mappen Nedlastinger skal ha åpnet seg automatisk.\n\nTrykk på MG4Control-*.apk for å installere.\n\nHvis mappen ikke åpnet, går du til filbehandleren og navigerer til Nedlastinger.</string>
-    <string name="update_gh_releases_link">github.com/SliDeeN/MG4Control/releases</string>
+    <string name="update_gh_releases_link">github.com/tuckj3569/MG4Control/releases</string>
     <string name="update_skip_btn">Ikke minn meg på dette igjen</string>
 
     <!-- Console (debug) -->
@@ -2346,6 +2346,9 @@
     <string name="car_color_blue">Brixton Blå</string>
     <string name="car_color_orange">Vulkanoransje</string>
     <string name="car_color_red">Diamantrød</string>
+    <string name="car_color_hunter_green">Hunter Grønn</string>
+    <string name="car_color_piccadilly_blue">Piccadilly Blå</string>
+    <string name="car_color_iris_cyan">Iris Cyan</string>
     <string name="hero_status_ready">READY</string>
     <string name="hero_status_standby">STANDBY</string>
     <string name="hero_status_charging">LADER</string>
@@ -2490,4 +2493,42 @@
     <string name="spatial_set_wheel_banner_title">Visuelt rattoppsett &amp; Førerdisplay</string>
     <string name="spatial_set_wheel_banner_desc">Tilordne ★ og høyre styrespak eller konfigurer 7″-måleren direkte i Ratt-fanen.</string>
     <string name="spatial_set_wheel_banner_btn">Åpne Ratt-fanen ›</string>
+
+    <!-- v3.0 Phase 1A & Extended Workstreams -->
+    <string name="preclim_low_battery_refused">Batterinivået er for lavt for Bilvokter</string>
+    <string name="spatial_hud_eta_min_fmt">%1$d min</string>
+    <string name="spatial_hud_media_idle">Media</string>
+    <string name="spatial_hud_preheat_short">Forvarm.</string>
+    <string name="settings_control_side_title">Kontrollside (LHD / RHD)</string>
+    <string name="settings_control_side_desc">Speiler hurtigkontroller og HVAC-brytere til førersiden uten å snu tekst eller fysiske seter.</string>
+    <string name="settings_control_side_auto">Auto</string>
+    <string name="settings_control_side_lhd">LHD (Venstre)</string>
+    <string name="settings_control_side_rhd">RHD (Høyre)</string>
+    <string name="settings_gear_context_title">Girbasert autokontekst</string>
+    <string name="settings_gear_context_desc">Tilpasser cockpiten i P (lading/Bilvokter), i D (kjøre-HUD) og viker umiddelbart i R.</string>
+    <string name="settings_abrp_standalone_title">ABRP direkte telemetri</string>
+    <string name="settings_abrp_auto_start">Autostart ABRP-telemetri</string>
+    <string name="settings_abrp_manage_accounts">ABRP-kontoer</string>
+    <string name="settings_abrp_status_running_fmt">Aktiv · %1$d sendt · %2$d feil · %3$d i kø</string>
+    <string name="settings_abrp_status_idle">Stoppet</string>
+    <string name="settings_debug_mode_title">Feilsøking og diagnostikk</string>
+    <string name="settings_debug_mode_switch">Aktiver feilsøkingsmodus</string>
+    <string name="settings_debug_mode_desc">Av som standard (ingen bakgrunnslast). Låser opp CPU/RAM/HV-diagnostikk, VHAL-skann og batterihelserapport.</string>
+    <string name="settings_debug_live_diag">Direkte diagnostikk</string>
+    <string name="settings_debug_scan_vhal">Skann VHAL</string>
+    <string name="settings_debug_battery_health">Batterihelse</string>
+    <string name="settings_debug_export_usb">Eksporter til USB</string>
+    <string name="settings_debug_exported_fmt">Eksportert: %1$s</string>
+    <string name="settings_debug_export_failed">Kunne ikke eksportere rapport</string>
+    <string name="settings_debug_scanning">Skanner…</string>
+    <!-- v3.0 2.5D Spatial Cockpit -->
+    <string name="spatial_wheel_zoom">Hjul-zoom</string>
+    <string name="spatial_xray">Røntgen</string>
+    <string name="spatial_pack_bundled">Inkludert</string>
+    <string name="spatial_pack_installed">Installert</string>
+    <string name="spatial_pack_partial">Delvis</string>
+    <string name="spatial_pack_not_installed">Ikke installert</string>
+    <string name="spatial_pack_path_hint">Eksterne pakker: /sdcard/MG4Control/assets/&lt;id&gt;/ (standard Volcano Orange)</string>
+    <string name="settings_auto_cruise_zoom_title">Automatisk hjul-zoom i jevn fart</string>
+    <string name="settings_auto_cruise_zoom_desc">Bytter automatisk til hjul-zoom etter 2 s over 50 km/t (avsluttes ved berøring eller bremsing).</string>
 </resources>

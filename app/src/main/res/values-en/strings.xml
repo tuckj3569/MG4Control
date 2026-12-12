@@ -213,7 +213,7 @@
     <string name="info_title">About</string>
     <string name="info_version_label">Version</string>
     <string name="info_firmware_label">Firmware</string>
-    <string name="info_github_link">github.com/SliDeeN/MG4Control</string>
+    <string name="info_github_link">github.com/tuckj3569/MG4Control</string>
     <string name="info_gitlab_link">gitlab.com/SliDeeN/mg4control</string>
     <string name="info_made_with_love">Made with ❤ by SliDeeN and Claude IA</string>
     <string name="info_special_thanks">Thanks to confor1max, FrAsErTaG, sixty4h, hojnikb and depippi.p for testing before every release 🙏</string>
@@ -255,7 +255,7 @@
     <string name="update_manual_title">Manual installation</string>
     <string name="update_manual_instructions">1. Scan the QR code or open the link\n2. Download the MG4Control.apk file\n3. Copy it to a FAT32 USB drive\n4. Plug the USB drive into your MG4\n5. Open the File Manager\n6. Select the APK file and install it</string>
     <string name="update_downloaded_instructions">The Downloads folder should have opened automatically.\n\nTap MG4Control-*.apk to install.\n\nIf the folder did not open, go to the File Manager and navigate to Downloads.</string>
-    <string name="update_gh_releases_link">github.com/SliDeeN/MG4Control/releases</string>
+    <string name="update_gh_releases_link">github.com/tuckj3569/MG4Control/releases</string>
     <string name="update_skip_btn">Don\'t remind me again</string>
 
     <!-- Console (debug) -->
@@ -2346,6 +2346,9 @@
     <string name="car_color_blue">Brixton Blue</string>
     <string name="car_color_orange">Volcano Orange</string>
     <string name="car_color_red">Diamond Red</string>
+    <string name="car_color_hunter_green">Hunter Green</string>
+    <string name="car_color_piccadilly_blue">Piccadilly Blue</string>
+    <string name="car_color_iris_cyan">Iris Cyan</string>
     <string name="hero_status_ready">READY</string>
     <string name="hero_status_standby">STANDBY</string>
     <string name="hero_status_charging">CHARGING</string>
@@ -2492,4 +2495,42 @@
     <string name="spatial_set_wheel_banner_title">Visual Wheel Mapper &amp; Driver Display</string>
     <string name="spatial_set_wheel_banner_desc">Map ★ &amp; Right Joystick buttons or configure the 7″ Driver Gauge right inside the Wheel tab.</string>
     <string name="spatial_set_wheel_banner_btn">Open Wheel Tab ›</string>
+
+    <!-- v3.0 Phase 1A & Extended Workstreams -->
+    <string name="preclim_low_battery_refused">Battery level is too low for Car Keeper</string>
+    <string name="spatial_hud_eta_min_fmt">%1$d min</string>
+    <string name="spatial_hud_media_idle">Media</string>
+    <string name="spatial_hud_preheat_short">Pre-Heat</string>
+    <string name="settings_control_side_title">Control-Side Flip (LHD / RHD)</string>
+    <string name="settings_control_side_desc">Mirrors quick docks, HVAC sliders, and HUD pills to the driver side without flipping LTR text or physical seat wiring.</string>
+    <string name="settings_control_side_auto">Auto</string>
+    <string name="settings_control_side_lhd">LHD (Left)</string>
+    <string name="settings_control_side_rhd">RHD (Right)</string>
+    <string name="settings_gear_context_title">Gear-Aware Auto-Context</string>
+    <string name="settings_gear_context_desc">Adapts the cockpit in Park (Charge/Keeper), Drive (minimal driving HUD), and yields immediately in Reverse.</string>
+    <string name="settings_abrp_standalone_title">ABRP Live Telemetry</string>
+    <string name="settings_abrp_auto_start">Auto-start ABRP telemetry</string>
+    <string name="settings_abrp_manage_accounts">Manage ABRP Accounts</string>
+    <string name="settings_abrp_status_running_fmt">Running · %1$d sent · %2$d failed · %3$d queued</string>
+    <string name="settings_abrp_status_idle">Stopped</string>
+    <string name="settings_debug_mode_title">Debug Mode &amp; Diagnostics</string>
+    <string name="settings_debug_mode_switch">Enable Debug Mode</string>
+    <string name="settings_debug_mode_desc">Off by default (zero background overhead). Unlocks live CPU/RAM/HV pack diagnostics, hybrid VHAL scan, and Battery Health Report.</string>
+    <string name="settings_debug_live_diag">Live Diagnostics</string>
+    <string name="settings_debug_scan_vhal">Scan VHAL</string>
+    <string name="settings_debug_battery_health">Battery Health</string>
+    <string name="settings_debug_export_usb">Export to USB</string>
+    <string name="settings_debug_exported_fmt">Exported: %1$s</string>
+    <string name="settings_debug_export_failed">Failed to export report file</string>
+    <string name="settings_debug_scanning">Scanning…</string>
+    <!-- v3.0 2.5D Spatial Cockpit -->
+    <string name="spatial_wheel_zoom">Wheel-Zoom</string>
+    <string name="spatial_xray">X-Ray</string>
+    <string name="spatial_pack_bundled">Bundled</string>
+    <string name="spatial_pack_installed">Installed</string>
+    <string name="spatial_pack_partial">Partial</string>
+    <string name="spatial_pack_not_installed">Not installed</string>
+    <string name="spatial_pack_path_hint">External packs: /sdcard/MG4Control/assets/&lt;id&gt;/ (fallback Volcano Orange)</string>
+    <string name="settings_auto_cruise_zoom_title">Steady-Cruise Auto Wheel-Zoom</string>
+    <string name="settings_auto_cruise_zoom_desc">Automatically switches to the Wheel-Zoom view after 2 s above 50 km/h (exits on tap, braking, or deceleration).</string>
 </resources>

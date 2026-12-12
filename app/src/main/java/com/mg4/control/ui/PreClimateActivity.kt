@@ -249,6 +249,53 @@ class PreClimateActivity : Activity() {
         v.survTitre.setTextColor(v.danger)
         OverlayKit.fond(v.cdAvertChien, v.alerteDoux, v.alerte, v.dp(1f), v.dp(12f).toFloat())
         v.cdAvertChien.compoundDrawableTintList = ColorStateList.valueOf(v.alerte)
+        attacherEditionDecompte()
+    }
+
+    /** Barre d'édition rapide pendant le décompte (WS 4) : ajuste la consigne / le seuil et remet à 15 s. */
+    private var cdEditRow: LinearLayout? = null
+
+    private fun attacherEditionDecompte() {
+        val parent = v.cdAnnuler.parent as? LinearLayout ?: return
+        val row = LinearLayout(v.cdAnnuler.context).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = android.view.Gravity.CENTER
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+            ).apply {
+                topMargin = v.dp(8f)
+                bottomMargin = v.dp(8f)
+            }
+        }
+        fun chip(label: String, onClick: () -> Unit): TextView = TextView(v.cdAnnuler.context).apply {
+            text = label
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f)
+            setTextColor(v.texte)
+            gravity = android.view.Gravity.CENTER
+            minWidth = v.dp(64f)
+            minHeight = v.dp(48f)
+            setPadding(v.dp(12f), v.dp(6f), v.dp(12f), v.dp(6f))
+            OverlayKit.fond(this, v.bouton, v.bordure, v.dp(1f), v.dp(10f).toFloat())
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+                v.dp(48f),
+            ).apply {
+                marginStart = v.dp(4f)
+                marginEnd = v.dp(4f)
+            }
+            setOnClickListener {
+                eveiller()
+                onClick()
+            }
+        }
+        row.addView(chip("−1°C") { PreClimate.editDuringCountdown(tempDelta = -1) })
+        row.addView(chip("+1°C") { PreClimate.editDuringCountdown(tempDelta = +1) })
+        row.addView(chip("SoC −5%") { PreClimate.editDuringCountdown(minSocDelta = -5) })
+        row.addView(chip("SoC +5%") { PreClimate.editDuringCountdown(minSocDelta = +5) })
+        val idx = parent.indexOfChild(v.cdAnnuler).coerceAtLeast(0)
+        parent.addView(row, idx)
+        cdEditRow = row
     }
 
     /** Un toucher : l'écran se rallume pour [EVEIL_MS]. */
@@ -352,6 +399,7 @@ class PreClimateActivity : Activity() {
         v.cdTexte.text = v.s(if (camp) R.string.preclim_cd_camp_text else R.string.preclim_cd_text)
         v.cdAnneau.anim = PreClimateRingView.Anim.AUCUNE
         v.cdAnneau.fraction = reste.toFloat() / (e.lockAtMs - e.startMs).coerceAtLeast(1L)
+        cdEditRow?.visibility = if (!e.req.surveillance) View.VISIBLE else View.GONE
         val clim = resumeDemande(e)
         v.cdClim.text = when {
             camp -> v.s(R.string.preclim_cd_camp, clim)

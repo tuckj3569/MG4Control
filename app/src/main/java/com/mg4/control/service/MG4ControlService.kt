@@ -201,6 +201,8 @@ class MG4ControlService : Service() {
         AppLogger.i(TAG, "onCreate")
         // Issue #251 : relance de la détection du téléphone branché (démarrage et réveil), si l'option est active.
         ProjectionKick.start(this)
+        // Bus partagé : Hard-Yield marche arrière / caméra 360° OEM (≤ 400 ms) + réveil Suspend-to-RAM.
+        VehicleContextBus.start(this)
         // Issue #248 : applis en plein écran, remises dans policy_control (fusion avec MG4Dash).
         ImmersiveApps.refresh(this, "démarrage")
         ImmersiveApps.watch(this)
@@ -252,6 +254,8 @@ class MG4ControlService : Service() {
         ClusterModuleOverlay.refresh(applicationContext, "démarrage du service")
         // Pop-up de charge : suit la charge si l'option (cachée par défaut) est active.
         ChargeMonitor.refresh(applicationContext)
+        // WS 11: Standalone ABRP Live Telemetry auto-start (online flavor only; no-op when disabled or offline).
+        com.mg4.control.automation.AbrpStream.autoStartIfEnabled(applicationContext)
         // Vérification de mise à jour, cinq secondes après le démarrage automatique.
         //
         // Pourquoi attendre du tout : à t=0 la liaison données de la voiture n'est pas encore
@@ -358,6 +362,7 @@ class MG4ControlService : Service() {
         externalApiReceiver?.let { unregisterReceiver(it) } // issue #79
         externalApiReceiver = null
         ProjectionKick.stop(this)            // issue #251
+        VehicleContextBus.stop(this)
         panneauClimSaic.stop()
         ImmersiveApps.unwatch(this)          // issue #248
         ClusterModuleOverlay.stop()

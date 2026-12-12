@@ -249,4 +249,39 @@ class PreClimatePlanTest {
         assertEquals(listOf(ClimateStep.Temp(21), ClimateStep.AutoOn, ClimateStep.Ac(true), ClimateStep.Loop(2)),
             PreClimateClimate.restoreSteps(avant, presetApplied = true, climOn = true))
     }
+
+    // ── WS 4 : Garde fail-closed & décompte 15 s éditable ─────────────────────
+
+    @Test fun `pre-start safety gate fails closed on non-park, motion, unreadable or low soc`() {
+        assertEquals(PreClimateSafetyGate.PreStartDecision.NEED_PARK,
+            PreClimateSafetyGate.checkPreStart(inPark = false, speedKmh = 0f, socPct = 60f, minSocPct = 20))
+        assertEquals(PreClimateSafetyGate.PreStartDecision.NEED_PARK,
+            PreClimateSafetyGate.checkPreStart(inPark = null, speedKmh = 0f, socPct = 60f, minSocPct = 20))
+        assertEquals(PreClimateSafetyGate.PreStartDecision.NEED_STOPPED,
+            PreClimateSafetyGate.checkPreStart(inPark = true, speedKmh = 2f, socPct = 60f, minSocPct = 20))
+        assertEquals(PreClimateSafetyGate.PreStartDecision.NEED_STOPPED,
+            PreClimateSafetyGate.checkPreStart(inPark = true, speedKmh = null, socPct = 60f, minSocPct = 20))
+        assertEquals(PreClimateSafetyGate.PreStartDecision.LOW_BATTERY,
+            PreClimateSafetyGate.checkPreStart(inPark = true, speedKmh = 0f, socPct = 20f, minSocPct = 20))
+        assertEquals(PreClimateSafetyGate.PreStartDecision.LOW_BATTERY,
+            PreClimateSafetyGate.checkPreStart(inPark = true, speedKmh = 0f, socPct = 14f, minSocPct = 10))
+        assertEquals(PreClimateSafetyGate.PreStartDecision.LOW_BATTERY,
+            PreClimateSafetyGate.checkPreStart(inPark = true, speedKmh = 0f, socPct = null, minSocPct = 20))
+        assertEquals(PreClimateSafetyGate.PreStartDecision.ALLOWED,
+            PreClimateSafetyGate.checkPreStart(inPark = true, speedKmh = 0f, socPct = 55f, minSocPct = 20))
+    }
+
+    @Test fun `countdown cancels automatically on shift out of park, movement, or low soc and resets to 15s on edit`() {
+        assertEquals(PreClimateSafetyGate.CountdownDecision.CONTINUE,
+            PreClimateSafetyGate.checkCountdown(inPark = true, speedKmh = 0f, socPct = 50f, minSocPct = 20))
+        assertEquals(PreClimateSafetyGate.CountdownDecision.CANCEL_NOT_PARK,
+            PreClimateSafetyGate.checkCountdown(inPark = false, speedKmh = 0f, socPct = 50f, minSocPct = 20))
+        assertEquals(PreClimateSafetyGate.CountdownDecision.CANCEL_MOVING,
+            PreClimateSafetyGate.checkCountdown(inPark = true, speedKmh = 3f, socPct = 50f, minSocPct = 20))
+        assertEquals(PreClimateSafetyGate.CountdownDecision.CANCEL_LOW_BATTERY,
+            PreClimateSafetyGate.checkCountdown(inPark = true, speedKmh = 0f, socPct = 19f, minSocPct = 20))
+        assertEquals(15, PreClimatePlan.DEFAULT_LOCK_S)
+        assertTrue(15 in CampingPlan.DELAYS_S)
+        assertEquals(115_000L, PreClimateSafetyGate.computeCountdownResetMs(100_000L))
+    }
 }

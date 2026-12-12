@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>MG4Control v3.0 — 2.5D Asset Workbench</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #0f131a; --panel: #171d27; --border: #283244; --text: #eef3fa; --muted: #8b9bb4; --accent: #ff6a2b;
+  }
+  body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); display: grid; grid-template-columns: 1fr 340px; height: 100vh; }
+  .stage-col { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 16px; gap: 12px; overflow: hidden; }
+  .stage-wrap { position: relative; width: min(100%, 1120px); aspect-ratio: 8 / 3; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; background: #0B0E14; box-shadow: 0 20px 50px rgba(0,0,0,0.5); }
+  canvas { width: 100%; height: 100%; display: block; }
+  .toolbar { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+  .btn { background: #1e2633; color: var(--text); border: 1px solid var(--border); padding: 7px 14px; border-radius: 999px; cursor: pointer; font-size: 13px; font-weight: 600; }
+  .btn.active { background: var(--accent); color: #0b0e14; border-color: var(--accent); }
+  .sidebar { background: var(--panel); border-left: 1px solid var(--border); padding: 16px; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; font-size: 13px; }
+  h2 { margin: 0; font-size: 14px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+  .group { background: #121720; border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; }
+  label { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  input[type="range"] { flex: 1; accent-color: var(--accent); }
+  .checks { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .checks label { justify-content: flex-start; cursor: pointer; }
+  textarea { width: 100%; min-height: 92px; background: #0b0e14; color: #bfe5ff; border: 1px solid var(--border); border-radius: 6px; font-family: ui-monospace, monospace; font-size: 11px; padding: 6px; box-sizing: border-box; }
+  .status { font-size: 12px; color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="stage-col">
+  <div class="toolbar" id="viewTabs">
+    <button class="btn active" data-view="driving">Driving (Gear ≠ P)</button>
+    <button class="btn" data-view="cruising">Cruising Wheel-Zoom</button>
+    <button class="btn" data-view="cabin">Cabin / HVAC</button>
+    <button class="btn" data-view="parked">Parked (Gear = P)</button>
+    <button class="btn" id="themeBtn">Theme: Dark</button>
+    <button class="btn" id="rhdBtn">Drive: RHD</button>
+    <button class="btn" id="reloadBtn">Reload Manifest</button>
+  </div>
+  <div class="stage-wrap" id="stageWrap">
+    <canvas id="stage" width="1920" height="720"></canvas>
+  </div>
+  <div class="status" id="status">Serve repo root with <code>python -m http.server</code> and open <code>/tools/mg4-cinema/workbench.html</code> (or load pack folder below).</div>
+  <div>
+    <input type="file" id="folderInput" webkitdirectory multiple />
+  </div>
+</div>
+
+<div class="sidebar">
+  <div class="group">
+    <h2>Driving &amp; Cruising</h2>
+    <label>Speed <span id="speedVal">64 km/h</span>
+      <input type="range" id="speedSlider" min="0" max="130" value="64" />
+    </label>
+    <label>Dolly (0→6) <span id="dollyVal">0</span>
+      <input type="range" id="dollySlider" min="0" max="6" value="0" />
+    </label>
+    <div class="checks">
+      <label><input type="checkbox" id="chkHeadlight" checked /> Headlights</label>
+      <label><input type="checkbox" id="chkTaillight" checked /> Taillights</label>
+      <label><input type="checkbox" id="chkBrake" /> Brake</label>
+      <label><input type="checkbox" id="chkTurnL" /> Left Turn</label>
+      <label><input type="checkbox" id="chkTurnR" /> Right Turn</label>
+    </div>
+  </div>
+
+  <div class="group">
+    <h2>Cabin / HVAC</h2>
+    <label>Temp <span id="tempVal">24 °C</span>
+      <input type="range" id="tempSlider" min="16" max="30" value="24" />
+    </label>
+    <div class="checks">
+      <label><input type="checkbox" id="chkDefrost" checked /> Defrost</label>
+      <label><input type="checkbox" id="chkZone" checked /> Zone Air</label>
+      <label><input type="checkbox" id="chkSeatDrv" checked /> Driver Seat</label>
+      <label><input type="checkbox" id="chkSeatPas" /> Pass Seat</label>
+      <label><input type="checkbox" id="chkWheelHeat" checked /> Wheel Heat</label>
+    </div>
+  </div>
+
+  <div class="group">
+    <h2>Parked Closures &amp; X-Ray</h2>
+    <div class="checks">
+      <label><input type="checkbox" id="chkFL" checked /> FL Door</label>
+      <label><input type="checkbox" id="chkFR" /> FR Door</label>
+      <label><input type="checkbox" id="chkRL" /> RL Door</label>
+      <label><input type="checkbox" id="chkRR" /> RR Door</label>
+      <label><input type="checkbox" id="chkBonnet" checked /> Bonnet</label>
+      <label><input type="checkbox" id="chkBoot" checked /> Boot</label>
+      <label><input type="checkbox" id="chkXrayBat" /> HV Battery</label>
+      <label><input type="checkbox" id="chkXrayTpms" /> TPMS Rings</label>
+    </div>
+  </div>
+
+  <div class="group">
+    <h2>Wheel Nudge Calibration</h2>
+    <label>Target Wheel
+      <select id="nudgeTarget"><option value="driving.fl">Driving FL</option><option value="driving.rl">Driving RL</option><option value="cruising.hero">Cruising Hero</option></select>
+    </label>
+    <label>dX (px) <span id="dxVal">0</span><input type="range" id="nudgeX" min="-30" max="30" step="0.5" value="0" /></label>
+    <label>dY (px) <span id="dyVal">0</span><input type="range" id="nudgeY" min="-30" max="30" step="0.5" value="0" /></label>
+    <label>Scale <span id="scVal">1.00</span><input type="range" id="nudgeScale" min="0.85" max="1.15" step="0.005" value="1" /></label>
+    <button class="btn" id="copyNudgeBtn">Copy Tweaked Coordinates</button>
+    <textarea id="nudgeOut" readonly></textarea>
+  </div>
+</div>
+
+<script>
+(() => {
+  const BASE_URL = "../../app/src/main/assets/v3/volcano_orange_nfz/";
+  const canvas = document.getElementById("stage");
+  const ctx = canvas.getContext("2d");
+  const statusEl = document.getElementById("status");
+  const folderFiles = new Map();
+  const imgCache = new Map();
+  let manifest = null;
+  let activeView = "driving";
+  let theme = "dark";
+  let isRhd = true;
+  let wheelAngleRad = 0;
+  let lastTs = performance.now();
+
+  const nudges = { "driving.fl": {dx:0,dy:0,s:1}, "driving.rl": {dx:0,dy:0,s:1}, "cruising.hero": {dx:0,dy:0,s:1} };
+
+  function loadImage(relPath) {
+    if (!relPath) return null;
+    const key = relPath;
+    if (imgCache.has(key)) return imgCache.get(key);
+    const img = new Image();
+    const rec = { img, ready: false };
+    img.onload = () => { rec.ready = true; };
+    if (folderFiles.has(relPath)) {
+      img.src = URL.createObjectURL(folderFiles.get(relPath));
+    } else {
+      img.src = BASE_URL + relPath + "?t=" + Date.now();
+    }
+    imgCache.set(key, rec);
+    return rec;
+  }
+
+  async function loadPack() {
+    imgCache.clear();
+    try {
+      let jsonText;
+      if (folderFiles.has("manifest.json")) {
+        jsonText = await folderFiles.get("manifest.json").text();
+      } else {
+        const res = await fetch(BASE_URL + "manifest.json?t=" + Date.now());
+        if (!res.ok) throw new Error(res.statusText);
+        jsonText = await res.text();
+      }
+      manifest = JSON.parse(jsonText);
+      statusEl.textContent = `Loaded v${manifest.version} pack (${manifest.paint})`;
+      updateNudgeText();
+    } catch (e) {
+      statusEl.textContent = `Failed loading manifest (${e.message}). Select the volcano_orange_nfz folder with the file picker or run a local server.`;
+    }
+  }
+
+  function drawWheelSprite(spriteRel, basis, nudge) {
+    const rec = loadImage(spriteRel);
+    if (!rec || !rec.ready) return;
+    const s = nudge ? nudge.s : 1;
+    const cx = basis.center[0] + (nudge ? nudge.dx : 0);
+    const cy = basis.center[1] + (nudge ? nudge.dy : 0);
+    const ux = basis.u[0] * s, uy = basis.u[1] * s;
+    const vx = basis.v[0] * s, vy = basis.v[1] * s;
+    const sw = rec.img.naturalWidth, sh = rec.img.naturalHeight;
+    ctx.save();
+    // Map sprite [-1..+1]^2 centered at (sw/2, sh/2) into canvas (cx + u*x + v*y)
+    ctx.transform(ux / (sw * 0.5), uy / (sw * 0.5), vx / (sh * 0.5), vy / (sh * 0.5), cx, cy);
+    ctx.rotate(-wheelAngleRad);
+    ctx.drawImage(rec.img, -sw * 0.5, -sh * 0.5);
+    ctx.restore();
+  }
+
+  function render(now) {
+    const dt = Math.min(0.05, (now - lastTs) / 1000);
+    lastTs = now;
+    const speedKmh = Number(document.getElementById("speedSlider").value);
+    const omega = (speedKmh / 3.6) / (manifest ? manifest.tire_radius_m : 0.3505);
+    wheelAngleRad = (wheelAngleRad + omega * dt) % (Math.PI * 2);
+
+    ctx.fillStyle = theme === "light" ? "#F2F5FA" : "#0B0E14";
+    ctx.fillRect(0, 0, 1920, 720);
+    document.getElementById("stageWrap").style.background = ctx.fillStyle;
+
+    if (!manifest) { requestAnimationFrame(render); return; }
+
+    if (activeView === "driving") {
+      const base = loadImage(manifest.driving.base[theme]);
+      if (base && base.ready) ctx.drawImage(base.img, 0, 0, 1920, 720);
+      const useBlur = speedKmh > manifest.driving.wheel_sprites.blur_threshold_kmh;
+      const spriteRel = manifest.driving.wheel_sprites[theme][useBlur ? "blur" : "spin"];
+      drawWheelSprite(spriteRel, manifest.driving.wheels.rl, nudges["driving.rl"]);
+      drawWheelSprite(spriteRel, manifest.driving.wheels.fl, nudges["driving.fl"]);
+
+      ctx.save();
+      ctx.globalCompositeOperation = "lighter";
+      const glows = [["chkHeadlight", "headlight"], ["chkTaillight", "taillight"], ["chkBrake", "brake"], ["chkTurnL", "turn_l"], ["chkTurnR", "turn_r"]];
+      for (const [id, key] of glows) {
+        if (!document.getElementById(id).checked) continue;
+        const g = manifest.driving.glows[key]?.[theme];
+        if (!g) continue;
+        const rec = loadImage(g.file);
+        if (rec && rec.ready) ctx.drawImage(rec.img, g.crop[0], g.crop[1], g.crop[2], g.crop[3]);
+      }
+      ctx.restore();
+    } else if (activeView === "cruising") {
+      const dollyIdx = Number(document.getElementById("dollySlider").value);
+      if (dollyIdx > 0 && dollyIdx <= manifest.cruising.dolly[theme].length) {
+        const dRec = loadImage(manifest.cruising.dolly[theme][dollyIdx - 1]);
+        if (dRec && dRec.ready) ctx.drawImage(dRec.img, 0, 0, 1920, 720);
+      } else {
+        const base = loadImage(manifest.cruising.base[theme]);
+        if (base && base.ready) ctx.drawImage(base.img, 0, 0, 1920, 720);
+        const useBlur = speedKmh > manifest.cruising.wheel_sprites.blur_threshold_kmh;
+        const spriteRel = manifest.cruising.wheel_sprites[theme][useBlur ? "blur" : "spin"];
+        drawWheelSprite(spriteRel, manifest.cruising.hero_wheel, nudges["cruising.hero"]);
+      }
+    } else if (activeView === "cabin") {
+      ctx.save();
+      if (!isRhd) { ctx.translate(1920, 0); ctx.scale(-1, 1); }
+      const base = loadImage(manifest.cabin.base[theme]);
+      if (base && base.ready) ctx.drawImage(base.img, 0, 0, 1920, 720);
+      const tempC = Number(document.getElementById("tempSlider").value);
+      const warmTint = tempC >= 23;
+      const masks = [
+        ["chkDefrost", "defrost_front", 0.72],
+        ["chkZone", "zone_air", 0.48],
+        ["chkSeatDrv", "seat_drv", 0.75],
+        ["chkSeatPas", "seat_pas", 0.75],
+        ["chkWheelHeat", "wheel", 0.80],
+      ];
+      ctx.globalCompositeOperation = "lighter";
+      for (const [id, mkey, alpha] of masks) {
+        if (!document.getElementById(id).checked) continue;
+        const m = manifest.cabin.glows[mkey];
+        if (!m) continue;
+        const rec = loadImage(m.file);
+        if (rec && rec.ready) {
+          ctx.globalAlpha = alpha;
+          // Pre-rendered warm orange seats/wheel; tint zone/defrost by temp
+          if (mkey === "defrost_front" || mkey === "zone_air") {
+            ctx.filter = warmTint ? "sepia(1) hue-rotate(-25deg) saturate(4)" : "sepia(1) hue-rotate(155deg) saturate(3)";
+          } else {
+            ctx.filter = "none";
+          }
+          ctx.drawImage(rec.img, m.crop[0], m.crop[1], m.crop[2], m.crop[3]);
+          ctx.filter = "none";
+        }
+      }
+      ctx.restore();
+    } else if (activeView === "parked") {
+      const base = loadImage(manifest.parked.base[theme]);
+      if (base && base.ready) ctx.drawImage(base.img, 0, 0, 1920, 720);
+      const order = [["chkRR", "rr"], ["chkRL", "rl"], ["chkFR", "fr"], ["chkBoot", "boot"], ["chkFL", "fl"], ["chkBonnet", "bonnet"]];
+      for (const [id, cid] of order) {
+        if (!document.getElementById(id).checked) continue;
+        const c = manifest.parked.closures[cid]?.[theme];
+        if (!c) continue;
+        const rec = loadImage(c.file);
+        if (rec && rec.ready) ctx.drawImage(rec.img, c.crop[0], c.crop[1], c.crop[2], c.crop[3]);
+      }
+      ctx.save();
+      ctx.globalAlpha = 0.82;
+      if (document.getElementById("chkXrayBat").checked) {
+        const xb = manifest.parked.xray.battery;
+        if (xb) { const r = loadImage(xb.file); if (r && r.ready) ctx.drawImage(r.img, xb.crop[0], xb.crop[1], xb.crop[2], xb.crop[3]); }
+      }
+      if (document.getElementById("chkXrayTpms").checked) {
+        for (const k of ["tpms_fl", "tpms_fr", "tpms_rl", "tpms_rr"]) {
+          const xt = manifest.parked.xray[k];
+          if (xt) { const r = loadImage(xt.file); if (r && r.ready) ctx.drawImage(r.img, xt.crop[0], xt.crop[1], xt.crop[2], xt.crop[3]); }
+        }
+      }
+      ctx.restore();
+    }
+
+    requestAnimationFrame(render);
+  }
+
+  function updateNudgeText() {
+    if (!manifest) return;
+    const out = {
+      driving_fl: { cx: +(manifest.driving.wheels.fl.center[0] + nudges["driving.fl"].dx).toFixed(2), cy: +(manifest.driving.wheels.fl.center[1] + nudges["driving.fl"].dy).toFixed(2), s: nudges["driving.fl"].s },
+      driving_rl: { cx: +(manifest.driving.wheels.rl.center[0] + nudges["driving.rl"].dx).toFixed(2), cy: +(manifest.driving.wheels.rl.center[1] + nudges["driving.rl"].dy).toFixed(2), s: nudges["driving.rl"].s },
+      cruising_hero: { cx: +(manifest.cruising.hero_wheel.center[0] + nudges["cruising.hero"].dx).toFixed(2), cy: +(manifest.cruising.hero_wheel.center[1] + nudges["cruising.hero"].dy).toFixed(2), s: nudges["cruising.hero"].s },
+    };
+    document.getElementById("nudgeOut").value = JSON.stringify(out, null, 2);
+  }
+
+  document.querySelectorAll("#viewTabs [data-view]").forEach(b => b.addEventListener("click", () => {
+    document.querySelectorAll("#viewTabs [data-view]").forEach(x => x.classList.remove("active"));
+    b.classList.add("active");
+    activeView = b.dataset.view;
+  }));
+  document.getElementById("themeBtn").addEventListener("click", (e) => {
+    theme = theme === "dark" ? "light" : "dark";
+    e.target.textContent = "Theme: " + (theme === "dark" ? "Dark" : "Light");
+  });
+  document.getElementById("rhdBtn").addEventListener("click", (e) => {
+    isRhd = !isRhd;
+    e.target.textContent = "Drive: " + (isRhd ? "RHD" : "LHD");
+  });
+  document.getElementById("reloadBtn").addEventListener("click", loadPack);
+  document.getElementById("speedSlider").addEventListener("input", e => document.getElementById("speedVal").textContent = e.target.value + " km/h");
+  document.getElementById("dollySlider").addEventListener("input", e => document.getElementById("dollyVal").textContent = e.target.value);
+  document.getElementById("tempSlider").addEventListener("input", e => document.getElementById("tempVal").textContent = e.target.value + " °C");
+
+  const nt = document.getElementById("nudgeTarget");
+  const nx = document.getElementById("nudgeX"), ny = document.getElementById("nudgeY"), ns = document.getElementById("nudgeScale");
+  function syncSliders() {
+    const n = nudges[nt.value];
+    nx.value = n.dx; ny.value = n.dy; ns.value = n.s;
+    document.getElementById("dxVal").textContent = n.dx;
+    document.getElementById("dyVal").textContent = n.dy;
+    document.getElementById("scVal").textContent = n.s.toFixed(2);
+  }
+  nt.addEventListener("change", syncSliders);
+  [nx, ny, ns].forEach(el => el.addEventListener("input", () => {
+    const n = nudges[nt.value];
+    n.dx = Number(nx.value); n.dy = Number(ny.value); n.s = Number(ns.value);
+    syncSliders(); updateNudgeText();
+  }));
+  document.getElementById("copyNudgeBtn").addEventListener("click", () => navigator.clipboard.writeText(document.getElementById("nudgeOut").value));
+  document.getElementById("folderInput").addEventListener("change", (e) => {
+    folderFiles.clear();
+    for (const f of e.target.files) folderFiles.set(f.name, f);
+    loadPack();
+  });
+
+  loadPack();
+  requestAnimationFrame(render);
+})();
+</script>
+</body>
+</html>

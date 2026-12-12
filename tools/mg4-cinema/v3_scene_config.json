@@ -1,0 +1,53 @@
+{
+  "version": "3.0",
+  "default_paint": "volcano_orange_nfz",
+  "resolution": [1920, 720],
+  "draft_resolution": [960, 360],
+  "draft_samples": 12,
+  "final_samples": 48,
+  "tire_radius_m": 0.3505,
+  "rim_radius_m": 0.279,
+  "hinge_angle_deg": 23.0,
+  "driving": {
+    "description": "Shallow rear-3/4 chase angle (~23 deg off-side) showing rear lightbar, brake glow, turn signals, and both flank wheels",
+    "cam_pos": [-8.10, 3.55, 1.24],
+    "target": [-0.04, 0.08, 0.68],
+    "lens_mm": 48.0,
+    "wheel_sprite_size": 256,
+    "blur_shutter_deg": 28.0,
+    "blur_threshold_kmh": 30.0
+  },
+  "cruising_wheel": {
+    "description": "Low-angle side-quarter hero wheel-zoom focused on front hero wheel + caliper + front fender/DRL",
+    "cam_pos": [-4.75, -0.30, 0.60],
+    "target": [-0.25, -0.72, 0.46],
+    "lens_mm": 40.0,
+    "hero_wheel": "FL",
+    "wheel_sprite_size": 512,
+    "dolly_frames": 6,
+    "dolly_duration_ms": 200,
+    "dolly_resolution": [1280, 480]
+  },
+  "cabin": {
+    "description": "Nose-UP orthographic top-down cutaway (RHD native, mirrored via scaleX(-1) for LHD)",
+    "cam_pos": [0.0, 0.14, 5.5],
+    "target": [0.0, 0.14, 0.50],
+    "ortho_scale": 7.40,
+    "up_axis": [0.0, -1.0, 0.0],
+    "clip_roof_z": 1.33
+  },
+  "parked": {
+    "description": "Elevated 3/4 front-right perspective showing doors, bonnet, and tailgate/roofline cues cleanly",
+    "cam_pos": [-5.45, -5.25, 2.38],
+    "target": [0.02, 0.08, 0.68],
+    "lens_mm": 44.0
+  },
+  "webp_quality": {
+    "base_plate": 80,
+    "wheel_sprite": 84,
+    "dolly_frame": 72,
+    "glow_mask": 84,
+    "closure_crop": 82,
+    "xray_overlay": 82
+  }
+}

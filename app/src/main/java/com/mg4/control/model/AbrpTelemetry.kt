@@ -248,3 +248,54 @@ object AbrpLogPolicy {
 }
 
 fun maskSecret(s: String): String =if (s.length <= 4) "••••" else "••••" + s.takeLast(4)
+
+/**
+ * Politique de reprise exponentielle sur erreur réseau / serveur ABRP (WS 11) :
+ * 5 s → 10 s → 20 s → 40 s → 60 s max, réinitialisée immédiatement sur HTTP 200.
+ */
+object AbrpBackoffPolicy {
+    const val BASE_DELAY_MS = 5_000L
+    const val MAX_DELAY_MS = 60_000L
+
+    fun delayMs(consecutiveFailures: Int): Long {
+        if (consecutiveFailures <= 0) return 0L
+        val shift = (consecutiveFailures - 1).coerceAtMost(4)
+        return (BASE_DELAY_MS shl shift).coerceAtMost(MAX_DELAY_MS)
+    }
+
+    /** True if the failure is transient (network loss or 5xx) and eligible for bounded offline queueing. */
+    fun isRetryable(httpCode: Int): Boolean = httpCode < 0 || httpCode >= 500
+}
+
+/**
+ * File bornée FIFO (max [maxCapacity] relevés) pour résister aux zones blanches / tunnels (WS 11).
+ * Les relevés les plus anciens sont écartés quand la capacité est atteinte afin de borner la RAM.
+ */
+class AbrpOfflineQueue(val maxCapacity: Int = DEFAULT_MAX_CAPACITY) {
+    private val buffer = ArrayDeque<String>(maxCapacity.coerceAtLeast(1))
+
+    @Synchronized
+    fun enqueue(tlmJson: String) {
+        if (maxCapacity <= 0) return
+        while (buffer.size >= maxCapacity) {
+            buffer.removeFirst()
+        }
+        buffer.addLast(tlmJson)
+    }
+
+    @Synchronized
+    fun peek(): String? = buffer.firstOrNull()
+
+    @Synchronized
+    fun poll(): String? = if (buffer.isEmpty()) null else buffer.removeFirst()
+
+    @Synchronized
+    fun clear() = buffer.clear()
+
+    @Synchronized
+    fun size(): Int = buffer.size
+
+    companion object {
+        const val DEFAULT_MAX_CAPACITY = 20
+    }
+}

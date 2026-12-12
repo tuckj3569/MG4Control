@@ -28,22 +28,76 @@ import org.robolectric.annotation.Config
 class Mg4SpatialCockpitTest {
 
     @Test
-    fun `Mg4SpatialPaint resolves distinct dark and light drawables for all colors and angles`() {
-        for (color in Mg4CarColor.entries) {
-            for (angle in ExteriorAngle.entries) {
-                val dark = Mg4SpatialPaint.drawableFor(angle, color, light = false)
-                val light = Mg4SpatialPaint.drawableFor(angle, color, light = true)
-                assertTrue(dark != 0)
-                assertTrue(light != 0)
-                assertNotEquals("$angle/$color dark and light should differ", dark, light)
-            }
-            assertNotEquals(
-                Mg4SpatialPaint.keeperDrawableFor(color, light = false),
-                Mg4SpatialPaint.keeperDrawableFor(color, light = true),
-            )
-        }
-        assertNotEquals(Mg4SpatialPaint.cabinDrawable(false), Mg4SpatialPaint.cabinDrawable(true))
+    fun `Mg4SpatialPaint resolves distinct dark and light wheel drawables and valid v3 pack IDs`() {
         assertNotEquals(Mg4SpatialPaint.wheelDrawable(false), Mg4SpatialPaint.wheelDrawable(true))
+        assertNotEquals(
+            Mg4SpatialPaint.wheelClusterDrawable(isRight = false, light = false),
+            Mg4SpatialPaint.wheelClusterDrawable(isRight = false, light = true),
+        )
+        assertNotEquals(
+            Mg4SpatialPaint.wheelClusterDrawable(isRight = true, light = false),
+            Mg4SpatialPaint.wheelClusterDrawable(isRight = true, light = true),
+        )
+        for (color in Mg4CarColor.entries) {
+            assertTrue("Invalid packId for $color: ${color.packId}", V3AssetPackLoader.isValidPackId(color.packId))
+        }
+        assertEquals(10, Mg4CarColor.entries.size)
+        assertTrue(Mg4CarColor.ORANGE.bundled)
+        assertEquals(Mg4CarColor.ORANGE, Mg4CarColor.DEFAULT)
+
+        val ctx = ApplicationProvider.getApplicationContext<Context>()
+        val manifest = V3AssetPackLoader.getManifest(ctx, Mg4CarColor.ORANGE)
+        assertNotNull("Bundled v3.0 manifest.json should parse", manifest)
+        assertEquals(1920, manifest!!.width)
+        assertEquals(720, manifest.height)
+        assertEquals(6, manifest.cruising.dolly.darkFrames.size)
+        assertEquals(6, manifest.cruising.dolly.lightFrames.size)
+        assertEquals(6, manifest.parked.closures.size)
+        assertEquals(5, manifest.parked.xray.size)
+        assertEquals(5, manifest.cabin.glows.size)
+        assertEquals(5, manifest.driving.glows.size)
+    }
+
+    @Test
+    fun `Mg4V3StageView draws Parked, Driving, Cruising, Cabin, and Keeper modes cleanly`() {
+        val ctx = ApplicationProvider.getApplicationContext<Context>()
+        val view = Mg4V3StageView(ctx)
+        view.measure(
+            View.MeasureSpec.makeMeasureSpec(1920, View.MeasureSpec.EXACTLY),
+            View.MeasureSpec.makeMeasureSpec(720, View.MeasureSpec.EXACTLY),
+        )
+        view.layout(0, 0, 1920, 720)
+        val bmp = Bitmap.createBitmap(1920, 720, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(bmp)
+
+        view.lens = TwinLens.EXTERIOR
+        view.setExteriorMode(ExteriorMode.PARKED, animateDolly = false)
+        view.xrayEnabled = true
+        view.draw(canvas)
+
+        view.setExteriorMode(ExteriorMode.DRIVING, animateDolly = false)
+        view.speedKmh = 48f
+        assertTrue(view.wheelBlurred)
+        view.draw(canvas)
+
+        view.setExteriorMode(ExteriorMode.CRUISING_WHEEL, animateDolly = false)
+        view.draw(canvas)
+
+        view.lens = TwinLens.CABIN
+        view.cabinClimateOn = true
+        view.cabinTempC = 24
+        view.cabinDefrostFront = true
+        view.cabinDriverSeatHeat = 2
+        view.cabinSteeringHeat = true
+        view.isRhd = true
+        view.draw(canvas)
+        view.isRhd = false
+        view.draw(canvas)
+
+        view.lens = TwinLens.KEEPER
+        view.draw(canvas)
+
+        bmp.recycle()
     }
 
     @Test

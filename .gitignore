@@ -37,3 +37,11 @@ signing.properties
 # locales, machine-spécifiques, sont ignorées.
 mise.local.toml
 .mise.local.toml
+
+# MG4 Cinema rendering cache, local binaries & source 3D model archive
+tools/mg4-cinema/.bin/
+tools/mg4-cinema/assets/
+tools/mg4-cinema/frames/
+tools/mg4-cinema/frames_v3/
+tools/mg4-cinema/staged_v3/
+optix7cache.db

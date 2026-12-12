@@ -209,4 +209,29 @@ object DashcamRemote {
             }
         }
     }
+
+    // ── WS 10: Direct Kamera/Dashcam Event Trigger (respects Reverse Hard-Yield & USB-default storage) ──
+
+    const val ACTION_TRIGGER_KAMERA_EVENT = "com.drivehub.kamera.action.TRIGGER_DASHCAM_EVENT"
+
+    /**
+     * Triggers an immediate dashcam event clip via `com.drivehub.kamera.action.TRIGGER_DASHCAM_EVENT`.
+     * Hard-yields when Reverse / OEM 360° AVM is active so the OEM surround-view camera pipeline is
+     * never contested, and requests USB-default storage to protect internal head-unit eMMC.
+     */
+    fun triggerKameraEvent(context: Context, reason: String = "manual"): Boolean {
+        if (VehicleContextBus.inReverseYield) {
+            AppLogger.i(TAG, "dashcam event trigger suppressed: reverse / 360 AVM hard-yield active")
+            return false
+        }
+        val app = context.applicationContext
+        val intent = Intent(ACTION_TRIGGER_KAMERA_EVENT).apply {
+            putExtra("reason", reason)
+            putExtra("storage_target", "usb")
+            putExtra("request_id", "mg4c-evt-${SystemClock.elapsedRealtime()}")
+        }
+        val ok = envoyer(app, intent)
+        AppLogger.i(TAG, "dashcam event trigger ($reason, storage=usb) -> $ok")
+        return ok
+    }
 }

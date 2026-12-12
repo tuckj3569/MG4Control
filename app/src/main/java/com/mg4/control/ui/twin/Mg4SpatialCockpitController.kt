@@ -1,8 +1,10 @@
 package com.mg4.control.ui.twin
 
 import android.app.AlertDialog
+import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
 import android.content.res.ColorStateList
 import android.content.res.Configuration
 import android.graphics.Canvas
@@ -12,6 +14,7 @@ import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import android.provider.Settings
 import android.text.TextUtils
 import android.view.Gravity
@@ -28,11 +31,13 @@ import android.widget.Switch
 import android.widget.TextView
 import android.widget.Toast
 import com.google.android.material.button.MaterialButton
+import com.mg4.control.BuildConfig
 import com.mg4.control.R
 import com.mg4.control.accessibility.AdvancedShortcuts
 import com.mg4.control.accessibility.KeyCaptureService
 import com.mg4.control.automation.AcKeepOff
 import com.mg4.control.debug.AppLogger
+import com.mg4.control.hardware.EnergyReader
 import com.mg4.control.hardware.MG4Hardware
 import com.mg4.control.hardware.PowerWindows
 import com.mg4.control.hardware.TyreProbe.Roue
@@ -45,6 +50,7 @@ import com.mg4.control.model.Mg4CarColor
 import com.mg4.control.model.PowerWindow
 import com.mg4.control.model.PreClimateMode
 import com.mg4.control.model.PreClimatePlan
+import com.mg4.control.model.PreClimateSafetyGate
 import com.mg4.control.model.RegenLevel
 import com.mg4.control.model.TyrePressure
 import com.mg4.control.model.WindowCommand
@@ -55,10 +61,12 @@ import com.mg4.control.service.ChargePopupOverlay
 import com.mg4.control.service.ClusterModuleOverlay
 import com.mg4.control.service.HvacPopupOverlay
 import com.mg4.control.service.MG4ControlService
+import com.mg4.control.service.MediaMiniPlayerController
 import com.mg4.control.service.OverlayKit
 import com.mg4.control.service.PreClimate
 import com.mg4.control.service.PreClimatePopupOverlay
 import com.mg4.control.service.TyrePopupOverlay
+import com.mg4.control.service.VehicleContextBus
 import com.mg4.control.shortcut.PressType
 import com.mg4.control.shortcut.ShortcutAction
 import com.mg4.control.stats.StatsStore
@@ -78,9 +86,12 @@ import com.mg4.control.util.ClusterModuleSettings
 import com.mg4.control.util.ClusterProfiles
 import com.mg4.control.util.CustomShortcutSettings
 import com.mg4.control.util.DashcamApp
+import com.mg4.control.util.GearContextPolicy
+import com.mg4.control.util.GearContextSetting
 import com.mg4.control.util.HudFadeSetting
 import com.mg4.control.util.NavSide
 import com.mg4.control.util.PreClimateSettings
+import com.mg4.control.util.V3StageSettings
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -128,8 +139,67 @@ class Mg4SpatialCockpitController(
 
     private var activeModal: AlertDialog? = null
 
+    // WS 6 / WS 7 / WS 8: Programmatic HUD pills & gear-context state
+    private val spatialRoot: FrameLayout? = (root as? FrameLayout) ?: root.findViewById(R.id.spatial_cockpit_root)
+    private var chargingEtaPill: LinearLayout? = null
+    private var chargingEtaText: TextView? = null
+    private var chargingPreHeatBtn: TextView? = null
+    private var musicMiniPill: LinearLayout? = null
+    private var musicTrackText: TextView? = null
+    private var musicPlayPauseBtn: TextView? = null
+    private var cabinPreHeatState: TextView? = null
+    private var batteryHeatingOn: Boolean = false
+    private var lastGearRaw: Int? = VehicleContextBus.gearRaw
+    private var lastSpeedKmh: Float = VehicleContextBus.speedKmh ?: 0f
+    private var lastContextMode: GearContextPolicy.ContextMode = GearContextPolicy.ContextMode.DEFAULT
+    private var bottomDockMirroredForRhd: Boolean = false
+
+    // v3.0 2.5D stage state
+    private var manualCruiseZoom: Boolean = false
+    private var xrayEnabled: Boolean = false
+    private val autoCruiseZoomTracker = V3DrivingState.AutoCruiseZoomTracker()
+    private var lastClosures: MG4Hardware.ClosureStates = MG4Hardware.ClosureStates()
+    private var lastLights: MG4Hardware.LightStates = MG4Hardware.LightStates()
+    private var simOverride: Mg4V3DebugSimulator.SimOverride? = null
+    private var debugSimulator: Mg4V3DebugSimulator? = null
+    private var debugReloadReceiver: BroadcastReceiver? = null
+
+    private val vehicleContextListener = object : VehicleContextBus.Listener {
+        override fun onReverseYieldChanged(active: Boolean) {
+            handler.post {
+                if (!isHostAlive()) return@post
+                cabinOverlay?.pausedForReverse = active
+                v3Stage?.pausedForReverse = active
+                if (active) {
+                    activeModal?.dismiss()
+                    activeModal = null
+                    chargingEtaPill?.visibility = View.GONE
+                    musicMiniPill?.visibility = View.GONE
+                } else {
+                    applyGearContext()
+                    syncV3Stage(animateDolly = false)
+                }
+            }
+        }
+
+        override fun onGearChanged(gearRaw: Int?, speedKmh: Float?) {
+            handler.post {
+                if (!isHostAlive()) return@post
+                lastGearRaw = gearRaw
+                if (speedKmh != null) lastSpeedKmh = speedKmh
+                if (gearRaw == null || VehicleContextBus.isParkGear(gearRaw)) {
+                    manualCruiseZoom = false
+                    autoCruiseZoomTracker.reset()
+                }
+                applyGearContext()
+                syncV3Stage(animateDolly = true)
+            }
+        }
+    }
+
     // Stage views
     private val stageHitTarget: View? = root.findViewById(R.id.spatial_stage_hit_target)
+    private val v3Stage: Mg4V3StageView? = root.findViewById(R.id.spatial_v3_stage)
     private val stageImage: ImageView? = root.findViewById(R.id.spatial_stage_image)
     private val paintTintOverlay: View? = root.findViewById(R.id.spatial_paint_tint_overlay)
     private val cabinOverlay: Mg4CabinAirflowOverlayView? = root.findViewById(R.id.spatial_cabin_overlay)
@@ -142,6 +212,8 @@ class Mg4SpatialCockpitController(
     private val angleFront: TextView? = root.findViewById(R.id.spatial_angle_front)
     private val angleSide: TextView? = root.findViewById(R.id.spatial_angle_side)
     private val angleRear: TextView? = root.findViewById(R.id.spatial_angle_rear)
+    private val btnWheelZoom: TextView? = root.findViewById(R.id.spatial_btn_wheel_zoom)
+    private val btnXray: TextView? = root.findViewById(R.id.spatial_btn_xray)
     private val cabinBadge: TextView? = root.findViewById(R.id.spatial_cabin_badge)
     private val wheelShortcutsBtn: View? = root.findViewById(R.id.spatial_wheel_shortcuts_btn)
     private val keeperDefaultsBtn: View? = root.findViewById(R.id.spatial_keeper_defaults_btn)
@@ -252,6 +324,7 @@ class Mg4SpatialCockpitController(
         (ctx.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) != Configuration.UI_MODE_NIGHT_YES
 
     init {
+        attachHudOverlayPills()
         applyHandedness()
         updateColorDot()
         bindNavCorner()
@@ -267,17 +340,63 @@ class Mg4SpatialCockpitController(
         refreshWheelSummaries()
         refreshWheelGaugeBar()
         refreshKeeperDock()
+        V3AssetPackLoader.prewarmCabin(ctx, selectedColor, isLightMode())
+        attachDebugTools()
         renderLens()
+        applyGearContext()
         triggerLensAutoReveal()
+        VehicleContextBus.addListener(vehicleContextListener)
     }
 
     fun release() {
+        VehicleContextBus.removeListener(vehicleContextListener)
+        cabinOverlay?.pausedForReverse = true
+        v3Stage?.pausedForReverse = true
+        debugSimulator?.detach()
+        debugSimulator = null
+        debugReloadReceiver?.let { r -> runCatching { ctx.unregisterReceiver(r) } }
+        debugReloadReceiver = null
         handler.removeCallbacks(hideExteriorRunnable)
         handler.removeCallbacks(hideCabinRunnable)
         handler.removeCallbacks(hideKeeperRunnable)
         KeyCaptureService.listener = null
         activeModal?.dismiss()
         activeModal = null
+    }
+
+    private fun attachDebugTools() {
+        if (!BuildConfig.DEBUG) return
+        spatialRoot?.let { host ->
+            debugSimulator = Mg4V3DebugSimulator(
+                ctx = ctx,
+                host = host,
+                onStateChanged = { override ->
+                    simOverride = override
+                    syncV3Stage(animateDolly = true)
+                    layoutCabinHotspots()
+                },
+                onReloadAssets = { reloadV3Assets() },
+            ).also { it.attach() }
+        }
+        val receiver = object : BroadcastReceiver() {
+            override fun onReceive(context: Context?, intent: Intent?) {
+                handler.post {
+                    if (isHostAlive()) reloadV3Assets()
+                }
+            }
+        }
+        runCatching {
+            ctx.registerReceiver(receiver, IntentFilter(ACTION_DEBUG_RELOAD_ASSETS))
+            debugReloadReceiver = receiver
+        }
+    }
+
+    private fun reloadV3Assets() {
+        V3AssetPackLoader.reloadAll()
+        V3AssetPackLoader.prewarmCabin(ctx, selectedColor, effectiveLightMode())
+        v3Stage?.reloadFromPack()
+        syncV3Stage(animateDolly = false)
+        Toast.makeText(ctx, "v3.0 assets reloaded", Toast.LENGTH_SHORT).show()
     }
 
     fun switchToLens(lens: TwinLens) {
@@ -435,7 +554,7 @@ class Mg4SpatialCockpitController(
 
         // Update Cabin badge & HVAC Canvas overlay (shows outside temp matching spatial-twin.js)
         val clim = snapshot.climate
-        val rhd = NavSide.right(ctx)
+        val rhd = effectiveIsRhd()
         val tempStr = snapshot.outsideTempC?.takeIf { it.isFinite() }?.let { "${it.roundToInt()}°C" }
             ?: clim?.tempC?.let { "$it°C" }
             ?: "—°C"
@@ -446,10 +565,22 @@ class Mg4SpatialCockpitController(
             isRhd = rhd
             climateOn = clim?.powerOn == true
             tempC = clim?.tempC ?: 21
+            fanLevel = clim?.fanLevel ?: 3
             faceOn = parts?.face ?: true
             feetOn = parts?.feet ?: false
             windshieldOn = parts?.windshield ?: (clim?.defrostFront == true)
             steeringHeatOn = snapshot.steeringHeat == true
+            pausedForReverse = VehicleContextBus.inReverseYield
+        }
+        v3Stage?.apply {
+            tyreAlerts = display.alerts
+            cabinClimateOn = clim?.powerOn == true
+            cabinTempC = clim?.tempC ?: 21
+            cabinFanLevel = clim?.fanLevel ?: 3
+            cabinDefrostFront = clim?.defrostFront == true
+            cabinDriverSeatHeat = (if (rhd) snapshot.seatRight else snapshot.seatLeft) ?: 0
+            cabinPassengerSeatHeat = (if (rhd) snapshot.seatLeft else snapshot.seatRight) ?: 0
+            cabinSteeringHeat = snapshot.steeringHeat == true
         }
 
         // Sync tap-to-reveal Cabin climate dock pills
@@ -513,6 +644,32 @@ class Mg4SpatialCockpitController(
             setTextColor(if (rightSeatVal > 0) colorWarn else colorPrimary)
         }
         layoutCabinHotspots()
+        snapshot.gearRaw?.let { lastGearRaw = it }
+        snapshot.speedKmh?.let { lastSpeedKmh = it }
+        if (simOverride == null) {
+            CoroutineScope(Dispatchers.IO).launch {
+                val c = runCatching { MG4Hardware.readClosureStates() }.getOrDefault(lastClosures)
+                val l = runCatching { MG4Hardware.readLightStates() }.getOrDefault(lastLights)
+                if (c != lastClosures || l != lastLights) {
+                    lastClosures = c
+                    lastLights = l
+                    handler.post { if (isHostAlive()) syncV3Stage(animateDolly = false) }
+                }
+            }
+        }
+        if (MG4Hardware.hasBatteryHeating()) {
+            CoroutineScope(Dispatchers.IO).launch {
+                val on = runCatching { MG4Hardware.isBatteryHeatingOn() == true }.getOrDefault(batteryHeatingOn)
+                if (on != batteryHeatingOn) {
+                    batteryHeatingOn = on
+                    handler.post { if (isHostAlive()) refreshBatteryPreHeatUi() }
+                }
+            }
+        }
+        refreshChargingEtaPill()
+        refreshMusicMiniPill()
+        applyGearContext()
+        syncV3Stage(animateDolly = true)
     }
 
     fun onDriveModeChanged(mode: DriveMode) {
@@ -542,15 +699,43 @@ class Mg4SpatialCockpitController(
 
     // ── Top bar & Paint Color Modal ──────────────────────────────────────────
 
-    private fun applyHandedness() {
-        val rhd = NavSide.right(ctx)
+    fun applyHandedness() {
+        val controlRight = NavSide.isControlSideRight(ctx)
         (topLeft?.layoutParams as? FrameLayout.LayoutParams)?.let { lp ->
-            lp.gravity = Gravity.TOP or if (rhd) Gravity.START else Gravity.END
+            lp.gravity = Gravity.TOP or if (controlRight) Gravity.START else Gravity.END
             topLeft.layoutParams = lp
         }
         (navCorner?.layoutParams as? FrameLayout.LayoutParams)?.let { lp ->
-            lp.gravity = Gravity.TOP or if (rhd) Gravity.END else Gravity.START
+            lp.gravity = Gravity.TOP or if (controlRight) Gravity.END else Gravity.START
             navCorner.layoutParams = lp
+        }
+        (bottomDock as? LinearLayout)?.let { dock ->
+            if (controlRight != bottomDockMirroredForRhd) {
+                mirrorHorizontalLinearLayout(dock, gapPx = dp(10))
+                bottomDockMirroredForRhd = controlRight
+            }
+        }
+        (chargingEtaPill?.layoutParams as? FrameLayout.LayoutParams)?.let { lp ->
+            lp.gravity = Gravity.BOTTOM or if (controlRight) Gravity.START else Gravity.END
+            chargingEtaPill?.layoutParams = lp
+        }
+        (musicMiniPill?.layoutParams as? FrameLayout.LayoutParams)?.let { lp ->
+            lp.gravity = Gravity.BOTTOM or if (controlRight) Gravity.END else Gravity.START
+            musicMiniPill?.layoutParams = lp
+        }
+    }
+
+    private fun mirrorHorizontalLinearLayout(container: LinearLayout, gapPx: Int) {
+        val children = (0 until container.childCount).map { container.getChildAt(it) }
+        if (children.size < 2) return
+        container.removeAllViews()
+        children.reversed().forEachIndexed { idx, child ->
+            (child.layoutParams as? LinearLayout.LayoutParams)?.let { lp ->
+                lp.marginEnd = if (idx < children.lastIndex) gapPx else 0
+                lp.marginStart = 0
+                child.layoutParams = lp
+            }
+            container.addView(child)
         }
     }
 
@@ -564,7 +749,7 @@ class Mg4SpatialCockpitController(
 
     private fun bindNavCorner() {
         btnPowerOn?.setOnClickListener {
-            Toast.makeText(ctx, R.string.vehicle_power_need_park, Toast.LENGTH_SHORT).show()
+            confirmAndPowerOffVehicle()
         }
         btnColorDot?.setOnClickListener { openColorModal() }
         btnProfiles?.setOnClickListener { openProfileModal() }
@@ -599,12 +784,19 @@ class Mg4SpatialCockpitController(
         val borderDefault = ctx.getColor(R.color.dash_border)
         Mg4CarColor.entries.forEach { carColor ->
             val active = carColor == selectedColor
+            val status = V3AssetPackLoader.inspectPackStatus(carColor)
+            val (statusRes, statusColor) = when (status) {
+                V3AssetPackLoader.PackInstallStatus.BUNDLED -> R.string.spatial_pack_bundled to colorAccent
+                V3AssetPackLoader.PackInstallStatus.INSTALLED -> R.string.spatial_pack_installed to colorEco
+                V3AssetPackLoader.PackInstallStatus.PARTIAL -> R.string.spatial_pack_partial to colorWarn
+                V3AssetPackLoader.PackInstallStatus.NOT_INSTALLED -> R.string.spatial_pack_not_installed to colorSecondary
+            }
             val tile = LinearLayout(ctx).apply {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.CENTER_VERTICAL
                 setBackgroundResource(if (active) R.drawable.bg_spatial_pill_active else R.drawable.bg_spatial_pill)
                 setPadding(dp(12), dp(10), dp(14), dp(10))
-                minimumWidth = dp(185)
+                minimumWidth = dp(215)
                 isClickable = true
                 isFocusable = true
                 setOnClickListener {
@@ -620,16 +812,35 @@ class Mg4SpatialCockpitController(
                     setStroke(dp(1), if (active) colorAccent else borderDefault)
                 }
             })
-            tile.addView(TextView(ctx).apply {
+            val labelCol = LinearLayout(ctx).apply {
+                orientation = LinearLayout.VERTICAL
+            }
+            labelCol.addView(TextView(ctx).apply {
                 text = ctx.getString(carColor.labelRes)
                 setTextColor(if (active) colorAccent else colorPrimary)
                 textSize = 15f
                 setTypeface(null, Typeface.BOLD)
             })
+            labelCol.addView(TextView(ctx).apply {
+                text = ctx.getString(statusRes)
+                setTextColor(statusColor)
+                textSize = 11f
+                setTypeface(null, Typeface.BOLD)
+            })
+            tile.addView(labelCol)
             grid.addView(tile)
         }
         card.addView(grid)
-        activeModal = AppDialog.afficher(ctx, card, 760f, annulable = true)
+        card.addView(TextView(ctx).apply {
+            text = ctx.getString(R.string.spatial_pack_path_hint)
+            setTextColor(colorSecondary)
+            textSize = 12f
+            layoutParams = LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+            ).apply { topMargin = dp(12) }
+        })
+        activeModal = AppDialog.afficher(ctx, card, 820f, annulable = true)
     }
 
     // ── Lens & Exterior controls ─────────────────────────────────────────────
@@ -645,6 +856,18 @@ class Mg4SpatialCockpitController(
         angleFront?.setOnClickListener { switchAngle(ExteriorAngle.FRONT) }
         angleSide?.setOnClickListener { switchAngle(ExteriorAngle.SIDE) }
         angleRear?.setOnClickListener { switchAngle(ExteriorAngle.REAR) }
+        btnWheelZoom?.setOnClickListener {
+            if (autoCruiseZoomTracker.active && !manualCruiseZoom) {
+                autoCruiseZoomTracker.dismissByTap()
+            } else {
+                manualCruiseZoom = !manualCruiseZoom
+            }
+            syncV3Stage(animateDolly = true)
+        }
+        btnXray?.setOnClickListener {
+            xrayEnabled = !xrayEnabled
+            syncV3Stage(animateDolly = false)
+        }
     }
 
     private fun bindTapHudInteractions() {
@@ -652,14 +875,24 @@ class Mg4SpatialCockpitController(
             scheduleExteriorHide()
             runCatching { TyrePopupOverlay.toggle(ctx) }
         }
+        val toggleXrayLong: (View) -> Boolean = {
+            xrayEnabled = !xrayEnabled
+            syncV3Stage(animateDolly = false)
+            true
+        }
         hudTyreFl?.setOnClickListener(openTyres)
         hudTyreFr?.setOnClickListener(openTyres)
         hudTyreRl?.setOnClickListener(openTyres)
         hudTyreRr?.setOnClickListener(openTyres)
+        hudTyreFl?.setOnLongClickListener(toggleXrayLong)
+        hudTyreFr?.setOnLongClickListener(toggleXrayLong)
+        hudTyreRl?.setOnLongClickListener(toggleXrayLong)
+        hudTyreRr?.setOnLongClickListener(toggleXrayLong)
         hudChargeChip?.setOnClickListener {
             scheduleExteriorHide()
             runCatching { ChargePopupOverlay.toggle(ctx) }
         }
+        hudChargeChip?.setOnLongClickListener(toggleXrayLong)
     }
 
     private fun switchAngle(angle: ExteriorAngle) {
@@ -667,6 +900,7 @@ class Mg4SpatialCockpitController(
         currentAngle = angle
         renderAngleButtons()
         applyStageVisual()
+        applyGearContext()
     }
 
     private fun renderLens() {
@@ -681,7 +915,7 @@ class Mg4SpatialCockpitController(
         }
 
         // Contextual top-start zone & Paint Color dot visibility (shown on Exterior & Keeper)
-        angleGroup?.visibility = if (currentLens == TwinLens.EXTERIOR) View.VISIBLE else View.GONE
+        angleGroup?.visibility = View.GONE
         cabinBadge?.visibility = if (currentLens == TwinLens.CABIN) View.VISIBLE else View.GONE
         wheelShortcutsBtn?.visibility = if (currentLens == TwinLens.WHEEL) View.VISIBLE else View.GONE
         keeperDefaultsBtn?.visibility = if (currentLens == TwinLens.KEEPER) View.VISIBLE else View.GONE
@@ -705,6 +939,7 @@ class Mg4SpatialCockpitController(
         }
         renderAngleButtons()
         applyStageVisual()
+        applyGearContext()
     }
 
     private fun styleLensPill(tv: TextView?, active: Boolean) {
@@ -721,22 +956,88 @@ class Mg4SpatialCockpitController(
         styleLensPill(angleRear, currentAngle == ExteriorAngle.REAR)
     }
 
-    private fun applyStageVisual() {
-        val img = stageImage ?: return
-        img.scaleX = 1f
-        img.colorFilter = null
-        img.scaleType = if (currentLens == TwinLens.WHEEL) ImageView.ScaleType.FIT_CENTER else ImageView.ScaleType.CENTER_CROP
-        paintTintOverlay?.visibility = View.GONE
+    private fun effectiveLightMode(): Boolean = simOverride?.lightModeOverride ?: isLightMode()
 
-        val light = isLightMode()
-        when (currentLens) {
-            TwinLens.EXTERIOR -> img.setImageResource(Mg4SpatialPaint.drawableFor(currentAngle, selectedColor, light))
-            TwinLens.CABIN -> {
-                img.setImageResource(Mg4SpatialPaint.cabinDrawable(light))
-                img.scaleX = if (NavSide.right(ctx)) 1f else -1f
+    private fun effectiveIsRhd(): Boolean = simOverride?.isRhdOverride ?: NavSide.right(ctx)
+
+    private fun applyStageVisual() {
+        paintTintOverlay?.visibility = View.GONE
+        val light = effectiveLightMode()
+        if (currentLens == TwinLens.WHEEL) {
+            v3Stage?.visibility = View.GONE
+            stageImage?.apply {
+                visibility = View.VISIBLE
+                scaleX = 1f
+                colorFilter = null
+                scaleType = ImageView.ScaleType.FIT_CENTER
+                setImageResource(Mg4SpatialPaint.wheelDrawable(light))
             }
-            TwinLens.WHEEL -> img.setImageResource(Mg4SpatialPaint.wheelDrawable(light))
-            TwinLens.KEEPER -> img.setImageResource(Mg4SpatialPaint.keeperDrawableFor(selectedColor, light))
+        } else {
+            stageImage?.visibility = View.GONE
+            stageImage?.setImageDrawable(null)
+            v3Stage?.visibility = View.VISIBLE
+            syncV3Stage(animateDolly = false)
+        }
+    }
+
+    private fun syncV3Stage(animateDolly: Boolean) {
+        val stage = v3Stage ?: return
+        val sim = simOverride
+        val light = effectiveLightMode()
+        val rhd = effectiveIsRhd()
+        val gear = sim?.gearRaw ?: lastGearRaw ?: VehicleContextBus.gearRaw
+        val speed = sim?.speedKmh ?: lastSpeedKmh
+        val activeLights = sim?.lights ?: lastLights
+        val activeClosures = sim?.closures ?: lastClosures
+        val activeXray = sim?.xray ?: xrayEnabled
+        val reversePaused = VehicleContextBus.inReverseYield || VehicleContextBus.isReverseGear(gear)
+
+        val autoZoomActive = if (sim != null) {
+            false
+        } else {
+            autoCruiseZoomTracker.update(
+                nowMs = SystemClock.uptimeMillis(),
+                speedKmh = speed,
+                braking = activeLights.brake,
+                enabled = V3StageSettings.isAutoCruiseZoomEnabled(ctx),
+                inDriveGear = VehicleContextBus.isDriveGear(gear),
+            )
+        }
+
+        val resolvedMode = V3DrivingState.resolveExteriorMode(
+            gearRaw = gear,
+            manualCruiseZoom = sim?.cruiseZoom ?: manualCruiseZoom,
+            autoCruiseZoomActive = autoZoomActive,
+        )
+
+        stage.lens = currentLens
+        stage.carColor = selectedColor
+        stage.lightMode = light
+        stage.isRhd = rhd
+        stage.speedKmh = speed
+        stage.closures = activeClosures
+        stage.lights = activeLights
+        stage.xrayEnabled = activeXray
+        stage.pausedForReverse = reversePaused
+        stage.setExteriorMode(resolvedMode, animateDolly = animateDolly)
+
+        cabinOverlay?.isRhd = rhd
+        cabinOverlay?.pausedForReverse = reversePaused
+
+        // Contextual Exterior top-left pills: Wheel-Zoom while Driving/Cruising, X-Ray while Parked
+        val inExterior = currentLens == TwinLens.EXTERIOR
+        val showWheelZoom = inExterior && (resolvedMode == ExteriorMode.DRIVING || resolvedMode == ExteriorMode.CRUISING_WHEEL)
+        val showXray = inExterior && resolvedMode == ExteriorMode.PARKED
+        btnWheelZoom?.apply {
+            visibility = if (showWheelZoom) View.VISIBLE else View.GONE
+            val active = resolvedMode == ExteriorMode.CRUISING_WHEEL
+            setBackgroundResource(if (active) R.drawable.bg_spatial_pill_active else R.drawable.bg_spatial_pill)
+            setTextColor(if (active) colorAccent else colorPrimary)
+        }
+        btnXray?.apply {
+            visibility = if (showXray) View.VISIBLE else View.GONE
+            setBackgroundResource(if (activeXray) R.drawable.bg_spatial_pill_active else R.drawable.bg_spatial_pill)
+            setTextColor(if (activeXray) colorAccent else colorPrimary)
         }
     }
 
@@ -745,7 +1046,14 @@ class Mg4SpatialCockpitController(
     private fun bindStageInteractions() {
         stageHitTarget?.setOnClickListener {
             when (currentLens) {
-                TwinLens.EXTERIOR -> toggleExteriorReveal()
+                TwinLens.EXTERIOR -> {
+                    if (autoCruiseZoomTracker.active && !manualCruiseZoom) {
+                        autoCruiseZoomTracker.dismissByTap()
+                        syncV3Stage(animateDolly = true)
+                    } else {
+                        toggleExteriorReveal()
+                    }
+                }
                 TwinLens.CABIN -> toggleCabinDock()
                 TwinLens.WHEEL -> Unit
                 TwinLens.KEEPER -> toggleKeeperDock()
@@ -943,18 +1251,35 @@ class Mg4SpatialCockpitController(
         val w = hud.width.toFloat()
         val h = hud.height.toFloat()
         if (w <= 0f || h <= 0f) return
-        val rhd = NavSide.right(ctx)
-        fun place(v: View?, nx: Float, ny: Float) {
+        val rhd = effectiveIsRhd()
+        val stage = v3Stage
+        val manifest = stage?.currentManifest()
+        val mirror = manifest?.cabin?.nativeDrive?.equals("rhd", ignoreCase = true) == true && !rhd
+
+        fun placePx(v: View?, px: Float, py: Float) {
             v ?: return
             if (v.width <= 0 || v.height <= 0) return
-            v.translationX = (w * nx - v.width * 0.5f).coerceIn(dp(8).toFloat(), (w - v.width - dp(8)).coerceAtLeast(0f))
-            v.translationY = (h * ny - v.height * 0.5f).coerceIn(dp(64).toFloat(), (h - v.height - dp(86)).coerceAtLeast(0f))
+            v.translationX = (px - v.width * 0.5f).coerceIn(dp(8).toFloat(), (w - v.width - dp(8)).coerceAtLeast(0f))
+            v.translationY = (py - v.height * 0.5f).coerceIn(dp(64).toFloat(), (h - v.height - dp(86)).coerceAtLeast(0f))
         }
-        place(cabinHsDefrost, 0.50f, 0.22f)
-        place(cabinHsScreen, 0.505f, 0.395f)
-        place(cabinHsWheel, if (rhd) 0.715f else 0.285f, 0.485f)
-        place(cabinHsSeatLeft, 0.27f, 0.71f)
-        place(cabinHsSeatRight, 0.73f, 0.71f)
+
+        fun placeAnchor(v: View?, key: String, fallbackNx: Float, fallbackNy: Float, spreadX: Float = 0f) {
+            val anchor = manifest?.cabin?.anchors?.get(key)
+            if (stage != null && anchor != null && stage.width > 0 && stage.height > 0) {
+                val (vx, vy) = stage.mapManifestPointToView(anchor.first, anchor.second, mirrorX = mirror)
+                placePx(v, vx + spreadX, vy)
+            } else {
+                placePx(v, w * fallbackNx + spreadX, h * fallbackNy)
+            }
+        }
+
+        placeAnchor(cabinHsDefrost, "defrost_front", 0.50f, 0.12f)
+        placeAnchor(cabinHsScreen, "screen", 0.50f, 0.24f)
+        placeAnchor(cabinHsWheel, "wheel", if (rhd) 0.56f else 0.44f, 0.28f, spreadX = dp(if (rhd) 92 else -92).toFloat())
+        val leftKey = if (rhd) "seat_pas" else "seat_drv"
+        val rightKey = if (rhd) "seat_drv" else "seat_pas"
+        placeAnchor(cabinHsSeatLeft, leftKey, 0.45f, 0.51f, spreadX = -dp(110).toFloat())
+        placeAnchor(cabinHsSeatRight, rightKey, 0.55f, 0.51f, spreadX = dp(110).toFloat())
     }
 
     private fun openClimateMenuModal() {
@@ -1289,12 +1614,10 @@ class Mg4SpatialCockpitController(
     private fun startKeeperImmediately(dog: Boolean, surv: Boolean, camping: Boolean) {
         CoroutineScope(Dispatchers.IO).launch {
             val inPark = runCatching { MG4Hardware.isVehicleInPark() }.getOrNull()
+            val speedKmh = runCatching { MG4Hardware.getVehicleSpeedKmh() }.getOrNull()
+            val soc = runCatching { EnergyReader.soc() }.getOrNull()
             withContext(Dispatchers.Main) {
                 if (!isHostAlive()) return@withContext
-                if (inPark == false) {
-                    Toast.makeText(ctx, R.string.spatial_keeper_park_req, Toast.LENGTH_LONG).show()
-                    return@withContext
-                }
                 val cal = Calendar.getInstance()
                 val nowMin = cal.get(Calendar.HOUR_OF_DAY) * 60.0 + cal.get(Calendar.MINUTE)
                 val clim = lastSnapshot?.climate
@@ -1325,6 +1648,22 @@ class Mg4SpatialCockpitController(
                         surveillance = false,
                         camping = null,
                     )
+                }
+                val minSocPct = req.camping?.minSoc ?: PreClimateSettings.minSoc(ctx)
+                val verdict = PreClimateSafetyGate.checkPreStart(
+                    inPark = inPark,
+                    speedKmh = speedKmh,
+                    socPct = soc,
+                    minSocPct = minSocPct,
+                )
+                if (verdict != PreClimateSafetyGate.PreStartDecision.ALLOWED) {
+                    val msgRes = if (verdict == PreClimateSafetyGate.PreStartDecision.LOW_BATTERY) {
+                        R.string.preclim_low_battery_refused
+                    } else {
+                        R.string.spatial_keeper_park_req
+                    }
+                    Toast.makeText(ctx, msgRes, Toast.LENGTH_LONG).show()
+                    return@withContext
                 }
                 PreClimate.demarrer(
                     context = ctx,
@@ -2606,6 +2945,271 @@ class Mg4SpatialCockpitController(
         activeModal = dlg
     }
 
+    // ── WS 7 & WS 8: Persistent Charging ETA Pill, Battery Pre-Heat, Music Mini-Player, Gear Context ──
+
+    private fun attachHudOverlayPills() {
+        val host = spatialRoot ?: return
+        val controlRight = NavSide.isControlSideRight(ctx)
+
+        // 1. Charging ETA + Drive-Accessible Battery Pre-Heat Pill
+        val etaText = TextView(ctx).apply {
+            textColorPrimaryBold(14f)
+            maxLines = 1
+            ellipsize = TextUtils.TruncateAt.END
+            setPadding(dp(12), dp(8), dp(10), dp(8))
+            minHeight = dp(48)
+            gravity = Gravity.CENTER_VERTICAL
+            setOnClickListener { openPowerManagementModal() }
+        }
+        val preHeatBtn = TextView(ctx).apply {
+            text = "${ctx.getString(R.string.spatial_hud_preheat_short)} OFF"
+            textSize = 13f
+            setTypeface(null, Typeface.BOLD)
+            setTextColor(colorSecondary)
+            setBackgroundResource(R.drawable.bg_spatial_pill)
+            gravity = Gravity.CENTER
+            minHeight = dp(48)
+            minWidth = dp(48)
+            setPadding(dp(12), dp(6), dp(12), dp(6))
+            visibility = if (MG4Hardware.hasBatteryHeating()) View.VISIBLE else View.GONE
+            setOnClickListener { toggleBatteryHeatingDriveSafe() }
+        }
+        val etaPill = LinearLayout(ctx).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setBackgroundResource(R.drawable.bg_spatial_hud_panel)
+            setPadding(dp(6), dp(4), dp(6), dp(4))
+            visibility = View.GONE
+            addView(etaText)
+            addView(preHeatBtn)
+        }
+        host.addView(
+            etaPill,
+            FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+                Gravity.BOTTOM or if (controlRight) Gravity.START else Gravity.END,
+            ).apply {
+                bottomMargin = dp(104)
+                marginStart = dp(16)
+                marginEnd = dp(16)
+            },
+        )
+        chargingEtaPill = etaPill
+        chargingEtaText = etaText
+        chargingPreHeatBtn = preHeatBtn
+
+        // 2. Driver-Side Music Mini-Player Pill (text-only metadata + AllGo Prev/PlayPause/Next)
+        fun makeTransportBtn(symbol: String, onClick: () -> Unit): TextView = TextView(ctx).apply {
+            text = symbol
+            textSize = 16f
+            setTypeface(null, Typeface.BOLD)
+            setTextColor(colorPrimary)
+            gravity = Gravity.CENTER
+            minWidth = dp(48)
+            minHeight = dp(48)
+            setBackgroundResource(R.drawable.bg_spatial_pill)
+            isClickable = true
+            isFocusable = true
+            setOnClickListener { onClick() }
+        }
+        val trackTv = TextView(ctx).apply {
+            text = ctx.getString(R.string.spatial_hud_media_idle)
+            setTextColor(colorPrimary)
+            textSize = 13f
+            setTypeface(null, Typeface.BOLD)
+            maxLines = 1
+            ellipsize = TextUtils.TruncateAt.END
+            maxWidth = dp(200)
+            setPadding(dp(10), 0, dp(10), 0)
+        }
+        val prevBtn = makeTransportBtn("⏮") {
+            MediaMiniPlayerController.previous()
+            handler.postDelayed({ if (isHostAlive()) refreshMusicMiniPill() }, 350L)
+        }
+        val playBtn = makeTransportBtn("⏯") {
+            MediaMiniPlayerController.playPause()
+            handler.postDelayed({ if (isHostAlive()) refreshMusicMiniPill() }, 350L)
+        }
+        val nextBtn = makeTransportBtn("⏭") {
+            MediaMiniPlayerController.next()
+            handler.postDelayed({ if (isHostAlive()) refreshMusicMiniPill() }, 350L)
+        }
+        val mediaPill = LinearLayout(ctx).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setBackgroundResource(R.drawable.bg_spatial_hud_panel)
+            setPadding(dp(6), dp(4), dp(6), dp(4))
+            visibility = View.GONE
+            addView(prevBtn, LinearLayout.LayoutParams(dp(48), dp(48)).apply { marginEnd = dp(4) })
+            addView(playBtn, LinearLayout.LayoutParams(dp(48), dp(48)).apply { marginEnd = dp(4) })
+            addView(nextBtn, LinearLayout.LayoutParams(dp(48), dp(48)))
+            addView(trackTv)
+        }
+        host.addView(
+            mediaPill,
+            FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+                Gravity.BOTTOM or if (controlRight) Gravity.END else Gravity.START,
+            ).apply {
+                bottomMargin = dp(104)
+                marginStart = dp(16)
+                marginEnd = dp(16)
+            },
+        )
+        musicMiniPill = mediaPill
+        musicTrackText = trackTv
+        musicPlayPauseBtn = playBtn
+
+        // 3. Drive-accessible Battery Pre-Heat pill in Cabin Dock (when supported by BMS)
+        val cDock = cabinDock as? LinearLayout
+        if (cDock != null && MG4Hardware.hasBatteryHeating()) {
+            val stateTv = TextView(ctx).apply {
+                text = "OFF"
+                setTextColor(colorSecondary)
+                textSize = 15f
+                setTypeface(null, Typeface.BOLD)
+            }
+            val pill = LinearLayout(ctx).apply {
+                orientation = LinearLayout.VERTICAL
+                gravity = Gravity.CENTER_VERTICAL
+                setBackgroundResource(R.drawable.bg_spatial_pill)
+                setPadding(dp(12), 0, dp(12), 0)
+                isClickable = true
+                isFocusable = true
+                setOnClickListener {
+                    scheduleCabinHide()
+                    toggleBatteryHeatingDriveSafe()
+                }
+                addView(TextView(ctx).apply {
+                    text = ctx.getString(R.string.spatial_hud_preheat_short)
+                    setTextColor(colorSecondary)
+                    textSize = 12f
+                    setTypeface(null, Typeface.BOLD)
+                    maxLines = 1
+                    ellipsize = TextUtils.TruncateAt.END
+                })
+                addView(stateTv)
+            }
+            val insertAt = (cDock.childCount - 1).coerceAtLeast(0)
+            cDock.addView(
+                pill,
+                insertAt,
+                LinearLayout.LayoutParams(0, dp(74), 0.9f).apply { marginEnd = dp(8) },
+            )
+            cabinPreHeatState = stateTv
+        }
+    }
+
+    private fun TextView.textColorPrimaryBold(sizeSp: Float) {
+        setTextColor(colorPrimary)
+        textSize = sizeSp
+        setTypeface(null, Typeface.BOLD)
+    }
+
+    private fun toggleBatteryHeatingDriveSafe() {
+        if (!GearContextPolicy.allowBatteryPreHeat(MG4Hardware.hasBatteryHeating())) return
+        val target = !batteryHeatingOn
+        batteryHeatingOn = target
+        refreshBatteryPreHeatUi()
+        CoroutineScope(Dispatchers.IO).launch {
+            runCatching { MG4Hardware.setBatteryHeating(target) }
+        }
+    }
+
+    private fun refreshBatteryPreHeatUi() {
+        val shortLabel = ctx.getString(R.string.spatial_hud_preheat_short)
+        val stateStr = if (batteryHeatingOn) "ON" else "OFF"
+        chargingPreHeatBtn?.apply {
+            visibility = if (MG4Hardware.hasBatteryHeating()) View.VISIBLE else View.GONE
+            text = "$shortLabel $stateStr"
+            setTextColor(if (batteryHeatingOn) colorWarn else colorSecondary)
+            setBackgroundResource(if (batteryHeatingOn) R.drawable.bg_spatial_pill_active else R.drawable.bg_spatial_pill)
+        }
+        cabinPreHeatState?.apply {
+            text = stateStr
+            setTextColor(if (batteryHeatingOn) colorWarn else colorSecondary)
+        }
+    }
+
+    private fun refreshChargingEtaPill() {
+        val energy = lastSnapshot?.energy
+        val cState = ChargeMonitor.etat
+        val charging = energy?.charging == true || cState?.enCharge == true
+        val soc = energy?.socPercent ?: cState?.soc
+        val socStr = soc?.let { "${it.roundToInt().coerceIn(0, 100)}%" } ?: "—%"
+        val kw = energy?.powerKw ?: cState?.kw
+        val kwStr = kw?.takeIf { it.isFinite() }?.let { String.format(locale(), "%.1f kW", kotlin.math.abs(it)) }
+        val etaMin = cState?.restantMin?.takeIf { it in 1..1440 }
+        val parts = mutableListOf<String>()
+        if (charging) parts += "⚡ $socStr" else parts += socStr
+        if (charging && kwStr != null) parts += kwStr
+        if (charging && etaMin != null) parts += ctx.getString(R.string.spatial_hud_eta_min_fmt, etaMin)
+        chargingEtaText?.text = parts.joinToString(" · ")
+        chargingEtaText?.setTextColor(if (charging) colorAccent else colorPrimary)
+        refreshBatteryPreHeatUi()
+    }
+
+    private fun refreshMusicMiniPill() {
+        val info = MediaMiniPlayerController.readActiveTrack(ctx)
+        musicTrackText?.text = MediaMiniPlayerController.formatLine(info, ctx.getString(R.string.spatial_hud_media_idle))
+        musicPlayPauseBtn?.text = if (info.playing) "⏸" else "▶"
+    }
+
+    private fun applyGearContext() {
+        val gear = lastGearRaw ?: VehicleContextBus.gearRaw
+        val autoOn = GearContextSetting.isEnabled(ctx)
+        val reverseYield = VehicleContextBus.inReverseYield
+        val mode = GearContextPolicy.resolve(gear, autoOn, reverseYield)
+        lastContextMode = mode
+
+        if (mode == GearContextPolicy.ContextMode.REVERSE) {
+            cabinOverlay?.pausedForReverse = true
+            chargingEtaPill?.visibility = View.GONE
+            musicMiniPill?.visibility = View.GONE
+            return
+        }
+        cabinOverlay?.pausedForReverse = false
+
+        val isExterior = currentLens == TwinLens.EXTERIOR
+        val charging = lastSnapshot?.energy?.charging == true || ChargeMonitor.etat?.enCharge == true
+        val hasBh = MG4Hardware.hasBatteryHeating()
+
+        val showChargePill = isExterior && (
+            GearContextPolicy.showChargingEtaPill(charging, gear) ||
+                (GearContextPolicy.allowBatteryPreHeat(hasBh) && (mode == GearContextPolicy.ContextMode.DRIVING || batteryHeatingOn))
+            )
+        chargingEtaPill?.visibility = if (showChargePill) View.VISIBLE else View.GONE
+
+        val mediaInfo = MediaMiniPlayerController.readActiveTrack(ctx)
+        val showMediaPill = isExterior && (
+            mode == GearContextPolicy.ContextMode.DRIVING || mediaInfo.hasSession
+            )
+        musicMiniPill?.visibility = if (showMediaPill) View.VISIBLE else View.GONE
+        if (showMediaPill) {
+            musicTrackText?.text = MediaMiniPlayerController.formatLine(mediaInfo, ctx.getString(R.string.spatial_hud_media_idle))
+            musicPlayPauseBtn?.text = if (mediaInfo.playing) "⏸" else "▶"
+        }
+
+        // Gear-aware visual emphasis on Bottom Dock pills (Driving vs Park)
+        when (mode) {
+            GearContextPolicy.ContextMode.DRIVING -> {
+                dockDriving?.alpha = 1f
+                dockSafety?.alpha = 1f
+                dockVents?.alpha = 0.55f
+                dockBattery?.alpha = 0.9f
+            }
+            GearContextPolicy.ContextMode.PARK, GearContextPolicy.ContextMode.DEFAULT -> {
+                dockDriving?.alpha = 1f
+                dockSafety?.alpha = 1f
+                dockVents?.alpha = 1f
+                dockBattery?.alpha = 1f
+            }
+            GearContextPolicy.ContextMode.REVERSE -> Unit
+        }
+    }
+
     private fun buildModalHeader(title: String, onClose: () -> Unit): LinearLayout {
         return LinearLayout(ctx).apply {
             orientation = LinearLayout.HORIZONTAL
@@ -2640,4 +3244,8 @@ class Mg4SpatialCockpitController(
     private fun locale(): Locale = ctx.resources.configuration.locales[0] ?: Locale.getDefault()
 
     private fun dp(v: Int): Int = (v * ctx.resources.displayMetrics.density).roundToInt()
+
+    companion object {
+        const val ACTION_DEBUG_RELOAD_ASSETS = "com.mg4.control.DEBUG_RELOAD_ASSETS"
+    }
 }

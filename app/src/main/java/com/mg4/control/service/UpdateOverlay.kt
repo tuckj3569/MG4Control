@@ -66,8 +66,8 @@ object UpdateOverlay {
     ) {
         // Même règle que le popup de confirmation de profil : rien ne s'ajoute à l'écran en
         // roulant. La vérification reviendra plus tard, la mise à jour attendra.
-        if (!VehicleWriteGate.isAllowedNow()) {
-            AppLogger.w(TAG, "MAJ ${info.versionName} non signalée : véhicule en mouvement")
+        if (VehicleContextBus.inReverseYield || !VehicleWriteGate.isAllowedNow()) {
+            AppLogger.w(TAG, "MAJ ${info.versionName} non signalée : véhicule en mouvement ou marche arrière")
             onReporte()
             return
         }

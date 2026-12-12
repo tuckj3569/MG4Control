@@ -192,6 +192,40 @@ object HvacPopupOverlay {
         }
     }
 
+    /** Hard-Yield marche arrière / caméra 360° OEM : fermeture immédiate, sans délai. */
+    fun dismissForReverse() {
+        handler.post {
+            if (overlayView == null) return@post
+            AppLogger.i(TAG, "Pop-up HVAC — marche arrière / caméra 360° → fermeture immédiate")
+            fermer()
+        }
+    }
+
+    /**
+     * Miroir RHD/LHD (WS 6) : inverse l'ordre des 3 colonnes du pop-up HVAC en conduite à droite
+     * afin de placer la colonne chauffages/commandes du côté conducteur, sans JAMAIS inverser le
+     * texte LTR, les steppers `−`/`+`, ni les IDs CAN siège gauche/droit.
+     */
+    internal fun applyControlSideMirror(root: View, rhd: Boolean) {
+        if (!rhd) return
+        val row = root.findViewById<android.widget.LinearLayout>(R.id.hvac_columns_row) ?: return
+        val count = row.childCount
+        if (count < 2) return
+        val children = (0 until count).map { row.getChildAt(it) }
+        row.removeAllViews()
+        children.asReversed().forEachIndexed { idx, child ->
+            val lp = child.layoutParams as? android.widget.LinearLayout.LayoutParams
+            if (lp != null) {
+                val endM = lp.marginEnd
+                val startM = lp.marginStart
+                lp.marginStart = endM
+                lp.marginEnd = startM
+                if (idx == children.lastIndex) lp.marginEnd = 0
+            }
+            row.addView(child)
+        }
+    }
+
     /** Raccourci : ouvre le popup, ou le referme s'il est déjà à l'écran. */
     fun toggle(context: Context) {
         val app = context.applicationContext
@@ -199,6 +233,10 @@ object HvacPopupOverlay {
             if (overlayView != null) {
                 AppLogger.i(TAG, "Pop-up HVAC — second appui du raccourci → fermeture")
                 fermer()
+                return@post
+            }
+            if (VehicleContextBus.inReverseYield) {
+                AppLogger.i(TAG, "Pop-up HVAC ignoré : marche arrière / caméra 360° active")
                 return@post
             }
             if (ouvertureEnCours) return@post
@@ -280,6 +318,10 @@ object HvacPopupOverlay {
 
     private fun showOnMain(context: Context, lu: MG4Hardware.ClimateState, chauds: HvacPopupSkin.Chauffages?) {
         fermer()
+        if (VehicleContextBus.inReverseYield) {
+            AppLogger.i(TAG, "Pop-up HVAC annulé : marche arrière / caméra 360° active")
+            return
+        }
         delaiMs = PopupDelay.millis(context)
 
         val localized = LocaleHelper.applyLocale(context)
@@ -304,6 +346,7 @@ object HvacPopupOverlay {
         // journal dit pourquoi.
         val (view, v) = try {
             val gonflee = LayoutInflater.from(themed).inflate(R.layout.overlay_hvac_popup, null)
+            applyControlSideMirror(gonflee, com.mg4.control.util.NavSide.isControlSideRight(context))
             val presentation = HvacPopupSkin(gonflee, themed, localized)
             gonflee.findViewById<View>(R.id.hvac_backdrop).setOnClickListener { fermer() }
             presentation.brancher(gestes, avecChauffages = chauds != null)

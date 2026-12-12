@@ -60,6 +60,8 @@ class Mg4HeroDashboardController(
         val tyres: TyreProbe.Pneus? = null,
         val distanceUnit: DistanceUnit = DistanceUnit.KM,
         val tyreUnit: TyrePressure.PressureUnit = TyrePressure.PressureUnit.BAR,
+        val gearRaw: Int? = null,
+        val speedKmh: Float? = null,
     )
 
     private val ctx: Context = root.context
@@ -242,6 +244,10 @@ class Mg4HeroDashboardController(
             val seatR = if (hasHeat) runCatching { MG4Hardware.getSeatHeatRightOrNull() }.getOrNull() else null
             val tyres = runCatching { TyreProbe.pneusRecents() }.getOrNull()
             val tyreUnit = TyreUnitSetting.unit(ctx, tyres?.uniteCombine)
+            val gearRaw = com.mg4.control.service.VehicleContextBus.gearRaw
+                ?: runCatching { MG4Hardware.readGearRaw() }.getOrNull()
+            val speedKmh = com.mg4.control.service.VehicleContextBus.speedKmh
+                ?: runCatching { MG4Hardware.getVehicleSpeedKmh() }.getOrNull()
 
             val snapshot = HeroSnapshot(
                 ready = ready,
@@ -254,6 +260,8 @@ class Mg4HeroDashboardController(
                 tyres = tyres,
                 distanceUnit = distUnit,
                 tyreUnit = tyreUnit,
+                gearRaw = gearRaw,
+                speedKmh = speedKmh,
             )
             withContext(Dispatchers.Main) {
                 if (!isHostAlive()) return@withContext
@@ -402,20 +410,7 @@ class Mg4HeroDashboardController(
         val label = ctx.getString(color.labelRes)
         colorNameView?.text = label
         carImage?.contentDescription = label
-        if (animate && carImage != null) {
-            carImage.animate().cancel()
-            carImage.animate()
-                .alpha(0.3f)
-                .setDuration(75L)
-                .withEndAction {
-                    carImage.setImageResource(color.drawableRes)
-                    carImage.animate().alpha(1f).setDuration(120L).start()
-                }
-                .start()
-        } else {
-            carImage?.alpha = 1f
-            carImage?.setImageResource(color.drawableRes)
-        }
+        carImage?.alpha = 1f
         swatchRings.forEach { (entry, ring) ->
             val active = entry == color
             ring.background = ctx.getDrawable(

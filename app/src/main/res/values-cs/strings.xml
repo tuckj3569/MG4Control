@@ -179,7 +179,7 @@
     <string name="info_title">O aplikaci</string>
     <string name="info_version_label">Verze</string>
     <string name="info_firmware_label">Firmware</string>
-    <string name="info_github_link">github.com/SliDeeN/MG4Control</string>
+    <string name="info_github_link">github.com/tuckj3569/MG4Control</string>
     <string name="info_gitlab_link">gitlab.com/SliDeeN/mg4control</string>
     <string name="info_made_with_love">Vytvořili s ❤ SliDeeN a Claude IA</string>
     <string name="info_special_thanks">Děkujeme confor1max, FrAsErTaG, sixty4h, hojnikb a depippi.p za testování před každým vydáním 🙏</string>
@@ -217,7 +217,7 @@
     <string name="update_manual_title">Ruční instalace</string>
     <string name="update_manual_instructions">1. Naskenujte QR kód nebo otevřete odkaz\n2. Stáhněte soubor MG4Control.apk\n3. Zkopírujte jej na USB disk naformátovaný na FAT32\n4. Připojte USB disk k MG4\n5. Otevřete Správce souborů\n6. Vyberte soubor APK a nainstalujte jej</string>
     <string name="update_downloaded_instructions">Složka Stažené soubory se měla otevřít automaticky.\n\nKlepnutím na MG4Control-*.apk spustíte instalaci.\n\nPokud se složka neotevřela, otevřete Správce souborů a přejděte do Stažených souborů.</string>
-    <string name="update_gh_releases_link">github.com/SliDeeN/MG4Control/releases</string>
+    <string name="update_gh_releases_link">github.com/tuckj3569/MG4Control/releases</string>
     <string name="update_skip_btn">Už nepřipomínat</string>
     <string name="fw_unknown_title">⚠ Neznámý firmware</string>
     <string name="fw_unknown_body">Tento firmware zatím MG4 Control nativně nepodporuje.\n\nMůžete pokračovat ruční volbou režimu kompatibility, ale některé funkce nemusí fungovat správně.</string>
@@ -2247,6 +2247,9 @@
     <string name="car_color_blue">Modrá Brixton</string>
     <string name="car_color_orange">Oranžová Volcano</string>
     <string name="car_color_red">Červená Diamond</string>
+    <string name="car_color_hunter_green">Zelená Hunter</string>
+    <string name="car_color_piccadilly_blue">Modrá Piccadilly</string>
+    <string name="car_color_iris_cyan">Azurová Iris</string>
     <string name="hero_status_ready">READY</string>
     <string name="hero_status_standby">POHOTOVOST</string>
     <string name="hero_status_charging">NABÍJENÍ</string>
@@ -2391,4 +2394,42 @@
     <string name="spatial_set_wheel_banner_title">Vizuální mapování volantu a Budíky</string>
     <string name="spatial_set_wheel_banner_desc">Namapujte ★ a pravý joystick nebo nastavte 7″ budík přímo v kartě Volant.</string>
     <string name="spatial_set_wheel_banner_btn">Otevřít Volant ›</string>
+
+    <!-- v3.0 Phase 1A & Extended Workstreams -->
+    <string name="preclim_low_battery_refused">Příliš nízký stav baterie pro Hlídač vozu</string>
+    <string name="spatial_hud_eta_min_fmt">%1$d min</string>
+    <string name="spatial_hud_media_idle">Média</string>
+    <string name="spatial_hud_preheat_short">Předeh.</string>
+    <string name="settings_control_side_title">Strana ovládání (LHD / RHD)</string>
+    <string name="settings_control_side_desc">Zrcadlí lišty a ovládání klimatizace na stranu řidiče bez otočení textu nebo fyzických sedadel.</string>
+    <string name="settings_control_side_auto">Auto</string>
+    <string name="settings_control_side_lhd">LHD (Vlevo)</string>
+    <string name="settings_control_side_rhd">RHD (Vpravo)</string>
+    <string name="settings_gear_context_title">Automatický kontext dle rychlosti</string>
+    <string name="settings_gear_context_desc">Přizpůsobí kokpit v P (nabíjení/Hlídač), v D (jízdní HUD) a okamžitě ustoupí v R.</string>
+    <string name="settings_abrp_standalone_title">Živá telemetrie ABRP</string>
+    <string name="settings_abrp_auto_start">Automatické spuštění ABRP</string>
+    <string name="settings_abrp_manage_accounts">Účty ABRP</string>
+    <string name="settings_abrp_status_running_fmt">Aktivní · %1$d odesl. · %2$d chyb · %3$d fronta</string>
+    <string name="settings_abrp_status_idle">Zastaveno</string>
+    <string name="settings_debug_mode_title">Režim ladění a diagnostika</string>
+    <string name="settings_debug_mode_switch">Povolit režim ladění</string>
+    <string name="settings_debug_mode_desc">Ve výchozím stavu vypnuto (žádná zátěž na pozadí). Odemkne živou diagnostiku CPU/RAM/HV, sken VHAL a zprávu zdraví baterie.</string>
+    <string name="settings_debug_live_diag">Živá diagnostika</string>
+    <string name="settings_debug_scan_vhal">Skenovat VHAL</string>
+    <string name="settings_debug_battery_health">Zdraví baterie</string>
+    <string name="settings_debug_export_usb">Exportovat na USB</string>
+    <string name="settings_debug_exported_fmt">Exportováno: %1$s</string>
+    <string name="settings_debug_export_failed">Export souboru selhal</string>
+    <string name="settings_debug_scanning">Probíhá skenování…</string>
+    <!-- v3.0 2.5D Spatial Cockpit -->
+    <string name="spatial_wheel_zoom">Detail kola</string>
+    <string name="spatial_xray">Rentgen</string>
+    <string name="spatial_pack_bundled">Vestavěný</string>
+    <string name="spatial_pack_installed">Nainstalováno</string>
+    <string name="spatial_pack_partial">Částečný</string>
+    <string name="spatial_pack_not_installed">Nenainstalováno</string>
+    <string name="spatial_pack_path_hint">Externí balíčky: /sdcard/MG4Control/assets/&lt;id&gt;/ (výchozí Volcano Orange)</string>
+    <string name="settings_auto_cruise_zoom_title">Automatický detail kola při jízdě</string>
+    <string name="settings_auto_cruise_zoom_desc">Po 2 s nad 50 km/h automaticky přepne na detail kola (ukončí se klepnutím nebo brzděním).</string>
 </resources>

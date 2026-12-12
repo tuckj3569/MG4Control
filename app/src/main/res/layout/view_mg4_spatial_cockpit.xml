@@ -20,12 +20,17 @@
         android:clickable="true"
         android:focusable="true">
 
+        <com.mg4.control.ui.twin.Mg4V3StageView
+            android:id="@+id/spatial_v3_stage"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent" />
+
         <ImageView
             android:id="@+id/spatial_stage_image"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:scaleType="centerCrop"
-            android:src="@drawable/mg4_car_black"
+            android:visibility="gone"
             android:importantForAccessibility="no" />
 
         <!-- Subtle paint tint wash for Side / Rear / Keeper studio renders -->
@@ -84,7 +89,8 @@
             android:layout_height="wrap_content"
             android:orientation="horizontal"
             android:padding="4dp"
-            android:background="@drawable/bg_spatial_pill">
+            android:background="@drawable/bg_spatial_pill"
+            android:visibility="gone">
 
             <TextView
                 android:id="@+id/spatial_angle_front"
@@ -129,6 +135,36 @@
                 android:focusable="true" />
 
         </LinearLayout>
+
+        <TextView
+            android:id="@+id/spatial_btn_wheel_zoom"
+            android:layout_width="wrap_content"
+            android:layout_height="46dp"
+            android:gravity="center"
+            android:paddingHorizontal="14dp"
+            android:text="@string/spatial_wheel_zoom"
+            android:textColor="@color/text_primary"
+            android:textSize="14sp"
+            android:textStyle="bold"
+            android:background="@drawable/bg_spatial_pill"
+            android:clickable="true"
+            android:focusable="true"
+            android:visibility="gone" />
+
+        <TextView
+            android:id="@+id/spatial_btn_xray"
+            android:layout_width="wrap_content"
+            android:layout_height="46dp"
+            android:gravity="center"
+            android:paddingHorizontal="14dp"
+            android:text="@string/spatial_xray"
+            android:textColor="@color/text_primary"
+            android:textSize="14sp"
+            android:textStyle="bold"
+            android:background="@drawable/bg_spatial_pill"
+            android:clickable="true"
+            android:focusable="true"
+            android:visibility="gone" />
 
         <TextView
             android:id="@+id/spatial_cabin_badge"

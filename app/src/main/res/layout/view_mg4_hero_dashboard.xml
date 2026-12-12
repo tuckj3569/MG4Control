@@ -82,8 +82,7 @@
                 android:adjustViewBounds="true"
                 android:maxHeight="148dp"
                 android:scaleType="fitCenter"
-                android:src="@drawable/mg4_car_black"
-                android:contentDescription="@string/car_color_black" />
+                android:contentDescription="@string/car_color_orange" />
         </FrameLayout>
 
         <!-- Populated dynamically from Mg4CarColor.entries -->

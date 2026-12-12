@@ -23,6 +23,8 @@ object AbrpStore {
     private const val KEY_CHARGING = "cadence_charging_s"
     private const val KEY_PARKED = "cadence_parked_min"
     private const val KEY_CONSENT = "position_consent"
+    private const val KEY_AUTO_START = "abrp_auto_start_enabled"
+    private const val KEY_DEFAULT_ACCOUNT_ID = "abrp_default_account_id"
 
     private val gson = Gson()
     private val type = object : TypeToken<List<AbrpAccount>>() {}.type
@@ -81,4 +83,23 @@ object AbrpStore {
     /** L'utilisateur a accepté une fois que la position parte chez ABRP (fenêtre au premier compte). */
     fun consent(ctx: Context): Boolean = prefs(ctx).getBoolean(KEY_CONSENT, false)
     fun setConsent(ctx: Context) = prefs(ctx).edit().putBoolean(KEY_CONSENT, true).apply()
+
+    /** WS 11: Standalone auto-start toggle in Settings › ABRP Live Telemetry (online flavor only). */
+    fun autoStartEnabled(ctx: Context): Boolean =
+        available && prefs(ctx).getBoolean(KEY_AUTO_START, false)
+
+    fun setAutoStartEnabled(ctx: Context, enabled: Boolean) {
+        prefs(ctx).edit().putBoolean(KEY_AUTO_START, enabled).apply()
+    }
+
+    fun defaultAccountId(ctx: Context): String? {
+        val saved = prefs(ctx).getString(KEY_DEFAULT_ACCOUNT_ID, null)
+        val list = accounts(ctx)
+        if (saved != null && list.any { it.id == saved }) return saved
+        return list.firstOrNull()?.id
+    }
+
+    fun setDefaultAccountId(ctx: Context, id: String?) {
+        prefs(ctx).edit().putString(KEY_DEFAULT_ACCOUNT_ID, id).apply()
+    }
 }

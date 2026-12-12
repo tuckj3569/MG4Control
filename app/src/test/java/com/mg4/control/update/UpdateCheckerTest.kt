@@ -281,4 +281,25 @@ class UpdateCheckerTest {
         assertFalse(UpdateChecker.isNewer("2.6.6", "2.6.6-offline"))
     }
 
+    @Test
+    fun `ota endpoints and apk url policy target fork repo only`() {
+        assertTrue(UpdateChecker.GITHUB_API_URL.contains("/repos/tuckj3569/MG4Control/"))
+        assertTrue(UpdateChecker.GITHUB_BETA_URL.contains("/repos/tuckj3569/MG4Control/"))
+        assertFalse(UpdateChecker.GITHUB_API_URL.contains("SliDeeN", ignoreCase = true))
+        assertFalse(UpdateChecker.GITHUB_BETA_URL.contains("SliDeeN", ignoreCase = true))
+
+        assertTrue(UpdateChecker.isForkReleaseUrl(
+            "https://github.com/tuckj3569/MG4Control/releases/download/v3.0.0-alpha.1/MG4Control-online-3.0.0.apk"
+        ))
+        assertTrue(UpdateChecker.isForkReleaseUrl(
+            "https://objects.githubusercontent.com/github-production-release-asset/x.apk"
+        ))
+        assertFalse(UpdateChecker.isForkReleaseUrl(
+            "https://github.com/SliDeeN/MG4Control/releases/download/v2.7.2/MG4Control-online-2.7.2.apk"
+        ))
+        assertFalse(UpdateChecker.isForkReleaseUrl(
+            "https://gitlab.com/SliDeeN/mg4control/-/releases/v2.7.2/downloads/app.apk"
+        ))
+    }
+
 }

@@ -39,7 +39,7 @@ object UpdateDialogManager {
 
     private const val TAG = "UpdateDialogManager"
     private const val GITHUB_RELEASES_URL =
-        "https://github.com/SliDeeN/MG4Control/releases/latest"
+        "https://github.com/tuckj3569/MG4Control/releases/latest"
 
     /** Largeur de la fenêtre, en dp : celle de la maquette retenue. */
     private const val LARGEUR_DP = 1100f

@@ -4,8 +4,8 @@ import android.content.Context
 import com.mg4.control.model.Mg4CarColor
 
 /**
- * Persists the user's chosen MG4 body color for the Dashboard car hero card.
- * Defaults to [Mg4CarColor.BLACK] (Pebble Black).
+ * Persists the user's chosen MG4 body color for the Spatial Cockpit.
+ * Defaults to [Mg4CarColor.ORANGE] (Volcano Orange, bundled default).
  */
 object CarColorSetting {
 

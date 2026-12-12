@@ -1,0 +1,471 @@
+{
+  "version": "3.0",
+  "paint": "volcano_orange_nfz",
+  "resolution": [
+    1920,
+    720
+  ],
+  "tire_radius_m": 0.3505,
+  "driving": {
+    "base": {
+      "dark": "drive_body_dark.webp",
+      "light": "drive_body_light.webp"
+    },
+    "wheels": {
+      "fl": {
+        "center": [
+          1412.36,
+          462.1
+        ],
+        "depth": 8.671,
+        "u": [
+          86.45,
+          -4.17
+        ],
+        "v": [
+          -1.16,
+          102.74
+        ],
+        "side": "L"
+      },
+      "rl": {
+        "center": [
+          631.51,
+          491.2
+        ],
+        "depth": 7.593,
+        "u": [
+          112.48,
+          -5.27
+        ],
+        "v": [
+          0.96,
+          117.21
+        ],
+        "side": "L"
+      }
+    },
+    "wheel_sprites": {
+      "size": 256,
+      "blur_threshold_kmh": 30.0,
+      "dark": {
+        "spin": "drive_wheel_spin_256_dark.webp",
+        "blur": "drive_wheel_blur_256_dark.webp"
+      },
+      "light": {
+        "spin": "drive_wheel_spin_256_light.webp",
+        "blur": "drive_wheel_blur_256_light.webp"
+      }
+    },
+    "glows": {
+      "headlight": {
+        "dark": {
+          "file": "drive_glow_headlight_dark.webp",
+          "crop": [
+            1456,
+            256,
+            108,
+            88
+          ]
+        },
+        "light": {
+          "file": "drive_glow_headlight_light.webp",
+          "crop": [
+            1456,
+            256,
+            108,
+            88
+          ]
+        }
+      },
+      "taillight": {
+        "dark": {
+          "file": "drive_glow_taillight_dark.webp",
+          "crop": [
+            302,
+            186,
+            236,
+            156
+          ]
+        },
+        "light": {
+          "file": "drive_glow_taillight_light.webp",
+          "crop": [
+            302,
+            186,
+            236,
+            156
+          ]
+        }
+      },
+      "brake": {
+        "dark": {
+          "file": "drive_glow_brake_dark.webp",
+          "crop": [
+            294,
+            168,
+            322,
+            192
+          ]
+        },
+        "light": {
+          "file": "drive_glow_brake_light.webp",
+          "crop": [
+            294,
+            168,
+            322,
+            192
+          ]
+        }
+      },
+      "turn_l": {
+        "dark": {
+          "file": "drive_glow_turn_l_dark.webp",
+          "crop": [
+            298,
+            188,
+            78,
+            68
+          ]
+        },
+        "light": {
+          "file": "drive_glow_turn_l_light.webp",
+          "crop": [
+            298,
+            188,
+            78,
+            68
+          ]
+        }
+      },
+      "turn_r": {
+        "dark": {
+          "file": "drive_glow_turn_r_dark.webp",
+          "crop": [
+            352,
+            166,
+            1210,
+            196
+          ]
+        },
+        "light": {
+          "file": "drive_glow_turn_r_light.webp",
+          "crop": [
+            352,
+            166,
+            1210,
+            196
+          ]
+        }
+      }
+    }
+  },
+  "cruising": {
+    "base": {
+      "dark": "cruise_quarter_dark.webp",
+      "light": "cruise_quarter_light.webp"
+    },
+    "hero_wheel": {
+      "center": [
+        1274.51,
+        429.51
+      ],
+      "depth": 4.051,
+      "u": [
+        179.79,
+        -1.08
+      ],
+      "v": [
+        -0.84,
+        183.8
+      ],
+      "side": "L"
+    },
+    "wheel_sprites": {
+      "size": 512,
+      "blur_threshold_kmh": 30.0,
+      "dark": {
+        "spin": "cruise_wheel_hero_spin_512_dark.webp",
+        "blur": "cruise_wheel_hero_blur_512_dark.webp"
+      },
+      "light": {
+        "spin": "cruise_wheel_hero_spin_512_light.webp",
+        "blur": "cruise_wheel_hero_blur_512_light.webp"
+      }
+    },
+    "dolly": {
+      "duration_ms": 200,
+      "resolution": [
+        1280,
+        480
+      ],
+      "dark": [
+        "cruise_dolly_01_dark.webp",
+        "cruise_dolly_02_dark.webp",
+        "cruise_dolly_03_dark.webp",
+        "cruise_dolly_04_dark.webp",
+        "cruise_dolly_05_dark.webp",
+        "cruise_dolly_06_dark.webp"
+      ],
+      "light": [
+        "cruise_dolly_01_light.webp",
+        "cruise_dolly_02_light.webp",
+        "cruise_dolly_03_light.webp",
+        "cruise_dolly_04_light.webp",
+        "cruise_dolly_05_light.webp",
+        "cruise_dolly_06_light.webp"
+      ]
+    }
+  },
+  "cabin": {
+    "native_drive": "rhd",
+    "base": {
+      "dark": "cabin_top_dark.webp",
+      "light": "cabin_top_light.webp"
+    },
+    "anchors": {
+      "defrost_front": [
+        960.0,
+        84.97
+      ],
+      "screen": [
+        960.0,
+        162.81
+      ],
+      "wheel": [
+        1058.59,
+        178.38
+      ],
+      "seat_drv": [
+        1053.41,
+        365.19
+      ],
+      "seat_pas": [
+        866.59,
+        365.19
+      ]
+    },
+    "glows": {
+      "defrost_front": {
+        "file": "cabin_glow_defrost_front.webp",
+        "crop": [
+          842,
+          42,
+          236,
+          86
+        ]
+      },
+      "seat_drv": {
+        "file": "cabin_glow_seat_drv.webp",
+        "crop": [
+          996,
+          292,
+          114,
+          148
+        ]
+      },
+      "seat_pas": {
+        "file": "cabin_glow_seat_pas.webp",
+        "crop": [
+          810,
+          292,
+          114,
+          148
+        ]
+      },
+      "wheel": {
+        "file": "cabin_glow_wheel.webp",
+        "crop": [
+          988,
+          108,
+          140,
+          140
+        ]
+      },
+      "zone_air": {
+        "file": "cabin_glow_zone_air.webp",
+        "crop": [
+          822,
+          150,
+          276,
+          270
+        ]
+      }
+    }
+  },
+  "parked": {
+    "base": {
+      "dark": "parked_base_dark.webp",
+      "light": "parked_base_light.webp"
+    },
+    "closures": {
+      "fl": {
+        "dark": {
+          "file": "parked_open_fl_dark.webp",
+          "crop": [
+            426,
+            84,
+            754,
+            636
+          ]
+        },
+        "light": {
+          "file": "parked_open_fl_light.webp",
+          "crop": [
+            424,
+            84,
+            950,
+            636
+          ]
+        }
+      },
+      "fr": {
+        "dark": {
+          "file": "parked_open_fr_dark.webp",
+          "crop": [
+            1088,
+            68,
+            310,
+            232
+          ]
+        },
+        "light": {
+          "file": "parked_open_fr_light.webp",
+          "crop": [
+            982,
+            68,
+            586,
+            652
+          ]
+        }
+      },
+      "rl": {
+        "dark": {
+          "file": "parked_open_rl_dark.webp",
+          "crop": [
+            372,
+            70,
+            798,
+            650
+          ]
+        },
+        "light": {
+          "file": "parked_open_rl_light.webp",
+          "crop": [
+            384,
+            72,
+            988,
+            648
+          ]
+        }
+      },
+      "rr": {
+        "dark": {
+          "file": "parked_open_rr_dark.webp",
+          "crop": [
+            880,
+            120,
+            174,
+            120
+          ]
+        },
+        "light": {
+          "file": "parked_open_rr_light.webp",
+          "crop": [
+            782,
+            124,
+            452,
+            582
+          ]
+        }
+      },
+      "bonnet": {
+        "dark": {
+          "file": "parked_open_bonnet_dark.webp",
+          "crop": [
+            906,
+            190,
+            720,
+            406
+          ]
+        },
+        "light": {
+          "file": "parked_open_bonnet_light.webp",
+          "crop": [
+            480,
+            192,
+            1146,
+            470
+          ]
+        }
+      },
+      "boot": {
+        "dark": {
+          "file": "parked_open_boot_dark.webp",
+          "crop": [
+            410,
+            28,
+            514,
+            256
+          ]
+        },
+        "light": {
+          "file": "parked_open_boot_light.webp",
+          "crop": [
+            410,
+            28,
+            482,
+            402
+          ]
+        }
+      }
+    },
+    "xray": {
+      "battery": {
+        "file": "parked_xray_battery.webp",
+        "crop": [
+          612,
+          388,
+          706,
+          232
+        ]
+      },
+      "tpms_fl": {
+        "file": "parked_xray_tpms_fl.webp",
+        "crop": [
+          1008,
+          472,
+          210,
+          248
+        ]
+      },
+      "tpms_fr": {
+        "file": "parked_xray_tpms_fr.webp",
+        "crop": [
+          1330,
+          378,
+          200,
+          224
+        ]
+      },
+      "tpms_rl": {
+        "file": "parked_xray_tpms_rl.webp",
+        "crop": [
+          454,
+          320,
+          140,
+          204
+        ]
+      },
+      "tpms_rr": {
+        "file": "parked_xray_tpms_rr.webp",
+        "crop": [
+          776,
+          262,
+          140,
+          184
+        ]
+      }
+    }
+  }
+}

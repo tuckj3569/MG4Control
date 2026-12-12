@@ -162,6 +162,7 @@
         </FrameLayout>
 
         <LinearLayout
+            android:id="@+id/hvac_columns_row"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:orientation="horizontal"

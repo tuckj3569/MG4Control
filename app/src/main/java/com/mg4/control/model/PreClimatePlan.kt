@@ -91,8 +91,8 @@ data class CampingConfig(
 )
 
 object CampingPlan {
-    /** Délais avant activation, en secondes (2026-11-24) : jusqu'à 10 min pour s'installer. */
-    val DELAYS_S = listOf(10, 20, 30, 45, 60, 120, 180, 300, 600)
+    /** Délais avant activation, en secondes (2026-11-24) : 15 s inclus, jusqu'à 10 min pour s'installer. */
+    val DELAYS_S = listOf(10, 15, 20, 30, 45, 60, 120, 180, 300, 600)
     const val DEFAULT_DELAY_S = 60
     const val SOC_MIN = 10
     const val SOC_MAX = 60
@@ -212,7 +212,11 @@ object PreClimatePlan {
     const val LOCK_MIN_S = 10
     const val LOCK_MAX_S = 60
     const val LOCK_STEP_S = 5
-    const val DEFAULT_LOCK_S = 20
+    const val DEFAULT_LOCK_S = 15
+    /** Toute modification pendant le décompte réinitialise le minuteur à 15 s (WS 4). */
+    const val LIVE_COUNTDOWN_RESET_S = 15
+    /** Plancher absolu de coupure batterie en édition rapide (min 15 %). */
+    const val SAFETY_MIN_SOC_FLOOR = 15
 
     /** Seuil de batterie sous lequel tout s'arrête, en %. */
     const val SOC_MIN = 10
@@ -459,4 +463,65 @@ object PreClimateClimate {
         if (snap.powerOn == false) pas += ClimateStep.PowerOff
         return pas
     }
+}
+
+/**
+ * Garde de sécurité fail-closed du Garde-voiture (WS 4) — logique pure, sans Android.
+ *  - Au démarrage : exige levier P confirmé, vitesse == 0, et batterie strictement > seuil minSoc.
+ *  - Pendant le décompte : annule automatiquement sans éteindre le véhicule si le conducteur
+ *    quitte P, commence à rouler ou si la batterie tombe sous le seuil.
+ */
+object PreClimateSafetyGate {
+
+    private const val MAX_STATIONARY_KMH = 0.5f
+
+    enum class PreStartDecision {
+        ALLOWED,
+        NEED_PARK,
+        NEED_STOPPED,
+        LOW_BATTERY,
+    }
+
+    enum class CountdownDecision {
+        CONTINUE,
+        CANCEL_NOT_PARK,
+        CANCEL_MOVING,
+        CANCEL_LOW_BATTERY,
+    }
+
+    fun checkPreStart(
+        inPark: Boolean?,
+        speedKmh: Float?,
+        socPct: Float?,
+        minSocPct: Int,
+    ): PreStartDecision {
+        if (inPark != true) return PreStartDecision.NEED_PARK
+        if (speedKmh == null || !speedKmh.isFinite() || speedKmh < 0f || speedKmh > MAX_STATIONARY_KMH) {
+            return PreStartDecision.NEED_STOPPED
+        }
+        val floor = minSocPct.coerceAtLeast(PreClimatePlan.SAFETY_MIN_SOC_FLOOR)
+        if (socPct == null || !socPct.isFinite() || socPct <= floor.toFloat()) {
+            return PreStartDecision.LOW_BATTERY
+        }
+        return PreStartDecision.ALLOWED
+    }
+
+    fun checkCountdown(
+        inPark: Boolean?,
+        speedKmh: Float?,
+        socPct: Float?,
+        minSocPct: Int,
+    ): CountdownDecision {
+        if (inPark == false) return CountdownDecision.CANCEL_NOT_PARK
+        if (speedKmh != null && speedKmh.isFinite() && speedKmh > MAX_STATIONARY_KMH) {
+            return CountdownDecision.CANCEL_MOVING
+        }
+        if (socPct != null && socPct.isFinite() && socPct < minSocPct.toFloat()) {
+            return CountdownDecision.CANCEL_LOW_BATTERY
+        }
+        return CountdownDecision.CONTINUE
+    }
+
+    fun computeCountdownResetMs(nowMs: Long, resetSeconds: Int = PreClimatePlan.LIVE_COUNTDOWN_RESET_S): Long =
+        nowMs + resetSeconds.coerceAtLeast(PreClimatePlan.LOCK_MIN_S) * 1_000L
 }

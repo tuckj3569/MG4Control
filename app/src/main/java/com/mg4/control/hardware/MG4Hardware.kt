@@ -7338,6 +7338,85 @@ object MG4Hardware {
         return if (lus.isEmpty()) null else lus.any { it == 1 }
     }
 
+    /** État instantané des ouvrants (lecture seule, `false` par défaut si zone non supportée). */
+    data class ClosureStates(
+        val fl: Boolean = false,
+        val fr: Boolean = false,
+        val rl: Boolean = false,
+        val rr: Boolean = false,
+        val bonnet: Boolean = false,
+        val boot: Boolean = false,
+    )
+
+    /** État instantané des feux extérieurs (lecture seule, `false` si propriété indisponible). */
+    data class LightStates(
+        val headlight: Boolean = false,
+        val taillight: Boolean = false,
+        val brake: Boolean = false,
+        val turnLeft: Boolean = false,
+        val turnRight: Boolean = false,
+    )
+
+    // Zones AAOS standard VehicleAreaDoor pour sondage lecture seule des ouvrants v3.0
+    private const val DOOR_AREA_FL = 0x00000001
+    private const val DOOR_AREA_FR = 0x00000004
+    private const val DOOR_AREA_RL = 0x00000010
+    private const val DOOR_AREA_RR = 0x00000040
+    private const val DOOR_AREA_BONNET = 0x10000000
+    private const val DOOR_AREA_BOOT = 0x20000000
+
+    // Propriétés AAOS standard feux extérieurs (lecture seule, repli silencieux)
+    private const val PROP_AAOS_HEADLIGHTS_STATE = 0x11400F00
+    private const val PROP_AAOS_TURN_SIGNAL_STATE = 0x11400408
+
+    /**
+     * Lit l'état des 6 ouvrants (FL/FR confirmés via `DOOR_OPEN_PROP`, RL/RR/capot/coffre sondés
+     * en lecture seule avec repli sécurisé `false`). N'altère jamais [isFrontDoorOpen].
+     */
+    fun readClosureStates(): ClosureStates {
+        if (!hasDoorDetection()) return ClosureStates()
+        connectCarProperty()
+        fun isOpen(area: Int): Boolean {
+            val live = runCatching { readDoorOpen(area) }.getOrNull()
+            val v = live ?: sDoorReadLast[area]
+            return v != null && v > 0
+        }
+        return ClosureStates(
+            fl = isOpen(DOOR_AREA_FL),
+            fr = isOpen(DOOR_AREA_FR),
+            rl = isOpen(DOOR_AREA_RL),
+            rr = isOpen(DOOR_AREA_RR),
+            bonnet = isOpen(DOOR_AREA_BONNET),
+            boot = isOpen(DOOR_AREA_BOOT),
+        )
+    }
+
+    /**
+     * Sonde les feux extérieurs via les propriétés AAOS standard (lecture seule, repli `false`).
+     */
+    fun readLightStates(): LightStates {
+        val mgr = sCarPropertyManager ?: sCarPropMgr ?: return LightStates()
+        fun readIntProp(propId: Int): Int? = runCatching {
+            mgr.javaClass
+                .getMethod("getIntProperty", Int::class.javaPrimitiveType, Int::class.javaPrimitiveType)
+                .invoke(mgr, propId, 0) as? Int
+        }.getOrNull()
+
+        val hlRaw = readIntProp(PROP_AAOS_HEADLIGHTS_STATE)
+        val turnRaw = readIntProp(PROP_AAOS_TURN_SIGNAL_STATE)
+        val headlightOn = hlRaw != null && hlRaw > 0
+        // AAOS VehicleTurnSignal: 1 = RIGHT, 2 = LEFT (ou bitmask 0x1/0x2)
+        val turnRight = turnRaw != null && (turnRaw and 0x1) != 0
+        val turnLeft = turnRaw != null && (turnRaw and 0x2) != 0
+        return LightStates(
+            headlight = headlightOn,
+            taillight = headlightOn,
+            brake = false,
+            turnLeft = turnLeft,
+            turnRight = turnRight,
+        )
+    }
+
     /** Prévient [listener] quand les portes avant sont toutes refermées (après une ouverture). */
     fun addFrontDoorCloseListener(listener: () -> Unit) {
         if (!hasDoorDetection()) return

@@ -23,8 +23,9 @@ object UpdateChecker {
 
     private const val TAG = "MG4_UPDATE"
 
-    private const val GITHUB_API_URL =
-        "https://api.github.com/repos/SliDeeN/MG4Control/releases/latest"
+    @VisibleForTesting
+    internal const val GITHUB_API_URL =
+        "https://api.github.com/repos/tuckj3569/MG4Control/releases/latest"
 
     /**
      * Canal beta : la LISTE des releases, pre-releases comprises.
@@ -34,8 +35,9 @@ object UpdateChecker {
      * decroissante ; on prend malgre tout la plus recente PAR COMPARAISON DE VERSION, parce qu'une
      * correction publiee apres coup sur une ancienne branche casserait l'ordre chronologique.
      */
-    private const val GITHUB_BETA_URL =
-        "https://api.github.com/repos/SliDeeN/MG4Control/releases?per_page=20"
+    @VisibleForTesting
+    internal const val GITHUB_BETA_URL =
+        "https://api.github.com/repos/tuckj3569/MG4Control/releases?per_page=20"
 
     /** Interrupteur « canal beta » — Reglages avances. Defaut false. */
     const val PREFS_SETTINGS = "mg4_settings"
@@ -45,8 +47,7 @@ object UpdateChecker {
         context.getSharedPreferences(PREFS_SETTINGS, Context.MODE_PRIVATE)
             .getBoolean(KEY_BETA_CHANNEL, false)
 
-    private const val GITLAB_API_URL =
-        "https://gitlab.com/api/v4/projects/SliDeeN%2Fmg4control/releases/permalink/latest"
+    private const val FORK_REPO_PREFIX = "/tuckj3569/mg4control/"
 
     /**
      * Interrogations de GitHub avant de se rabattre sur GitLab, et délai entre elles.
@@ -118,9 +119,8 @@ object UpdateChecker {
                     }
                 }
                 val rel = release
-                    ?: fetchFromGitLab()
                     ?: run {
-                        AppLogger.w(TAG, "GitHub ($GITHUB_ESSAIS essais) et GitLab inaccessibles")
+                        AppLogger.w(TAG, "GitHub ($GITHUB_ESSAIS essais) inaccessible")
                         withContext(Dispatchers.Main) { onError?.invoke() }
                         return@launch
                     }
@@ -206,66 +206,32 @@ object UpdateChecker {
             }
             // L'URL vient d'un JSON distant : elle n'est pas de confiance tant qu'elle
             // n'a pas été confrontée à la liste d'origines autorisées.
-            if (!ApkUrlPolicy.isAllowedLogged(apkUrl, "GitHub")) return null
+            if (!ApkUrlPolicy.isAllowedLogged(apkUrl, "GitHub") || !isForkReleaseUrl(apkUrl)) {
+                AppLogger.w(TAG, "GitHub : URL refusée hors dépôt fork : $apkUrl")
+                return null
+            }
             RawRelease(tagName, apkUrl, notes, "GitHub")
 
         } catch (e: Exception) {
-            AppLogger.w(TAG, "GitHub inaccessible : ${e.message} → fallback GitLab")
+            AppLogger.w(TAG, "GitHub inaccessible : ${e.message}")
             null
         }
     }
 
-    // -------------------------------------------------------------------------
-    // Requête GitLab (fallback)
-    // -------------------------------------------------------------------------
-
-    private fun fetchFromGitLab(): RawRelease? {
-        return try {
-            val conn = (URL(GITLAB_API_URL).openConnection() as HttpURLConnection).apply {
-                setRequestProperty("User-Agent", "MG4Control-Android")
-                connectTimeout = 10_000
-                readTimeout    = 10_000
-            }
-            if (conn.responseCode != 200) {
-                AppLogger.w(TAG, "GitLab réponse ${conn.responseCode}")
-                conn.disconnect()
-                return null
-            }
-            val json = JSONObject(conn.inputStream.bufferedReader().readText())
-            conn.disconnect()
-
-            val tagName = json.getString("tag_name")
-            val notes   = json.optString("description", "")
-
-            // Structure GitLab : assets.links[] (contrairement à assets[] sur GitHub)
-            // Le champ "name" est un libellé libre (ex: "MG4Control v1.2.0") — pas forcément
-            // le nom de fichier. On vérifie donc aussi l'URL elle-même en fallback.
-            val links  = json.optJSONObject("assets")?.optJSONArray("links") ?: return null
-            val apks = mutableListOf<Pair<String, String>>()
-            for (i in 0 until links.length()) {
-                val link      = links.getJSONObject(i)
-                val linkName  = link.optString("name")
-                val linkUrl   = link.optString("direct_asset_url").ifEmpty {
-                    link.optString("url")
-                }
-                if (linkName.endsWith(".apk", ignoreCase = true)
-                    || linkUrl.contains(".apk", ignoreCase = true)) {
-                    // Le "name" GitLab est un libellé libre : on combine name + url pour
-                    // que la détection du flavor "online" fonctionne dans les deux cas.
-                    apks += "$linkName $linkUrl" to linkUrl
-                }
-            }
-            val apkUrl = selectApk(apks)
-            if (apkUrl.isEmpty()) {
-                AppLogger.w(TAG, "GitLab : aucun asset .apk trouvé dans les links")
-                return null
-            }
-            if (!ApkUrlPolicy.isAllowedLogged(apkUrl, "GitLab")) return null
-            RawRelease(tagName, apkUrl, notes, "GitLab")
-
-        } catch (e: Exception) {
-            AppLogger.w(TAG, "GitLab inaccessible : ${e.message}")
-            null
+    /**
+     * Empêche le fork de télécharger un APK hébergé sur un autre dépôt GitHub (par ex. upstream).
+     * Les CDN GitHub (`objects.githubusercontent.com`, `release-assets.githubusercontent.com`)
+     * restent autorisés car GitHub y redirige les assets après validation de l'API fork.
+     */
+    @VisibleForTesting
+    internal fun isForkReleaseUrl(url: String): Boolean {
+        val uri = try { java.net.URI(url) } catch (_: Exception) { return false }
+        if (!uri.scheme.equals("https", ignoreCase = true)) return false
+        val host = uri.host?.lowercase() ?: return false
+        return when (host) {
+            "github.com" -> (uri.path ?: "").lowercase().startsWith(FORK_REPO_PREFIX)
+            "objects.githubusercontent.com", "release-assets.githubusercontent.com" -> true
+            else -> false
         }
     }
 

@@ -147,11 +147,31 @@ object PreClimate {
         val app = context.applicationContext
         travail.post {
             if (actif()) return@post
-            // Même garde que l'extinction : la fin éteint la voiture, qui doit être en P.
-            if (MG4Hardware.isVehicleInPark() != true) {
-                AppLogger.w(TAG, "refusée : levier pas confirmé en P")
-                principal.post { surRefus(R.string.preclim_need_park) }
-                return@post
+            val campReq = req.camping?.takeIf { PreClimatePlan.camping(req) }
+            val effectiveMinSoc = (campReq?.minSoc ?: PreClimateSettings.minSoc(app))
+                .coerceAtLeast(PreClimatePlan.SAFETY_MIN_SOC_FLOOR)
+            // Garde fail-closed (WS 4) : levier P confirmé, vitesse == 0, et batterie strictement
+            // au-dessus du seuil AVANT d'entrer en décompte (évite tout powerOff intempestif).
+            val inPark = MG4Hardware.isVehicleInPark()
+            val speedKmh = MG4Hardware.getVehicleSpeedKmh()
+            val soc = EnergyReader.soc()
+            when (com.mg4.control.model.PreClimateSafetyGate.checkPreStart(inPark, speedKmh, soc, effectiveMinSoc)) {
+                com.mg4.control.model.PreClimateSafetyGate.PreStartDecision.NEED_PARK -> {
+                    AppLogger.w(TAG, "refusée : levier pas confirmé en P ($inPark)")
+                    principal.post { surRefus(R.string.preclim_need_park) }
+                    return@post
+                }
+                com.mg4.control.model.PreClimateSafetyGate.PreStartDecision.NEED_STOPPED -> {
+                    AppLogger.w(TAG, "refusée : véhicule non arrêté (vitesse=${speedKmh ?: "?"} km/h)")
+                    principal.post { surRefus(R.string.preclim_need_park) }
+                    return@post
+                }
+                com.mg4.control.model.PreClimateSafetyGate.PreStartDecision.LOW_BATTERY -> {
+                    AppLogger.w(TAG, "refusée : batterie (${soc ?: "?"} %) ≤ seuil ($effectiveMinSoc %)")
+                    principal.post { surRefus(R.string.preclim_low_battery_refused) }
+                    return@post
+                }
+                com.mg4.control.model.PreClimateSafetyGate.PreStartDecision.ALLOWED -> Unit
             }
             val clim = MG4Hardware.getClimateState()
             if (clim == null) {
@@ -191,7 +211,6 @@ object PreClimate {
             val mur = minuteDuJour()
             val cycles = PreClimatePlan.cycles(borne, maintenant, mur)
             val snap = instantane(clim, camping = camp != null)
-            val soc = EnergyReader.soc()
             presetApplied = false
             lastStepKey = null
             unlockWatch = UnlockWatch()
@@ -208,7 +227,7 @@ object PreClimate {
                 lockAtMs = maintenant + (camp?.delayS ?: PreClimateSettings.lockSeconds(app)) * 1_000L,
                 cycles = cycles, wallTimes = PreClimatePlan.wallTimes(borne, mur), step = null,
                 lock = LockState.PENDING, soc = soc, socStart = soc,
-                outsideC = MG4Hardware.getOutsideTempCelsius(), minSoc = camp?.minSoc ?: PreClimateSettings.minSoc(app),
+                outsideC = MG4Hardware.getOutsideTempCelsius(), minSoc = effectiveMinSoc,
                 snapshot = snap)
             etat = e
             prendreVeille(app)
@@ -259,6 +278,40 @@ object PreClimate {
         travail.post { if (etat?.phase == Phase.COUNTDOWN) terminer(PreClimateEnd.CANCELLED) }
     }
 
+    /**
+     * Édition en direct pendant le décompte (WS 4) : ajuste la consigne ou le seuil de batterie
+     * et réinitialise le décompte à 15 s ([PreClimatePlan.LIVE_COUNTDOWN_RESET_S]).
+     */
+    fun editDuringCountdown(tempDelta: Int = 0, minSocDelta: Int = 0) {
+        travail.post {
+            val e = etat ?: return@post
+            if (e.phase != Phase.COUNTDOWN) return@post
+            val now = SystemClock.elapsedRealtime()
+            val newTemp = (e.req.tempC + tempDelta).coerceIn(16, 32)
+            val newMinSoc = (e.minSoc + minSocDelta).coerceIn(
+                PreClimatePlan.SAFETY_MIN_SOC_FLOOR,
+                if (e.req.camping != null) com.mg4.control.model.CampingPlan.SOC_MAX else PreClimatePlan.SOC_MAX,
+            )
+            val newCamp = e.req.camping?.copy(tempC = newTemp, minSoc = newMinSoc)
+            val newReq = e.req.copy(tempC = newTemp, camping = newCamp)
+            val resetMs = com.mg4.control.model.PreClimateSafetyGate.computeCountdownResetMs(
+                now, PreClimatePlan.LIVE_COUNTDOWN_RESET_S
+            )
+            val updated = e.copy(
+                req = newReq,
+                startMs = now,
+                lockAtMs = resetMs,
+                minSoc = newMinSoc,
+            )
+            etat = updated
+            if (tempDelta != 0 && newReq.mode == PreClimateMode.NOW && !newReq.surveillance) {
+                runCatching { MG4Hardware.setClimateTemp(newTemp) }
+            }
+            AppLogger.i(TAG, "décompte édité : ${newTemp} °C, seuil ${newMinSoc} % → minuteur remis à ${PreClimatePlan.LIVE_COUNTDOWN_RESET_S} s")
+            publier(updated)
+        }
+    }
+
     /** Oublie l'écran de fin (bouton « Fermer »). */
     fun oublierFin() {
         travail.post { if (etat?.phase == Phase.ENDED) etat = null }
@@ -282,10 +335,23 @@ object PreClimate {
         val maintenant = SystemClock.elapsedRealtime()
         ticks++
         when (e.phase) {
-            Phase.COUNTDOWN -> when {
-                e.waitReady -> attendreReady(e, maintenant)
-                maintenant >= e.lockAtMs -> verrouiller(e, maintenant)
-                else -> publier(e)
+            Phase.COUNTDOWN -> {
+                val cdCheck = com.mg4.control.model.PreClimateSafetyGate.checkCountdown(
+                    inPark = MG4Hardware.isVehicleInPark(),
+                    speedKmh = MG4Hardware.getVehicleSpeedKmh(),
+                    socPct = EnergyReader.soc(),
+                    minSocPct = e.minSoc,
+                )
+                if (cdCheck != com.mg4.control.model.PreClimateSafetyGate.CountdownDecision.CONTINUE) {
+                    AppLogger.w(TAG, "décompte annulé par sécurité : $cdCheck")
+                    terminer(PreClimateEnd.CANCELLED)
+                    return
+                }
+                when {
+                    e.waitReady -> attendreReady(e, maintenant)
+                    maintenant >= e.lockAtMs -> verrouiller(e, maintenant)
+                    else -> publier(e)
+                }
             }
             Phase.ACTIVE -> suivre(e, maintenant)
             Phase.ENDED -> Unit

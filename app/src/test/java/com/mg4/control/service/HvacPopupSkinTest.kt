@@ -181,4 +181,36 @@ class HvacPopupSkinTest {
             assertEquals(HvacPopup.HAUTEUR_DP * densite, carte.measuredHeight.toFloat(), 1f)
         }
     }
+
+    @Test
+    fun `le miroir RHD inverse les colonnes sans alterer la taille ni les sieges physiques`() {
+        val densite = themed.resources.displayMetrics.density
+        val (view, skin) = gonfler()
+        skin.brancher(gestes, avecChauffages = true)
+        skin.peindre(complet, HvacPopupSkin.Chauffages(siegeGauche = 0, siegeDroit = 2, volant = false))
+
+        val cols = view.findViewById<android.widget.LinearLayout>(R.id.hvac_columns_row)
+        val firstBefore = cols.getChildAt(0)
+        val lastBefore = cols.getChildAt(cols.childCount - 1)
+
+        HvacPopupOverlay.applyControlSideMirror(view, rhd = true)
+
+        assertEquals(lastBefore, cols.getChildAt(0))
+        assertEquals(firstBefore, cols.getChildAt(cols.childCount - 1))
+
+        view.measure(
+            MeasureSpec.makeMeasureSpec((2400 * densite).toInt(), MeasureSpec.EXACTLY),
+            MeasureSpec.makeMeasureSpec((1200 * densite).toInt(), MeasureSpec.EXACTLY),
+        )
+        val carte = (view as ViewGroup).getChildAt(0)
+        val largeurDp = HvacPopup.LARGEUR_DP + HvacPopup.CHAUFFAGES_DP
+        assertEquals(largeurDp * densite, carte.measuredWidth.toFloat(), 1f)
+        assertEquals(HvacPopup.HAUTEUR_DP * densite, carte.measuredHeight.toFloat(), 1f)
+
+        // Physical seat CAN bindings remain untouched after RHD mirror
+        recus.clear()
+        toucher(view, R.id.hvac_seat_left_3)
+        toucher(view, R.id.hvac_seat_right_0)
+        assertEquals(listOf("siège gauche niveau 3", "siège droit niveau 0"), recus)
+    }
 }

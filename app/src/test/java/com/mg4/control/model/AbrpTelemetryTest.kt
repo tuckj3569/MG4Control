@@ -179,4 +179,27 @@ class AbrpTelemetryTest {
         // Sans profil : le premier compte, sans condition.
         assertEquals(listOf(RuleAction(RuleAction.Type.ABRP_START, text = "a1")), CustomRuleTemplates.abrpByProfile("ABRP", emptyList(), "a1").actions)
     }
+
+    @Test
+    fun `file hors ligne bornee et backoff exponentiel ABRP`() {
+        assertEquals(0L, AbrpBackoffPolicy.delayMs(0))
+        assertEquals(5_000L, AbrpBackoffPolicy.delayMs(1))
+        assertEquals(10_000L, AbrpBackoffPolicy.delayMs(2))
+        assertEquals(20_000L, AbrpBackoffPolicy.delayMs(3))
+        assertEquals(40_000L, AbrpBackoffPolicy.delayMs(4))
+        assertEquals(60_000L, AbrpBackoffPolicy.delayMs(5))
+        assertEquals(60_000L, AbrpBackoffPolicy.delayMs(9))
+        assertTrue(AbrpBackoffPolicy.isRetryable(-1))
+        assertTrue(AbrpBackoffPolicy.isRetryable(503))
+        assertFalse(AbrpBackoffPolicy.isRetryable(401))
+
+        val q = AbrpOfflineQueue(maxCapacity = 20)
+        for (i in 1..25) q.enqueue("{\"utc\":$i,\"soc\":50.0}")
+        assertEquals(20, q.size())
+        // Oldest 5 samples dropped, FIFO preserved starting at utc=6
+        assertEquals("{\"utc\":6,\"soc\":50.0}", q.poll())
+        assertEquals(19, q.size())
+        q.clear()
+        assertEquals(0, q.size())
+    }
 }

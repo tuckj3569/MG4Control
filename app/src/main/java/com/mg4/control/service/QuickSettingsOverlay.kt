@@ -109,6 +109,15 @@ object QuickSettingsOverlay {
         }
     }
 
+    /** Hard-Yield marche arrière / caméra 360° OEM : fermeture immédiate. */
+    fun dismissForReverse() {
+        handler.post {
+            if (vue == null) return@post
+            AppLogger.i(TAG, "Réglages rapides — marche arrière / caméra 360° → fermeture immédiate")
+            fermer()
+        }
+    }
+
     /** Raccourci : ouvre le pop-up, ou le referme s'il est déjà à l'écran. */
     fun toggle(context: Context) {
         val app = context.applicationContext
@@ -116,6 +125,10 @@ object QuickSettingsOverlay {
             if (vue != null) {
                 AppLogger.i(TAG, "Réglages rapides — second appui du raccourci → fermeture")
                 fermer()
+                return@post
+            }
+            if (VehicleContextBus.inReverseYield) {
+                AppLogger.i(TAG, "Réglages rapides ignorés : marche arrière / caméra 360° active")
                 return@post
             }
             if (ouvertureEnCours) return@post
