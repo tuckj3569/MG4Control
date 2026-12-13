@@ -54,6 +54,7 @@ object VehicleContextBus {
     interface Listener {
         fun onReverseYieldChanged(yielding: Boolean) {}
         fun onGearChanged(gearRaw: Int?, speedKmh: Float?) {}
+        fun onSpeedChanged(speedKmh: Float?) {}
         fun onSuspendWake(sleepDurationMs: Long) {}
     }
 
@@ -162,6 +163,7 @@ object VehicleContextBus {
             lastFgCamera = isOemCameraPackage(fgPkg)
         }
         val prevGear = gearRaw
+        val prevSpeed = speedKmh
         val prevYield = inReverseYield
         if (gear != null) gearRaw = gear
         if (speed != null) speedKmh = speed
@@ -169,9 +171,14 @@ object VehicleContextBus {
         inReverseYield = yielding
 
         val gearChanged = gear != null && gear != prevGear
+        val speedChanged = speed != null && (
+            prevSpeed == null ||
+                kotlin.math.abs(speed - prevSpeed) >= 0.4f ||
+                (speed < 0.2f && prevSpeed >= 0.2f)
+            )
         val yieldChanged = yielding != prevYield
 
-        if (!gearChanged && !yieldChanged) return
+        if (!gearChanged && !speedChanged && !yieldChanged) return
 
         main.post {
             if (yieldChanged) {
@@ -194,6 +201,12 @@ object VehicleContextBus {
                 listeners.forEach { l ->
                     runCatching { l.onGearChanged(gearRaw, speedKmh) }
                         .onFailure { AppLogger.w(TAG, "listener onGearChanged : ${it.message}") }
+                }
+            }
+            if (speedChanged) {
+                listeners.forEach { l ->
+                    runCatching { l.onSpeedChanged(speedKmh) }
+                        .onFailure { AppLogger.w(TAG, "listener onSpeedChanged : ${it.message}") }
                 }
             }
         }

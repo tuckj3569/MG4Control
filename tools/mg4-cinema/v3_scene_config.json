@@ -9,10 +9,10 @@
   "rim_radius_m": 0.279,
   "hinge_angle_deg": 23.0,
   "driving": {
-    "description": "Shallow rear-3/4 chase angle (~23 deg off-side) showing rear lightbar, brake glow, turn signals, and both flank wheels",
-    "cam_pos": [-8.10, 3.55, 1.24],
-    "target": [-0.04, 0.08, 0.68],
-    "lens_mm": 48.0,
+    "description": "Clean side profile (nose right, 68mm telephoto, both wheels circular)",
+    "cam_pos": [-11.80, 0.0, 0.84],
+    "target": [0.0, 0.0, 0.76],
+    "lens_mm": 68.0,
     "wheel_sprite_size": 256,
     "blur_shutter_deg": 28.0,
     "blur_threshold_kmh": 30.0
@@ -29,12 +29,12 @@
     "dolly_resolution": [1280, 480]
   },
   "cabin": {
-    "description": "Nose-UP orthographic top-down cutaway (RHD native, mirrored via scaleX(-1) for LHD)",
-    "cam_pos": [0.0, 0.14, 5.5],
-    "target": [0.0, 0.14, 0.50],
-    "ortho_scale": 7.40,
-    "up_axis": [0.0, -1.0, 0.0],
-    "clip_roof_z": 1.33
+    "description": "Interior cockpit perspective (RHD native, looking at steering wheel, center screen & front seats, mirrored via scaleX(-1) for LHD)",
+    "cam_pos": [0.0, 0.72, 1.18],
+    "target": [0.0, -0.55, 0.82],
+    "lens_mm": 22.0,
+    "up_axis": [0.0, 0.0, 1.0],
+    "clip_roof_z": 1.38
   },
   "parked": {
     "description": "Elevated 3/4 front-right perspective showing doors, bonnet, and tailgate/roofline cues cleanly",

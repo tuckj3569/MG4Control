@@ -1062,7 +1062,8 @@ def main():
                 cam_obj,
                 Vector(kcfg["cam_pos"]),
                 Vector(kcfg["target"]),
-                ortho_scale=kcfg["ortho_scale"],
+                lens_mm=kcfg.get("lens_mm"),
+                ortho_scale=kcfg.get("ortho_scale"),
                 up_vec=Vector(kcfg["up_axis"]),
             )
             scene.render.film_transparent = False

@@ -83,7 +83,10 @@ class Mg4V3StageView @JvmOverloads constructor(
             val clamped = value.coerceAtLeast(0f)
             if (field != clamped) {
                 field = clamped
-                wheelBlurred = V3DrivingState.resolveWheelBlur(clamped, wheelBlurred)
+                val nextBlur = V3DrivingState.resolveWheelBlur(clamped, wheelBlurred)
+                if (nextBlur != wheelBlurred) {
+                    wheelBlurred = nextBlur
+                }
                 syncAnimationLoop()
                 invalidate()
             }
@@ -155,6 +158,9 @@ class Mg4V3StageView @JvmOverloads constructor(
     internal var wheelAngleDeg: Float = 0f
         private set
 
+    private var smoothedSpeedKmh: Float = 0f
+    private var blurBlend: Float = 0f
+
     private var manifest: V3AssetPackLoader.V3Manifest? = V3AssetPackLoader.getManifest(context, carColor)
 
     // Micro-dolly bridge state
@@ -198,11 +204,22 @@ class Mg4V3StageView @JvmOverloads constructor(
             lastFrameNanos = frameTimeNanos
 
             val tireRadius = manifest?.tireRadiusM ?: V3DrivingState.DEFAULT_TIRE_RADIUS_M
+            smoothedSpeedKmh = V3DrivingState.smoothSpeedKmh(smoothedSpeedKmh, speedKmh, dtSec)
+            val targetBlur = if (wheelBlurred) 1f else 0f
+            if (blurBlend != targetBlur) {
+                val step = dtSec / 0.18f
+                blurBlend = if (blurBlend < targetBlur) {
+                    (blurBlend + step).coerceAtMost(1f)
+                } else {
+                    (blurBlend - step).coerceAtLeast(0f)
+                }
+            }
             if (lens == TwinLens.EXTERIOR &&
                 (exteriorMode == ExteriorMode.DRIVING || exteriorMode == ExteriorMode.CRUISING_WHEEL) &&
-                speedKmh > 0.3f
+                smoothedSpeedKmh > 0.15f
             ) {
-                wheelAngleDeg = V3DrivingState.advanceWheelAngleDeg(wheelAngleDeg, speedKmh, dtSec, tireRadius)
+                val spinKmh = V3DrivingState.effectiveVisualSpinSpeedKmh(smoothedSpeedKmh)
+                wheelAngleDeg = V3DrivingState.advanceWheelAngleDeg(wheelAngleDeg, spinKmh, dtSec, tireRadius)
             }
 
             if (dollyActive) {
@@ -302,7 +319,7 @@ class Mg4V3StageView @JvmOverloads constructor(
         if (dollyActive) return true
         if (lens != TwinLens.EXTERIOR) return false
         val spinning = (exteriorMode == ExteriorMode.DRIVING || exteriorMode == ExteriorMode.CRUISING_WHEEL) &&
-            speedKmh > 0.3f
+            (speedKmh > 0.15f || smoothedSpeedKmh > 0.15f || blurBlend in 0.01f..0.99f)
         val blinking = exteriorMode == ExteriorMode.DRIVING && (lights.turnLeft || lights.turnRight)
         return spinning || blinking
     }
@@ -438,11 +455,9 @@ class Mg4V3StageView @JvmOverloads constructor(
             drawFullFrame(canvas, baseBmp, refW, refH)
         }
 
-        val spriteFile = m.driving.wheelSprites.file(lightMode, wheelBlurred)
-        resolveBitmap(spriteFile)?.let { wheelBmp ->
-            drawProjectedWheel(canvas, wheelBmp, m.driving.rl, wheelAngleDeg)
-            drawProjectedWheel(canvas, wheelBmp, m.driving.fl, wheelAngleDeg)
-        }
+        val sprites = m.driving.wheelSprites
+        drawCrossfadedWheel(canvas, sprites, m.driving.rl, wheelAngleDeg)
+        drawCrossfadedWheel(canvas, sprites, m.driving.fl, wheelAngleDeg)
 
         val blinkPhaseOn = ((SystemClock.uptimeMillis() / TURN_BLINK_HALF_PERIOD_MS) % 2L) == 0L
         val glows = m.driving.glows
@@ -451,6 +466,31 @@ class Mg4V3StageView @JvmOverloads constructor(
         if (lights.brake) glows["brake"]?.forTheme(lightMode)?.let { drawAdditiveGlow(canvas, it) }
         if (lights.turnLeft && blinkPhaseOn) glows["turn_l"]?.forTheme(lightMode)?.let { drawAdditiveGlow(canvas, it) }
         if (lights.turnRight && blinkPhaseOn) glows["turn_r"]?.forTheme(lightMode)?.let { drawAdditiveGlow(canvas, it) }
+    }
+
+    private fun drawCrossfadedWheel(
+        canvas: Canvas,
+        sprites: V3AssetPackLoader.WheelSpriteSet,
+        proj: V3AssetPackLoader.WheelProjection,
+        angleDeg: Float,
+    ) {
+        val spinFile = sprites.file(lightMode, blurred = false)
+        val blurFile = sprites.file(lightMode, blurred = true)
+        if (blurBlend <= 0.01f) {
+            basePaint.alpha = 255
+            resolveBitmap(spinFile)?.let { drawProjectedWheel(canvas, it, proj, angleDeg) }
+        } else if (blurBlend >= 0.99f) {
+            basePaint.alpha = 255
+            resolveBitmap(blurFile)?.let { drawProjectedWheel(canvas, it, proj, angleDeg) }
+        } else {
+            val spinAlpha = ((1f - blurBlend) * 255f).toInt().coerceIn(0, 255)
+            val blurAlpha = (blurBlend * 255f).toInt().coerceIn(0, 255)
+            basePaint.alpha = spinAlpha
+            resolveBitmap(spinFile)?.let { drawProjectedWheel(canvas, it, proj, angleDeg) }
+            basePaint.alpha = blurAlpha
+            resolveBitmap(blurFile)?.let { drawProjectedWheel(canvas, it, proj, angleDeg) }
+            basePaint.alpha = 255
+        }
     }
 
     private fun drawAdditiveGlow(canvas: Canvas, layer: V3AssetPackLoader.CroppedLayer) {
@@ -491,10 +531,7 @@ class Mg4V3StageView @JvmOverloads constructor(
         resolveBitmap(m.cruising.base.forTheme(lightMode))?.let { baseBmp ->
             drawFullFrame(canvas, baseBmp, refW, refH)
         }
-        val spriteFile = m.cruising.wheelSprites.file(lightMode, wheelBlurred)
-        resolveBitmap(spriteFile)?.let { heroBmp ->
-            drawProjectedWheel(canvas, heroBmp, m.cruising.heroWheel, wheelAngleDeg)
-        }
+        drawCrossfadedWheel(canvas, m.cruising.wheelSprites, m.cruising.heroWheel, wheelAngleDeg)
     }
 
     // ── View 3: Cabin / HVAC ─────────────────────────────────────────────────

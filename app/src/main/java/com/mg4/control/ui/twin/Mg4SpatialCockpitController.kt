@@ -145,10 +145,16 @@ class Mg4SpatialCockpitController(
     private var chargingEtaText: TextView? = null
     private var chargingPreHeatBtn: TextView? = null
     private var musicMiniPill: LinearLayout? = null
+    private var musicArtView: ImageView? = null
     private var musicTrackText: TextView? = null
+    private var musicArtistText: TextView? = null
+    private var musicProgressTrack: FrameLayout? = null
+    private var musicProgressFill: View? = null
     private var musicPlayPauseBtn: TextView? = null
+    private var musicExpandedForCruise: Boolean = false
     private var cabinPreHeatState: TextView? = null
     private var batteryHeatingOn: Boolean = false
+    private var occluded: Boolean = false
     private var lastGearRaw: Int? = VehicleContextBus.gearRaw
     private var lastSpeedKmh: Float = VehicleContextBus.speedKmh ?: 0f
     private var lastContextMode: GearContextPolicy.ContextMode = GearContextPolicy.ContextMode.DEFAULT
@@ -193,6 +199,14 @@ class Mg4SpatialCockpitController(
                 }
                 applyGearContext()
                 syncV3Stage(animateDolly = true)
+            }
+        }
+
+        override fun onSpeedChanged(speedKmh: Float?) {
+            handler.post {
+                if (!isHostAlive() || speedKmh == null || simOverride != null) return@post
+                lastSpeedKmh = speedKmh
+                syncV3Stage(animateDolly = false)
             }
         }
     }
@@ -348,6 +362,18 @@ class Mg4SpatialCockpitController(
         VehicleContextBus.addListener(vehicleContextListener)
     }
 
+    fun setOccluded(paused: Boolean) {
+        if (occluded == paused) return
+        occluded = paused
+        val halt = paused || VehicleContextBus.inReverseYield
+        cabinOverlay?.pausedForReverse = halt
+        v3Stage?.pausedForReverse = halt
+        if (!paused) {
+            syncV3Stage(animateDolly = false)
+            applyGearContext()
+        }
+    }
+
     fun release() {
         VehicleContextBus.removeListener(vehicleContextListener)
         cabinOverlay?.pausedForReverse = true
@@ -386,7 +412,12 @@ class Mg4SpatialCockpitController(
             }
         }
         runCatching {
-            ctx.registerReceiver(receiver, IntentFilter(ACTION_DEBUG_RELOAD_ASSETS))
+            androidx.core.content.ContextCompat.registerReceiver(
+                ctx,
+                receiver,
+                IntentFilter(ACTION_DEBUG_RELOAD_ASSETS),
+                androidx.core.content.ContextCompat.RECEIVER_EXPORTED,
+            )
             debugReloadReceiver = receiver
         }
     }
@@ -990,7 +1021,7 @@ class Mg4SpatialCockpitController(
         val activeLights = sim?.lights ?: lastLights
         val activeClosures = sim?.closures ?: lastClosures
         val activeXray = sim?.xray ?: xrayEnabled
-        val reversePaused = VehicleContextBus.inReverseYield || VehicleContextBus.isReverseGear(gear)
+        val reversePaused = occluded || VehicleContextBus.inReverseYield || VehicleContextBus.isReverseGear(gear)
 
         val autoZoomActive = if (sim != null) {
             false
@@ -1020,6 +1051,11 @@ class Mg4SpatialCockpitController(
         stage.xrayEnabled = activeXray
         stage.pausedForReverse = reversePaused
         stage.setExteriorMode(resolvedMode, animateDolly = animateDolly)
+        val wantCruiseCard = currentLens == TwinLens.EXTERIOR && resolvedMode == ExteriorMode.CRUISING_WHEEL && !reversePaused
+        if (wantCruiseCard != musicExpandedForCruise) {
+            musicExpandedForCruise = wantCruiseCard
+            refreshMusicMiniPill()
+        }
 
         cabinOverlay?.isRhd = rhd
         cabinOverlay?.pausedForReverse = reversePaused
@@ -2999,7 +3035,7 @@ class Mg4SpatialCockpitController(
         chargingEtaText = etaText
         chargingPreHeatBtn = preHeatBtn
 
-        // 2. Driver-Side Music Mini-Player Pill (text-only metadata + AllGo Prev/PlayPause/Next)
+        // 2. Driver-Side Music Mini-Player Pill / Expanded Cruising Music Card (WS 2 / WS 7)
         fun makeTransportBtn(symbol: String, onClick: () -> Unit): TextView = TextView(ctx).apply {
             text = symbol
             textSize = 16f
@@ -3013,6 +3049,16 @@ class Mg4SpatialCockpitController(
             isFocusable = true
             setOnClickListener { onClick() }
         }
+        val artView = ImageView(ctx).apply {
+            scaleType = ImageView.ScaleType.CENTER_CROP
+            background = GradientDrawable().apply {
+                setColor(ctx.getColor(R.color.dash_btn))
+                cornerRadius = dp(12).toFloat()
+            }
+            clipToOutline = true
+            visibility = View.GONE
+            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+        }
         val trackTv = TextView(ctx).apply {
             text = ctx.getString(R.string.spatial_hud_media_idle)
             setTextColor(colorPrimary)
@@ -3020,8 +3066,24 @@ class Mg4SpatialCockpitController(
             setTypeface(null, Typeface.BOLD)
             maxLines = 1
             ellipsize = TextUtils.TruncateAt.END
-            maxWidth = dp(200)
-            setPadding(dp(10), 0, dp(10), 0)
+            maxWidth = dp(220)
+        }
+        val artistTv = TextView(ctx).apply {
+            setTextColor(colorSecondary)
+            textSize = 12f
+            maxLines = 1
+            ellipsize = TextUtils.TruncateAt.END
+            maxWidth = dp(220)
+            visibility = View.GONE
+        }
+        val progFill = View(ctx).apply {
+            setBackgroundColor(colorAccent)
+            layoutParams = FrameLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT)
+        }
+        val progTrack = FrameLayout(ctx).apply {
+            setBackgroundColor(ctx.getColor(R.color.dash_border))
+            visibility = View.GONE
+            addView(progFill)
         }
         val prevBtn = makeTransportBtn("⏮") {
             MediaMiniPlayerController.previous()
@@ -3035,16 +3097,38 @@ class Mg4SpatialCockpitController(
             MediaMiniPlayerController.next()
             handler.postDelayed({ if (isHostAlive()) refreshMusicMiniPill() }, 350L)
         }
+        val transportRow = LinearLayout(ctx).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            addView(prevBtn, LinearLayout.LayoutParams(dp(48), dp(48)).apply { marginEnd = dp(4) })
+            addView(playBtn, LinearLayout.LayoutParams(dp(48), dp(48)).apply { marginEnd = dp(4) })
+            addView(nextBtn, LinearLayout.LayoutParams(dp(48), dp(48)))
+        }
+        val textCol = LinearLayout(ctx).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(10), dp(2), dp(8), dp(2))
+            addView(trackTv)
+            addView(artistTv)
+            addView(
+                progTrack,
+                LinearLayout.LayoutParams(dp(190), dp(3)).apply { topMargin = dp(6) },
+            )
+            addView(
+                transportRow,
+                LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+                    topMargin = dp(4)
+                },
+            )
+        }
         val mediaPill = LinearLayout(ctx).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
             setBackgroundResource(R.drawable.bg_spatial_hud_panel)
-            setPadding(dp(6), dp(4), dp(6), dp(4))
+            setPadding(dp(8), dp(6), dp(8), dp(6))
             visibility = View.GONE
-            addView(prevBtn, LinearLayout.LayoutParams(dp(48), dp(48)).apply { marginEnd = dp(4) })
-            addView(playBtn, LinearLayout.LayoutParams(dp(48), dp(48)).apply { marginEnd = dp(4) })
-            addView(nextBtn, LinearLayout.LayoutParams(dp(48), dp(48)))
-            addView(trackTv)
+            addView(artView, LinearLayout.LayoutParams(dp(88), dp(88)).apply { marginEnd = dp(8) })
+            addView(textCol)
         }
         host.addView(
             mediaPill,
@@ -3059,7 +3143,11 @@ class Mg4SpatialCockpitController(
             },
         )
         musicMiniPill = mediaPill
+        musicArtView = artView
         musicTrackText = trackTv
+        musicArtistText = artistTv
+        musicProgressTrack = progTrack
+        musicProgressFill = progFill
         musicPlayPauseBtn = playBtn
 
         // 3. Drive-accessible Battery Pre-Heat pill in Cabin Dock (when supported by BMS)
@@ -3152,8 +3240,40 @@ class Mg4SpatialCockpitController(
     }
 
     private fun refreshMusicMiniPill() {
-        val info = MediaMiniPlayerController.readActiveTrack(ctx)
-        musicTrackText?.text = MediaMiniPlayerController.formatLine(info, ctx.getString(R.string.spatial_hud_media_idle))
+        val expanded = musicExpandedForCruise
+        val info = MediaMiniPlayerController.readActiveTrack(ctx, includeArtwork = expanded)
+        if (expanded && info.hasSession) {
+            musicTrackText?.text = info.title.ifEmpty { ctx.getString(R.string.spatial_hud_media_idle) }
+            musicTrackText?.textSize = 15f
+            musicArtistText?.apply {
+                text = info.artist
+                visibility = if (info.artist.isNotEmpty()) View.VISIBLE else View.GONE
+            }
+            musicArtView?.apply {
+                if (info.artwork != null) {
+                    setImageBitmap(info.artwork)
+                    visibility = View.VISIBLE
+                } else {
+                    setImageDrawable(null)
+                    visibility = View.GONE
+                }
+            }
+            val showProg = info.durationMs > 0L
+            musicProgressTrack?.visibility = if (showProg) View.VISIBLE else View.GONE
+            if (showProg) {
+                val trackW = dp(190)
+                musicProgressFill?.layoutParams = FrameLayout.LayoutParams(
+                    (trackW * info.progressFraction).roundToInt().coerceIn(0, trackW),
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                )
+            }
+        } else {
+            musicTrackText?.text = MediaMiniPlayerController.formatLine(info, ctx.getString(R.string.spatial_hud_media_idle))
+            musicTrackText?.textSize = 13f
+            musicArtistText?.visibility = View.GONE
+            musicArtView?.visibility = View.GONE
+            musicProgressTrack?.visibility = View.GONE
+        }
         musicPlayPauseBtn?.text = if (info.playing) "⏸" else "▶"
     }
 

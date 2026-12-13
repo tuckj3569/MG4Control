@@ -33,6 +33,32 @@ object V3DrivingState {
     }
 
     /**
+     * Smoothly eases [currentKmh] toward [targetKmh] using exponential damping (`tau ~ 0.22s`).
+     */
+    fun smoothSpeedKmh(currentKmh: Float, targetKmh: Float, dtSec: Float): Float {
+        val t = targetKmh.coerceAtLeast(0f)
+        val c = currentKmh.coerceAtLeast(0f)
+        if (dtSec <= 0f) return c
+        val diff = t - c
+        if (kotlin.math.abs(diff) < 0.08f) return t
+        val alpha = 1f - kotlin.math.exp((-dtSec / 0.22f).toDouble()).toFloat()
+        return (c + diff * alpha).coerceAtLeast(0f)
+    }
+
+    /**
+     * Caps visual angular speed before the 31 km/h blur-sprite swap so 5-spoke wheels
+     * don't hit backwards wagon-wheel aliasing on 30-45 fps head-unit panels.
+     */
+    fun effectiveVisualSpinSpeedKmh(speedKmh: Float): Float {
+        val s = speedKmh.coerceAtLeast(0f)
+        return when {
+            s <= 14f -> s
+            s < 32f -> 14f + (s - 14f) * 0.45f
+            else -> 22.1f + (s - 32f) * 0.25f
+        }
+    }
+
+    /**
      * Advances wheel rotation in degrees from vehicle speed (`km/h`), elapsed time (`s`), and tire radius (`m`).
      */
     fun advanceWheelAngleDeg(

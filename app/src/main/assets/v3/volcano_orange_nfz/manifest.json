@@ -14,33 +14,33 @@
     "wheels": {
       "fl": {
         "center": [
-          1412.36,
-          462.1
+          1377.95,
+          499.02
         ],
-        "depth": 8.671,
+        "depth": 11.025,
         "u": [
-          86.45,
-          -4.17
+          115.29,
+          0.0
         ],
         "v": [
-          -1.16,
-          102.74
+          -0.09,
+          115.24
         ],
         "side": "L"
       },
       "rl": {
         "center": [
-          631.51,
-          491.2
+          480.29,
+          490.64
         ],
-        "depth": 7.593,
+        "depth": 11.025,
         "u": [
-          112.48,
-          -5.27
+          115.29,
+          0.0
         ],
         "v": [
-          0.96,
-          117.21
+          0.1,
+          115.24
         ],
         "side": "L"
       }
@@ -62,19 +62,19 @@
         "dark": {
           "file": "drive_glow_headlight_dark.webp",
           "crop": [
-            1456,
-            256,
-            108,
-            88
+            1432,
+            272,
+            152,
+            102
           ]
         },
         "light": {
           "file": "drive_glow_headlight_light.webp",
           "crop": [
-            1456,
-            256,
-            108,
-            88
+            1432,
+            272,
+            152,
+            102
           ]
         }
       },
@@ -82,19 +82,19 @@
         "dark": {
           "file": "drive_glow_taillight_dark.webp",
           "crop": [
-            302,
-            186,
-            236,
-            156
+            252,
+            198,
+            138,
+            142
           ]
         },
         "light": {
           "file": "drive_glow_taillight_light.webp",
           "crop": [
-            302,
-            186,
-            236,
-            156
+            252,
+            198,
+            138,
+            142
           ]
         }
       },
@@ -102,19 +102,19 @@
         "dark": {
           "file": "drive_glow_brake_dark.webp",
           "crop": [
-            294,
-            168,
-            322,
-            192
+            240,
+            176,
+            220,
+            184
           ]
         },
         "light": {
           "file": "drive_glow_brake_light.webp",
           "crop": [
-            294,
-            168,
-            322,
-            192
+            240,
+            176,
+            220,
+            184
           ]
         }
       },
@@ -122,19 +122,19 @@
         "dark": {
           "file": "drive_glow_turn_l_dark.webp",
           "crop": [
-            298,
-            188,
-            78,
-            68
+            0,
+            0,
+            16,
+            16
           ]
         },
         "light": {
           "file": "drive_glow_turn_l_light.webp",
           "crop": [
-            298,
-            188,
-            78,
-            68
+            0,
+            0,
+            16,
+            16
           ]
         }
       },
@@ -142,19 +142,19 @@
         "dark": {
           "file": "drive_glow_turn_r_dark.webp",
           "crop": [
-            352,
-            166,
-            1210,
-            196
+            238,
+            174,
+            1344,
+            200
           ]
         },
         "light": {
           "file": "drive_glow_turn_r_light.webp",
           "crop": [
-            352,
-            166,
-            1210,
-            196
+            238,
+            174,
+            1344,
+            200
           ]
         }
       }
@@ -226,69 +226,69 @@
     "anchors": {
       "defrost_front": [
         960.0,
-        84.97
+        125.68
       ],
       "screen": [
         960.0,
-        162.81
+        138.11
       ],
       "wheel": [
-        1058.59,
-        178.38
+        1311.93,
+        152.54
       ],
       "seat_drv": [
-        1053.41,
-        365.19
+        1646.68,
+        582.53
       ],
       "seat_pas": [
-        866.59,
-        365.19
+        273.32,
+        582.53
       ]
     },
     "glows": {
       "defrost_front": {
         "file": "cabin_glow_defrost_front.webp",
         "crop": [
-          842,
-          42,
-          236,
-          86
+          0,
+          0,
+          16,
+          16
         ]
       },
       "seat_drv": {
         "file": "cabin_glow_seat_drv.webp",
         "crop": [
-          996,
-          292,
-          114,
-          148
+          0,
+          0,
+          16,
+          16
         ]
       },
       "seat_pas": {
         "file": "cabin_glow_seat_pas.webp",
         "crop": [
-          810,
-          292,
-          114,
-          148
+          0,
+          0,
+          16,
+          16
         ]
       },
       "wheel": {
         "file": "cabin_glow_wheel.webp",
         "crop": [
-          988,
-          108,
-          140,
-          140
+          1108,
+          0,
+          448,
+          24
         ]
       },
       "zone_air": {
         "file": "cabin_glow_zone_air.webp",
         "crop": [
-          822,
-          150,
-          276,
-          270
+          0,
+          0,
+          16,
+          16
         ]
       }
     }
@@ -304,9 +304,9 @@
           "file": "parked_open_fl_dark.webp",
           "crop": [
             426,
-            84,
+            70,
             754,
-            636
+            650
           ]
         },
         "light": {
@@ -373,8 +373,8 @@
           "file": "parked_open_rr_light.webp",
           "crop": [
             782,
-            124,
-            452,
+            120,
+            440,
             582
           ]
         }
@@ -393,9 +393,9 @@
           "file": "parked_open_bonnet_light.webp",
           "crop": [
             480,
-            192,
+            224,
             1146,
-            470
+            438
           ]
         }
       },
