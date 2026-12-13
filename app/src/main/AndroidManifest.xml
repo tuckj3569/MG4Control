@@ -110,6 +110,17 @@
         <uses-library android:name="android.car" android:required="false" />
 
         <activity
+            android:name=".ui.DisplayTestActivity"
+            android:exported="true"
+            android:label="MG4 Display Test"
+            android:screenOrientation="landscape">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <activity
             android:name=".MainActivity"
             android:exported="true"
             android:screenOrientation="landscape"
