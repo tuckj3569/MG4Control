@@ -223,6 +223,7 @@ class DashboardFragment : Fragment() {
 
     override fun onResume() {
         super.onResume()
+        spatialCockpit?.setOccluded(false)
         pendingSpatialLens?.let { lens ->
             pendingSpatialLens = null
             spatialCockpit?.switchToLens(lens)
@@ -258,6 +259,7 @@ class DashboardFragment : Fragment() {
 
     override fun onPause() {
         super.onPause()
+        spatialCockpit?.setOccluded(true)
         heroDashboard?.stopPolling()
         stopClimatePolling()   // pas de sondage binder quand l'écran n'est plus visible
         view?.removeCallbacks(batteryHeatPoll)

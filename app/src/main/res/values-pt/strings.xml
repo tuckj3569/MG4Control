@@ -2536,4 +2536,11 @@
     <string name="spatial_pack_path_hint">Pacotes externos: /sdcard/MG4Control/assets/&lt;id&gt;/ (padrão Volcano Orange)</string>
     <string name="settings_auto_cruise_zoom_title">Zoom roda automático em cruzeiro</string>
     <string name="settings_auto_cruise_zoom_desc">Muda automaticamente para Zoom roda após 2 s acima de 50 km/h (sai ao tocar ou travar).</string>
+
+    <!-- v3.1 Phase 2 & Phase 3 Workstreams -->
+    <string name="shortcuts_action_dashcam_event">Dashcam: guardar evento</string>
+    <string name="settings_blind_spot_title">Câmara ângulo morto e Dashcam (WS 10)</string>
+    <string name="settings_blind_spot_switch">Câmara ângulo morto em estrada (&gt; 50 km/h)</string>
+    <string name="settings_hazard_dashcam_switch">Guardar clip dashcam com 4 piscas</string>
+    <string name="settings_blind_spot_desc">Liga os piscas à app de câmara 360° (armazenamento USB predefinido). Cede de imediato em marcha-atrás.</string>
 </resources>

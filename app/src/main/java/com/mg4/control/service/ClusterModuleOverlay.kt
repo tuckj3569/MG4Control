@@ -53,6 +53,7 @@ import com.mg4.control.profile.ActiveProfile
 import com.mg4.control.profile.ProfileManager
 import com.mg4.control.ui.widget.ClusterBlocks
 import com.mg4.control.ui.widget.ClusterGaugeView
+import com.mg4.control.util.CarColorSetting
 import com.mg4.control.util.ClusterModuleSettings
 import com.mg4.control.util.LocaleHelper
 import kotlin.math.roundToInt
@@ -723,6 +724,9 @@ internal object ClusterModuleOverlay {
                     pneus = if (it == ClusterModule.TYRES) pneus(ctx) else null,
                     graphe = if (it == ClusterModule.GRAPH) com.mg4.control.ui.widget.ClusterGraphs.build(ctx, def,
                         com.mg4.control.util.ClusterHistoryStore.bins(ctx), ctx.resources.configuration.locales[0]) else null,
+                    carAccentColor = CarColorSetting.get(ctx).swatchColor,
+                    closures = runCatching { MG4Hardware.readClosureStates() }.getOrNull(),
+                    socPct = socLu ?: batterie,
                 )
             }
             haloPermis = contenu != null && preClim == null && !session.active

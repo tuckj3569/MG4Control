@@ -2536,4 +2536,11 @@
     <string name="spatial_pack_path_hint">Paquetes externos: /sdcard/MG4Control/assets/&lt;id&gt;/ (respaldo Volcano Orange)</string>
     <string name="settings_auto_cruise_zoom_title">Zoom rueda automático en crucero</string>
     <string name="settings_auto_cruise_zoom_desc">Cambia automáticamente a Zoom rueda tras 2 s a más de 50 km/h (sale al tocar o frenar).</string>
+
+    <!-- v3.1 Phase 2 & Phase 3 Workstreams -->
+    <string name="shortcuts_action_dashcam_event">Dashcam: guardar evento</string>
+    <string name="settings_blind_spot_title">Cámara ángulo muerto y Dashcam (WS 10)</string>
+    <string name="settings_blind_spot_switch">Vista ángulo muerto en autopista (&gt; 50 km/h)</string>
+    <string name="settings_hazard_dashcam_switch">Guardar clip dashcam con emergencias</string>
+    <string name="settings_blind_spot_desc">Conecta el intermitente con la app de cámara 360° (almacenamiento USB por defecto). Cede al instante en R.</string>
 </resources>

@@ -2536,4 +2536,11 @@
     <string name="spatial_pack_path_hint">Pacchetti esterni: /sdcard/MG4Control/assets/&lt;id&gt;/ (fallback Volcano Orange)</string>
     <string name="settings_auto_cruise_zoom_title">Zoom ruota automatico in crociera</string>
     <string name="settings_auto_cruise_zoom_desc">Passa automaticamente alla vista Zoom ruota dopo 2 s oltre 50 km/h (esce al tocco o frenata).</string>
+
+    <!-- v3.1 Phase 2 & Phase 3 Workstreams -->
+    <string name="shortcuts_action_dashcam_event">Dashcam: salva evento</string>
+    <string name="settings_blind_spot_title">Telecamera angolo cieco e Dashcam (WS 10)</string>
+    <string name="settings_blind_spot_switch">Vista angolo cieco autostrada (&gt; 50 km/h)</string>
+    <string name="settings_hazard_dashcam_switch">Salva clip dashcam con quattro frecce</string>
+    <string name="settings_blind_spot_desc">Collega le frecce all\'app telecamera 360° (archiviazione USB predefinita). Cede subito in retromarcia.</string>
 </resources>

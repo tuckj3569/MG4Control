@@ -2567,4 +2567,11 @@
     <string name="spatial_pack_path_hint">Packs externes : /sdcard/MG4Control/assets/&lt;id&gt;/ (repli Volcano Orange)</string>
     <string name="settings_auto_cruise_zoom_title">Zoom roue automatique sur route</string>
     <string name="settings_auto_cruise_zoom_desc">Bascule automatiquement vers la vue Zoom roue après 2 s au-dessus de 50 km/h (quitte au toucher ou au freinage).</string>
+
+    <!-- v3.1 Phase 2 & Phase 3 Workstreams -->
+    <string name="shortcuts_action_dashcam_event">Dashcam : sauvegarder événement</string>
+    <string name="settings_blind_spot_title">Caméra angle mort &amp; Dashcam (WS 10)</string>
+    <string name="settings_blind_spot_switch">Caméra angle mort sur autoroute (&gt; 50 km/h)</string>
+    <string name="settings_hazard_dashcam_switch">Sauvegarde dashcam sur feux de détresse</string>
+    <string name="settings_blind_spot_desc">Relie le clignotant à l\'appli caméra 360° (stockage USB par défaut). Cède immédiatement en marche arrière.</string>
 </resources>

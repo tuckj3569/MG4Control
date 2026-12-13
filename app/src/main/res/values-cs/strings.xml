@@ -2432,4 +2432,11 @@
     <string name="spatial_pack_path_hint">Externí balíčky: /sdcard/MG4Control/assets/&lt;id&gt;/ (výchozí Volcano Orange)</string>
     <string name="settings_auto_cruise_zoom_title">Automatický detail kola při jízdě</string>
     <string name="settings_auto_cruise_zoom_desc">Po 2 s nad 50 km/h automaticky přepne na detail kola (ukončí se klepnutím nebo brzděním).</string>
+
+    <!-- v3.1 Phase 2 & Phase 3 Workstreams -->
+    <string name="shortcuts_action_dashcam_event">Autokamera: uložit událost</string>
+    <string name="settings_blind_spot_title">Kamera mrtvého úhlu a Dashcam (WS 10)</string>
+    <string name="settings_blind_spot_switch">Pohled mrtvého úhlu (&gt; 50 km/h)</string>
+    <string name="settings_hazard_dashcam_switch">Uložit klip při výstražných světlech</string>
+    <string name="settings_blind_spot_desc">Propojuje blinkry s aplikací 360° kamery (výchozí úložiště USB). Okamžitě ustoupí při zpátečce.</string>
 </resources>

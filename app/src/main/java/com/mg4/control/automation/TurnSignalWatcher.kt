@@ -7,6 +7,7 @@ import com.mg4.control.debug.AppLogger
 import com.mg4.control.hardware.MG4Hardware
 import com.mg4.control.model.TurnSignal
 import com.mg4.control.model.TurnSignalDebounce
+import java.util.concurrent.CopyOnWriteArraySet
 
 /**
  * Suivi rapide du clignotant pour Mes automatisations (2026-11-19) : la seule propriété
@@ -29,6 +30,7 @@ object TurnSignalWatcher {
     private var compteur = 0
     @Volatile private var filtre = TurnSignalDebounce()
     @Volatile private var auChangement: ((String) -> Unit)? = null
+    private val extraListeners = CopyOnWriteArraySet<(String) -> Unit>()
 
     /** Valeur stable, `null` hors suivi ou avant le premier relevé. */
     val stable: String? get() = if (tour != 0) filtre.stable else null
@@ -37,6 +39,33 @@ object TurnSignalWatcher {
     @Synchronized
     fun start(changement: (String) -> Unit) {
         auChangement = changement
+        ensureRunningLocked()
+    }
+
+    /** Abonne un consommateur supplémentaire (ex. WS 10 BlindSpotMonitor) sans écraser [start]. */
+    @Synchronized
+    fun addListener(listener: (String) -> Unit) {
+        extraListeners += listener
+        ensureRunningLocked()
+    }
+
+    @Synchronized
+    fun removeListener(listener: (String) -> Unit) {
+        extraListeners -= listener
+        if (auChangement == null && extraListeners.isEmpty()) {
+            stopInternalLocked()
+        }
+    }
+
+    @Synchronized
+    fun stop() {
+        auChangement = null
+        if (extraListeners.isEmpty()) {
+            stopInternalLocked()
+        }
+    }
+
+    private fun ensureRunningLocked() {
         if (tour != 0) return
         compteur++
         val t = compteur
@@ -46,11 +75,9 @@ object TurnSignalWatcher {
         fil.post { relever(t, null, 0) }
     }
 
-    @Synchronized
-    fun stop() {
+    private fun stopInternalLocked() {
         if (tour == 0) return
         tour = 0
-        auChangement = null
         AppLogger.i(TAG, "clignotant : suivi arrêté")
     }
 
@@ -66,6 +93,7 @@ object TurnSignalWatcher {
             val v = filtre.stable ?: return
             AppLogger.i(TAG, "clignotant → $v")
             auChangement?.invoke(v)
+            extraListeners.forEach { l -> runCatching { l(v) } }
         }
         fil.postDelayed({ relever(t, brut, n) }, TurnSignal.SONDE_MS)
     }

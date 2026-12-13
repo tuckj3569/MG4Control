@@ -127,4 +127,70 @@ object BatteryHealthAnalyzer {
         appendLine("Voltage Sag @ 100A: ${report.voltageSagAt100A?.let { String.format(Locale.US, "%.2f V", it) } ?: "N/A"}")
         appendLine("Cell Balance Delta: ${report.cellBalanceDeltaMv?.let { String.format(Locale.US, "%.1f mV", it) } ?: "Not exposed by firmware"} [${report.cellBalanceSource}]")
     }
+
+    enum class CellHealthBand { HEALTHY, BALANCE_RECOMMENDED, WEAK_CELL_WARNING }
+
+    /** WS 12 thresholds: <20 mV green, 20-40 mV amber, >40 mV red. */
+    fun cellHealthBand(deltaMv: Float): CellHealthBand = when {
+        deltaMv < 20f -> CellHealthBand.HEALTHY
+        deltaMv <= 40f -> CellHealthBand.BALANCE_RECOMMENDED
+        else -> CellHealthBand.WEAK_CELL_WARNING
+    }
+
+    fun formatJsonExport(report: BatteryHealthReport, samples: List<PackSample>): String = buildString {
+        fun num(v: Float?): String = v?.takeIf { it.isFinite() }?.let { String.format(Locale.US, "%.2f", it) } ?: "null"
+        append("{\n")
+        append("  \"timestampMs\": ${report.timestampMs},\n")
+        append("  \"sampleCount\": ${report.sampleCount},\n")
+        append("  \"socPercent\": ${num(report.socPercent)},\n")
+        append("  \"packVoltageV\": ${num(report.packVoltageV)},\n")
+        append("  \"packCurrentA\": ${num(report.packCurrentA)},\n")
+        append("  \"estimatedUsableKwh\": ${num(report.estimatedUsableKwh)},\n")
+        append("  \"estimatedResistanceMohm\": ${num(report.estimatedResistanceMohm)},\n")
+        append("  \"voltageSagAt100A\": ${num(report.voltageSagAt100A)},\n")
+        append("  \"cellBalanceDeltaMv\": ${num(report.cellBalanceDeltaMv)},\n")
+        append("  \"cellBalanceSource\": \"${report.cellBalanceSource.replace("\"", "'")}\",\n")
+        append("  \"samples\": [\n")
+        samples.forEachIndexed { idx, s ->
+            val comma = if (idx < samples.lastIndex) "," else ""
+            append("    {\"ts\":${s.timestampMs},\"v\":${num(s.voltageV)},\"a\":${num(s.currentA)},\"soc\":${num(s.socPercent)}}$comma\n")
+        }
+        append("  ]\n}\n")
+    }
+
+    fun formatCsvExport(samples: List<PackSample>): String = buildString {
+        appendLine("timestamp_ms,voltage_v,current_a,load_kw,soc_pct")
+        for (s in samples) {
+            val kw = (s.voltageV * s.currentA) / 1000f
+            val soc = s.socPercent?.let { String.format(Locale.US, "%.1f", it) } ?: ""
+            appendLine(String.format(Locale.US, "%d,%.2f,%.2f,%.2f,%s", s.timestampMs, s.voltageV, s.currentA, kw, soc))
+        }
+    }
+
+    fun formatHtmlExport(report: BatteryHealthReport): String = buildString {
+        val dcirStr = report.estimatedResistanceMohm?.let { String.format(Locale.US, "%.1f m&Omega;", it) } ?: "N/A"
+        val sagStr = report.voltageSagAt100A?.let { String.format(Locale.US, "%.2f V", it) } ?: "N/A"
+        val cellStr = report.cellBalanceDeltaMv?.let { String.format(Locale.US, "%.1f mV", it) } ?: "Not exposed"
+        append(
+            """
+            <!doctype html>
+            <html lang="en"><head><meta charset="utf-8"><title>MG4Control Battery Health Report</title>
+            <style>body{font-family:sans-serif;background:#0b0e14;color:#e2e8f0;padding:24px}table{border-collapse:collapse;width:100%;max-width:640px}td,th{border:1px solid #334155;padding:8px 12px;text-align:left}th{background:#1e293b}</style>
+            </head><body>
+            <h1>MG4Control Battery Health Report</h1>
+            <p>${report.summaryLine}</p>
+            <table>
+            <tr><th>Metric</th><th>Value</th></tr>
+            <tr><td>Samples Analyzed</td><td>${report.sampleCount}</td></tr>
+            <tr><td>SoC</td><td>${report.socPercent?.let { String.format(Locale.US, "%.1f %%", it) } ?: "N/A"}</td></tr>
+            <tr><td>HV Pack Voltage / Current</td><td>${report.packVoltageV?.let { String.format(Locale.US, "%.2f V", it) } ?: "N/A"} / ${report.packCurrentA?.let { String.format(Locale.US, "%.2f A", it) } ?: "N/A"}</td></tr>
+            <tr><td>Estimated Usable Energy</td><td>${report.estimatedUsableKwh?.let { String.format(Locale.US, "%.2f kWh", it) } ?: "N/A"}</td></tr>
+            <tr><td>Estimated Internal Resistance (DCIR)</td><td>$dcirStr</td></tr>
+            <tr><td>Voltage Sag @ 100A</td><td>$sagStr</td></tr>
+            <tr><td>Cell Balance Delta</td><td>$cellStr (${report.cellBalanceSource})</td></tr>
+            </table>
+            </body></html>
+            """.trimIndent(),
+        )
+    }
 }

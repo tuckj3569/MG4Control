@@ -11,7 +11,7 @@ android {
         applicationId = "com.mg4.control"
         minSdk = 28
         targetSdk = 34
-        versionCode = 22
+        versionCode = 23
         // Suffixe injecte par la CI beta : -Pmg4.versionSuffix=-beta42 produit "2.6.6-beta42".
         // L'APK installe annonce alors EXACTEMENT ce que dit le tag de la release, sans quoi
         // l'OTA reproposerait la meme mise a jour indefiniment.

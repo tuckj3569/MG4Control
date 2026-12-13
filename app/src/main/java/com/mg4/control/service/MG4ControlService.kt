@@ -256,6 +256,8 @@ class MG4ControlService : Service() {
         ChargeMonitor.refresh(applicationContext)
         // WS 11: Standalone ABRP Live Telemetry auto-start (online flavor only; no-op when disabled or offline).
         com.mg4.control.automation.AbrpStream.autoStartIfEnabled(applicationContext)
+        // WS 10: Highway Blind-Spot Camera Bridge & Hazard Dashcam Trigger (off by default).
+        BlindSpotMonitor.refresh(applicationContext)
         // Vérification de mise à jour, cinq secondes après le démarrage automatique.
         //
         // Pourquoi attendre du tout : à t=0 la liaison données de la voiture n'est pas encore
@@ -1137,6 +1139,12 @@ class MG4ControlService : Service() {
             AppLogger.i(TAG, "SHORTCUT vitres : impulsion ${if (sens == WindowCommand.Direction.DOWN) "ouverture" else "fermeture"} $ms ms")
             PowerWindows.prepare()
             PowerWindows.pulseAll(sens, ms)
+            return
+        }
+
+        // WS 10 : Sauvegarde instantanée d'un clip dashcam (stockage USB, cède en R).
+        if (action == ShortcutAction.DASHCAM_EVENT_TRIGGER) {
+            DashcamRemote.triggerKameraEvent(this@MG4ControlService, reason = "shortcut")
             return
         }
 

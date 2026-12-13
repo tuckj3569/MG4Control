@@ -3240,12 +3240,40 @@ class Mg4SpatialCockpitController(
     }
 
     private fun refreshMusicMiniPill() {
-        val info = MediaMiniPlayerController.readActiveTrack(ctx)
-        musicTrackText?.text = MediaMiniPlayerController.formatLine(info, ctx.getString(R.string.spatial_hud_media_idle))
-        musicTrackText?.textSize = 13f
-        musicArtistText?.visibility = View.GONE
-        musicArtView?.visibility = View.GONE
-        musicProgressTrack?.visibility = View.GONE
+        val expanded = musicExpandedForCruise
+        val info = MediaMiniPlayerController.readActiveTrack(ctx, includeArtwork = expanded)
+        if (expanded && info.hasSession) {
+            musicTrackText?.text = info.title.ifEmpty { ctx.getString(R.string.spatial_hud_media_idle) }
+            musicTrackText?.textSize = 15f
+            musicArtistText?.apply {
+                text = info.artist
+                visibility = if (info.artist.isNotEmpty()) View.VISIBLE else View.GONE
+            }
+            musicArtView?.apply {
+                if (info.artwork != null) {
+                    setImageBitmap(info.artwork)
+                    visibility = View.VISIBLE
+                } else {
+                    setImageDrawable(null)
+                    visibility = View.GONE
+                }
+            }
+            val showProg = info.durationMs > 0L
+            musicProgressTrack?.visibility = if (showProg) View.VISIBLE else View.GONE
+            if (showProg) {
+                val trackW = dp(190)
+                musicProgressFill?.layoutParams = FrameLayout.LayoutParams(
+                    (trackW * info.progressFraction).roundToInt().coerceIn(0, trackW),
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                )
+            }
+        } else {
+            musicTrackText?.text = MediaMiniPlayerController.formatLine(info, ctx.getString(R.string.spatial_hud_media_idle))
+            musicTrackText?.textSize = 13f
+            musicArtistText?.visibility = View.GONE
+            musicArtView?.visibility = View.GONE
+            musicProgressTrack?.visibility = View.GONE
+        }
         musicPlayPauseBtn?.text = if (info.playing) "⏸" else "▶"
     }
 

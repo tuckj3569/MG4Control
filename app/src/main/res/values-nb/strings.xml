@@ -2531,4 +2531,11 @@
     <string name="spatial_pack_path_hint">Eksterne pakker: /sdcard/MG4Control/assets/&lt;id&gt;/ (standard Volcano Orange)</string>
     <string name="settings_auto_cruise_zoom_title">Automatisk hjul-zoom i jevn fart</string>
     <string name="settings_auto_cruise_zoom_desc">Bytter automatisk til hjul-zoom etter 2 s over 50 km/t (avsluttes ved berøring eller bremsing).</string>
+
+    <!-- v3.1 Phase 2 & Phase 3 Workstreams -->
+    <string name="shortcuts_action_dashcam_event">Dashcam: lagre hendelse</string>
+    <string name="settings_blind_spot_title">Blindsonekamera og Dashcam (WS 10)</string>
+    <string name="settings_blind_spot_switch">Blindsonevisning på motorvei (&gt; 50 km/t)</string>
+    <string name="settings_hazard_dashcam_switch">Lagre dashcam-klipp ved nødblink</string>
+    <string name="settings_blind_spot_desc">Kobler blinklys til 360°-kameraappen (USB-lagring som standard). Viker umiddelbart i revers.</string>
 </resources>

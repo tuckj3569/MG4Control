@@ -2529,4 +2529,11 @@
     <string name="spatial_pack_path_hint">Harici paketler: /sdcard/MG4Control/assets/&lt;id&gt;/ (yedek Volcano Orange)</string>
     <string name="settings_auto_cruise_zoom_title">Sabit Seyirde Otomatik Tekerlek Yakınlaştırma</string>
     <string name="settings_auto_cruise_zoom_desc">50 km/sa üzerinde 2 sn sonra otomatik Tekerlek Yakınlaştırma görünümüne geçer (dokunma veya frende çıkar).</string>
+
+    <!-- v3.1 Phase 2 & Phase 3 Workstreams -->
+    <string name="shortcuts_action_dashcam_event">Araç Kamerası: Olay Kaydet</string>
+    <string name="settings_blind_spot_title">Kör Nokta Kamerası ve Dashcam (WS 10)</string>
+    <string name="settings_blind_spot_switch">Otoyol kör nokta görüntüsü (&gt; 50 km/s)</string>
+    <string name="settings_hazard_dashcam_switch">Dörtlü flaşörde olay klibi kaydet</string>
+    <string name="settings_blind_spot_desc">Sinyal kolunu 360° kamera uygulamasına bağlar (varsayılan USB depolama). Geri viteste anında kapanır.</string>
 </resources>

@@ -33,6 +33,7 @@ import android.view.View
 import android.view.animation.DecelerateInterpolator
 import androidx.core.content.ContextCompat
 import com.mg4.control.R
+import com.mg4.control.hardware.MG4Hardware
 import com.mg4.control.model.ChargeDisplay
 import com.mg4.control.model.AverageUnit
 import com.mg4.control.model.ChargeType
@@ -175,6 +176,12 @@ class ClusterGaugeView(context: Context) : View(context) {
         val pneus: com.mg4.control.model.TyrePressure.Display? = null,
         /** Module « Graphique » (issue #217) : l'historique mis en mots ; `null` = rien à montrer. */
         val graphe: Graphe? = null,
+        /** WS 3 : Teinte de carrosserie active (8+ couleurs) pour l'arc puissance ; la régén reste vert/cyan. */
+        val carAccentColor: Int? = null,
+        /** WS 3 : État des ouvrants (prise de vue zénithale automatique si un ouvrant est ouvert). */
+        val closures: MG4Hardware.ClosureStates? = null,
+        /** WS 3 : Niveau de batterie affiché sur la prise de vue zénithale ouvrants. */
+        val socPct: Float? = null,
     )
 
     /** Ce que dessine le module « Graphique » ([ClusterGraphs.build]). */
@@ -437,6 +444,13 @@ class ClusterGaugeView(context: Context) : View(context) {
             // L'éclair pulse et le reflet court tant que la charge dure : une image toutes les
             // IMAGE_CHARGE_MS, pas à chaque trame — c'est assez pour l'œil.
             if (!ch.finie) postInvalidateDelayed(IMAGE_CHARGE_MS)
+            return
+        }
+
+        // WS 3 : Prise de vue zénithale automatique dès qu'une porte, le capot ou le coffre est ouvert.
+        if (edition == null && c.closures != null && hasAnyClosureOpen(c.closures)) {
+            birdsEyeClosures(canvas, c, c.closures)
+            canvas.restore()
             return
         }
 
@@ -744,6 +758,72 @@ class ClusterGaugeView(context: Context) : View(context) {
         canvas.drawText(etatTexte, cx, zy + zh - 4f, pneuTexte)
     }
 
+    // ── WS 3 : Prise de vue zénithale ouvrants (Bird's-Eye Takeover) ─────────
+
+    private fun birdsEyeClosures(canvas: Canvas, c: Contenu, cl: MG4Hardware.ClosureStates) {
+        val cx = COTE / 2f
+        val bodyCol = c.carAccentColor?.let { readableClusterAccent(it) } ?: cAccent
+
+        // Top live signed kW
+        val kwText = c.kw?.takeIf { it.isFinite() }?.let {
+            val sign = if (it > 0.05f) "+" else ""
+            String.format(locale, "%s%.1f kW", sign, it)
+        } ?: "0.0 kW"
+        pneuTexte.typeface = Typeface.DEFAULT_BOLD
+        pneuTexte.textSize = 18f
+        pneuTexte.textAlign = Paint.Align.CENTER
+        pneuTexte.color = if ((c.kw ?: 0f) < -0.05f) cVert else cTexte
+        canvas.drawText(kwText, cx, 30f, pneuTexte)
+
+        // Orthographic car silhouette centered in 260×260 cluster square
+        val bodyRect = RectF(cx - 34f, 52f, cx + 34f, 206f)
+        plein.color = bodyCol
+        plein.alpha = 185
+        canvas.drawRoundRect(bodyRect, 22f, 24f, plein)
+        plein.alpha = 255
+        grTrait.strokeWidth = 2.5f
+        grTrait.color = cTexte
+        grTrait.pathEffect = null
+        canvas.drawRoundRect(bodyRect, 22f, 24f, grTrait)
+
+        // Cabin glass roof inset
+        val glassRect = RectF(cx - 22f, 88f, cx + 22f, 168f)
+        plein.color = FOND
+        canvas.drawRoundRect(glassRect, 10f, 10f, plein)
+
+        // Glowing ajar door / bonnet / boot indicators
+        val openPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            style = Paint.Style.STROKE
+            strokeWidth = 5f
+            strokeCap = Paint.Cap.ROUND
+            color = cDanger
+        }
+        if (cl.bonnet) {
+            canvas.drawLine(cx - 26f, 44f, cx + 26f, 44f, openPaint)
+        }
+        if (cl.boot) {
+            canvas.drawLine(cx - 26f, 214f, cx + 26f, 214f, openPaint)
+        }
+        if (cl.fl) {
+            canvas.drawLine(cx - 34f, 84f, cx - 64f, 114f, openPaint)
+        }
+        if (cl.fr) {
+            canvas.drawLine(cx + 34f, 84f, cx + 64f, 114f, openPaint)
+        }
+        if (cl.rl) {
+            canvas.drawLine(cx - 34f, 134f, cx - 64f, 164f, openPaint)
+        }
+        if (cl.rr) {
+            canvas.drawLine(cx + 34f, 134f, cx + 64f, 164f, openPaint)
+        }
+
+        // Bottom live SoC %
+        val socText = c.socPct?.takeIf { it.isFinite() }?.let { "${it.roundToInt().coerceIn(0, 100)} %" } ?: "— %"
+        pneuTexte.textSize = 18f
+        pneuTexte.color = cVert
+        canvas.drawText(socText, cx, 244f, pneuTexte)
+    }
+
     /** L'allure réglée (issue #229), ou celle d'avant sans disposition. */
     private fun regler(c: Contenu) {
         val d = c.disposition
@@ -752,9 +832,11 @@ class ClusterGaugeView(context: Context) : View(context) {
         epaisseur = EPAISSEUR * f
         epaisseurBarre = BARRE_EPAISSEUR * f
         trait.strokeWidth = epaisseur
-        cConso = d?.consumptionColor ?: sombre.getColor(R.color.dash_warn)
+        val carTint = c.carAccentColor?.let { readableClusterAccent(it) }
+        cConso = d?.consumptionColor ?: carTint ?: sombre.getColor(R.color.dash_warn)
+        // WS 3 invariant: regen arcs stay strictly green/teal (never tinted by car paint).
         cRecup = d?.regenColor ?: cAccent
-        cConsoDiscrete = d?.consumptionColor ?: C_CLAIR
+        cConsoDiscrete = d?.consumptionColor ?: carTint ?: C_CLAIR
         curseurMoyenne = d?.let { ClusterLayouts.averageCursor(it, c.style) } ?: (c.style == ClusterGaugeStyle.DISCREET)
         kwSousConso = d?.consumptionKw == true
         consoSousKw = d?.let { ClusterLayouts.powerConsumption(it) } ?: true
@@ -1547,6 +1629,24 @@ class ClusterGaugeView(context: Context) : View(context) {
     companion object {
         /** [Edition.selection] et [Edition.glisse] : la jauge plutôt qu'une case. */
         const val JAUGE = -1
+
+        /** WS 3 : vrai si l'un des 6 ouvrants (portes, capot, coffre) est ouvert. */
+        fun hasAnyClosureOpen(c: MG4Hardware.ClosureStates): Boolean =
+            c.fl || c.fr || c.rl || c.rr || c.bonnet || c.boot
+
+        /**
+         * WS 3 : garantit qu'une teinte carrosserie sombre (Black Pearl, Hunter Green, Piccadilly Blue)
+         * reste lisible sur le fond sombre `#0C0C0C` de l'écran conducteur 7".
+         */
+        fun readableClusterAccent(swatchColor: Int): Int {
+            val hsv = FloatArray(3)
+            Color.colorToHSV(swatchColor, hsv)
+            if (hsv[2] < 0.58f) {
+                hsv[2] = 0.72f
+                hsv[1] = hsv[1].coerceAtLeast(0.25f)
+            }
+            return Color.HSVToColor(0xFF, hsv)
+        }
 
         /**
          * Fond de l'appli SAIC du combiné (`screen_background_dark`). Celui de nos cartes, plus

@@ -112,6 +112,8 @@ object ShortcutCatalog {
             // Pression des pneus : mêmes propriétés sur tous les firmwares extraits ; sans valeur,
             // le pop-up le dit pneu par pneu.
             add(Item(ctx.getString(R.string.shortcuts_action_tyre_popup),    ShortcutAction.TYRE_POPUP))
+            // WS 10 : Sauvegarde événement dashcam (Kamera / 360°), stockage USB, cède en R.
+            add(Item(ctx.getString(R.string.shortcuts_action_dashcam_event), ShortcutAction.DASHCAM_EVENT_TRIGGER))
             // Module suivant de l'écran conducteur : là où le combiné montre nos modules.
             if (com.mg4.control.util.ClusterModuleSettings.isSupported())
                 add(Item(ctx.getString(R.string.shortcuts_action_cluster_next), ShortcutAction.CLUSTER_NEXT_MODULE))

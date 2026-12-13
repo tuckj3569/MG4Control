@@ -426,6 +426,23 @@ internal class SaicHvacPanel(context: Context) {
                 ferme
             }
         }
+        // 4-Tier Display Priority (Tier 3 — Active Keeper Countdown):
+        // When Car Keeper countdown is active, close the stock SAIC panel without opening
+        // HvacPopupOverlay so the driver stays on the 15 s live-editable Keeper countdown screen.
+        if (PreClimate.etat?.phase == PreClimate.Phase.COUNTDOWN) {
+            return withContext(Dispatchers.IO) {
+                val closed = autorise() && !VehicleContextBus.inReverseYield && fermer(binder, interfaceSaic)
+                if (closed) {
+                    val rec = recordLatency(triggerNanos, SystemClock.elapsedRealtimeNanos(), prebound)
+                    AppLogger.i(
+                        TAG,
+                        "[LATENCY] keeper-countdown-suppress=%.2f ms (<=16ms=%s, prebound=%s)"
+                            .format(java.util.Locale.US, rec.triggerToCloseMs, rec.withinOneFrame, rec.usedPreboundBinder)
+                    )
+                }
+                closed
+            }
+        }
         return HvacPopupOverlay.remplacerPanneauSaic(app, { autorise() && isPopupOn(app) && !VehicleContextBus.inReverseYield }) {
             withContext(Dispatchers.IO) {
                 val ok = autorise() && isPopupOn(app) && !VehicleContextBus.inReverseYield && fermer(binder, interfaceSaic)

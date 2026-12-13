@@ -2544,4 +2544,11 @@
     <string name="spatial_pack_path_hint">Pakiety zewnętrzne: /sdcard/MG4Control/assets/&lt;id&gt;/ (domyślnie Volcano Orange)</string>
     <string name="settings_auto_cruise_zoom_title">Automatyczne zbliżenie koła w trasie</string>
     <string name="settings_auto_cruise_zoom_desc">Automatycznie przełącza na widok zbliżenia koła po 2 s powyżej 50 km/h (wyjście po dotknięciu lub hamowaniu).</string>
+
+    <!-- v3.1 Phase 2 & Phase 3 Workstreams -->
+    <string name="shortcuts_action_dashcam_event">Wideorejestrator: zapisz zdarzenie</string>
+    <string name="settings_blind_spot_title">Kamera martwego pola i Dashcam (WS 10)</string>
+    <string name="settings_blind_spot_switch">Podgląd martwego pola (&gt; 50 km/h)</string>
+    <string name="settings_hazard_dashcam_switch">Zapisz klip przy światłach awaryjnych</string>
+    <string name="settings_blind_spot_desc">Łączy kierunkowskazy z aplikacją kamer 360° (domyślnie pamięć USB). Natychmiast ustępuje na biegu R.</string>
 </resources>

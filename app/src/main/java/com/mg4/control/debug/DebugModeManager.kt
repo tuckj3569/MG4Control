@@ -133,6 +133,8 @@ object DebugModeManager {
         }
     }
 
+    fun snapshotPackSamples(): List<PackSample> = synchronized(packSamples) { packSamples.toList() }
+
     fun buildBatteryHealthReport(ctx: Context): BatteryHealthReport {
         val dbg = runCatching { EnergyReader.chargeDebug() }.getOrNull()
         if (dbg?.volts != null && dbg.amperes != null) {

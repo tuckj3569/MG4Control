@@ -52,6 +52,7 @@ object ShortcutIcons {
         ShortcutAction.AUDIO_SOURCE_CYCLE -> R.drawable.ic_sym_radio
         ShortcutAction.CHARGE_POPUP -> R.drawable.ic_sym_ev_station
         ShortcutAction.TYRE_POPUP -> R.drawable.ic_sym_tire_repair
+        ShortcutAction.DASHCAM_EVENT_TRIGGER -> R.drawable.ic_preclim_cctv
         ShortcutAction.CLUSTER_NEXT_MODULE -> R.drawable.ic_sym_swap_horiz
         ShortcutAction.QUICK_SETTINGS -> R.drawable.ic_sym_tune
         ShortcutAction.PRE_CLIMATE -> R.drawable.ic_sym_garage

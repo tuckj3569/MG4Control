@@ -1379,6 +1379,7 @@ class CustomRuleEditFragment : Fragment(R.layout.fragment_custom_rule_edit) {
         } + lancer(ShortcutAction.PROFILE_CYCLE) + lancer(ShortcutAction.PROFILE_PICKER)).toTypedArray())
         seul(ShortcutAction.VEHICLE_POWER_OFF, Cat.CAR)
         seul(ShortcutAction.TYRE_POPUP, Cat.CAR)
+        seul(ShortcutAction.DASHCAM_EVENT_TRIGGER, Cat.CAR)
         // Conduite
         reglage(ExternalApi.SET_DRIVE_MODE, Cat.DRIVING, lancer(ShortcutAction.DRIVE_MODE_CYCLE, cycle))
         reglage(ExternalApi.SET_REGEN, Cat.DRIVING, lancer(ShortcutAction.REGEN_CYCLE, cycle))

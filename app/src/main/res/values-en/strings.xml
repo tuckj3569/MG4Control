@@ -2533,4 +2533,11 @@
     <string name="spatial_pack_path_hint">External packs: /sdcard/MG4Control/assets/&lt;id&gt;/ (fallback Volcano Orange)</string>
     <string name="settings_auto_cruise_zoom_title">Steady-Cruise Auto Wheel-Zoom</string>
     <string name="settings_auto_cruise_zoom_desc">Automatically switches to the Wheel-Zoom view after 2 s above 50 km/h (exits on tap, braking, or deceleration).</string>
+
+    <!-- v3.1 Phase 2 & Phase 3 Workstreams -->
+    <string name="shortcuts_action_dashcam_event">Dashcam: Save Event Clip</string>
+    <string name="settings_blind_spot_title">Blind-Spot Camera &amp; Dashcam (WS 10)</string>
+    <string name="settings_blind_spot_switch">Highway blind-spot feed (&gt; 50 km/h)</string>
+    <string name="settings_hazard_dashcam_switch">Save dashcam clip on hazard lights</string>
+    <string name="settings_blind_spot_desc">Bridges indicator stalk events to the 360° camera app (USB storage default). Yields immediately in Reverse.</string>
 </resources>

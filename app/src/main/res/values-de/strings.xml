@@ -2529,4 +2529,11 @@
     <string name="spatial_pack_path_hint">Externe Pakete: /sdcard/MG4Control/assets/&lt;id&gt;/ (Fallback Volcano Orange)</string>
     <string name="settings_auto_cruise_zoom_title">Auto-Rad-Zoom bei Reisegeschwindigkeit</string>
     <string name="settings_auto_cruise_zoom_desc">Wechselt nach 2 s über 50 km/h automatisch in den Rad-Zoom (beendet bei Tippen oder Bremsen).</string>
+
+    <!-- v3.1 Phase 2 & Phase 3 Workstreams -->
+    <string name="shortcuts_action_dashcam_event">Dashcam: Ereignis speichern</string>
+    <string name="settings_blind_spot_title">Toter-Winkel-Kamera &amp; Dashcam (WS 10)</string>
+    <string name="settings_blind_spot_switch">Autobahn-Totwinkelkamera (&gt; 50 km/h)</string>
+    <string name="settings_hazard_dashcam_switch">Dashcam-Clip bei Warnblinker speichern</string>
+    <string name="settings_blind_spot_desc">Verbindet Blinkersignale mit der 360°-Kamera-App (Standard USB-Speicher). Weicht im Rückwärtsgang sofort zurück.</string>
 </resources>

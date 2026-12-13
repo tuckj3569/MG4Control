@@ -125,7 +125,9 @@ enum class ShortcutAction(val id: Int) {
     // Vitres par impulsion (issue #282, 2026-11-26) : les quatre vitres un court instant (durée réglée
     // dans la carte des vitres), depuis leur position actuelle. Actions directes, sans bascule.
     WINDOWS_PULSE_OPEN(57),
-    WINDOWS_PULSE_CLOSE(58);
+    WINDOWS_PULSE_CLOSE(58),
+    // WS 10 : Enregistrement instantané d'un événement dashcam (stockage USB, cède en marche arrière).
+    DASHCAM_EVENT_TRIGGER(59);
 
     companion object {
         /**

@@ -47,6 +47,8 @@ import com.mg4.control.debug.CrashLogger
 import com.mg4.control.debug.DebugModeManager
 import com.mg4.control.debug.VhalScanner
 import com.mg4.control.model.BatteryHealthAnalyzer
+import com.mg4.control.service.BlindSpotMonitor
+import com.mg4.control.ui.widget.BatteryHealthChartView
 import com.mg4.control.util.DataUsage
 import com.mg4.control.util.GearContextSetting
 import com.mg4.control.util.V3StageSettings
@@ -1865,6 +1867,56 @@ class SettingsFragment : Fragment() {
             })
             bodyDbg.addView(toolsRow)
             pageAdvanced.addView(cardDbg)
+
+            // WS 10: Highway Blind-Spot Camera Bridge & Hazard Dashcam Trigger (off by default)
+            val (cardCam, bodyCam) = makeCard(R.string.settings_blind_spot_title)
+            val bsRow = LinearLayout(ctx).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+            }
+            bsRow.addView(TextView(ctx).apply {
+                setText(R.string.settings_blind_spot_switch)
+                setTextColor(textPrimary)
+                textSize = 18f
+                layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+            })
+            bsRow.addView(Switch(ctx).apply {
+                isChecked = BlindSpotMonitor.isEnabled(ctx)
+                setOnCheckedChangeListener { _, checked ->
+                    BlindSpotMonitor.setEnabled(ctx, checked)
+                    AppLogger.i("MG4_SETTINGS", "Highway Blind-Spot Monitor -> $checked")
+                }
+            })
+            bodyCam.addView(bsRow)
+            val hazRow = LinearLayout(ctx).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                layoutParams = LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT,
+                ).apply { topMargin = dp(8) }
+            }
+            hazRow.addView(TextView(ctx).apply {
+                setText(R.string.settings_hazard_dashcam_switch)
+                setTextColor(textPrimary)
+                textSize = 18f
+                layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+            })
+            hazRow.addView(Switch(ctx).apply {
+                isChecked = BlindSpotMonitor.isHazardTriggerEnabled(ctx)
+                setOnCheckedChangeListener { _, checked ->
+                    BlindSpotMonitor.setHazardTriggerEnabled(ctx, checked)
+                    AppLogger.i("MG4_SETTINGS", "Hazard Dashcam Trigger -> $checked")
+                }
+            })
+            bodyCam.addView(hazRow)
+            bodyCam.addView(TextView(ctx).apply {
+                setText(R.string.settings_blind_spot_desc)
+                setTextColor(textLo)
+                textSize = 15f
+                setPadding(0, dp(4), 0, 0)
+            })
+            pageAdvanced.addView(cardCam)
         }
     }
 
@@ -1937,28 +1989,70 @@ class SettingsFragment : Fragment() {
         val ctx = requireContext()
         Thread {
             val report = DebugModeManager.buildBatteryHealthReport(ctx)
-            val exportText = BatteryHealthAnalyzer.formatExport(report)
+            val samples = DebugModeManager.snapshotPackSamples()
+            val textSummary = BatteryHealthAnalyzer.formatExport(report)
             android.os.Handler(android.os.Looper.getMainLooper()).post {
                 if (!isAdded) return@post
-                AppDialog.confirmer(
-                    ctx,
-                    titre = getString(R.string.settings_debug_battery_health),
-                    message = exportText,
-                    oui = getString(R.string.settings_debug_export_usb),
-                    non = getString(R.string.spatial_popup_close),
-                    onOui = {
+                lateinit var dlg: android.app.AlertDialog
+                val card = LinearLayout(ctx).apply {
+                    orientation = LinearLayout.VERTICAL
+                    setBackgroundResource(R.drawable.bg_card_rounded)
+                    setPadding(dp(18), dp(16), dp(18), dp(16))
+                }
+                card.addView(TextView(ctx).apply {
+                    setText(R.string.settings_debug_battery_health)
+                    setTextColor(ctx.getColor(R.color.text_primary))
+                    textSize = 21f
+                    setTypeface(null, Typeface.BOLD)
+                })
+                card.addView(TextView(ctx).apply {
+                    text = report.summaryLine
+                    setTextColor(ctx.getColor(R.color.dash_accent))
+                    textSize = 15f
+                    setTypeface(null, Typeface.BOLD)
+                    setPadding(0, dp(4), 0, dp(8))
+                })
+                card.addView(BatteryHealthChartView(ctx).apply {
+                    setData(report, samples)
+                    layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(290))
+                })
+                val btnRow = LinearLayout(ctx).apply {
+                    orientation = LinearLayout.HORIZONTAL
+                    layoutParams = LinearLayout.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT,
+                        ViewGroup.LayoutParams.WRAP_CONTENT,
+                    ).apply { topMargin = dp(10) }
+                }
+                val exportBtn = MaterialButton(ctx).apply {
+                    setText(R.string.settings_debug_export_usb)
+                    isAllCaps = false
+                    layoutParams = LinearLayout.LayoutParams(0, dp(48), 1f).apply { marginEnd = dp(8) }
+                    setOnClickListener {
                         Thread {
                             val stamp = java.text.SimpleDateFormat("yyyyMMdd_HHmmss", java.util.Locale.US).format(java.util.Date())
-                            val path = VhalScanner.exportTextFile(ctx, "mg4_battery_health_$stamp.txt", exportText)
+                            val pJson = VhalScanner.exportTextFile(ctx, "mg4_battery_$stamp.json", BatteryHealthAnalyzer.formatJsonExport(report, samples))
+                            VhalScanner.exportTextFile(ctx, "mg4_battery_$stamp.csv", BatteryHealthAnalyzer.formatCsvExport(samples))
+                            VhalScanner.exportTextFile(ctx, "mg4_battery_$stamp.html", BatteryHealthAnalyzer.formatHtmlExport(report))
+                            VhalScanner.exportTextFile(ctx, "mg4_battery_$stamp.txt", textSummary)
                             android.os.Handler(android.os.Looper.getMainLooper()).post {
                                 if (!isAdded) return@post
-                                val toastText = path?.let { getString(R.string.settings_debug_exported_fmt, it) }
+                                val toastText = pJson?.let { getString(R.string.settings_debug_exported_fmt, it) }
                                     ?: getString(R.string.settings_debug_export_failed)
                                 Toast.makeText(ctx, toastText, Toast.LENGTH_LONG).show()
                             }
                         }.start()
-                    },
-                )
+                    }
+                }
+                val closeBtn = MaterialButton(ctx).apply {
+                    setText(R.string.spatial_popup_close)
+                    isAllCaps = false
+                    layoutParams = LinearLayout.LayoutParams(0, dp(48), 1f)
+                    setOnClickListener { dlg.dismiss() }
+                }
+                btnRow.addView(exportBtn)
+                btnRow.addView(closeBtn)
+                card.addView(btnRow)
+                dlg = AppDialog.afficher(ctx, card, 860f, annulable = true)
             }
         }.start()
     }
